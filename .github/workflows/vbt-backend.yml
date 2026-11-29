@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'VBT/backend/**'
+      - 'backend/**'
       - '.github/workflows/vbt-backend.yml'
   workflow_dispatch:
 
@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: VBT/backend
+        working-directory: backend
     steps:
       - uses: actions/checkout@v4
 
@@ -30,7 +30,7 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
-          cache-dependency-path: VBT/backend/package-lock.json
+          cache-dependency-path: backend/package-lock.json
 
       - run: npm install --no-audit --prefer-offline
 
@@ -78,8 +78,8 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
-          context: ./VBT/backend
-          file: ./VBT/backend/Dockerfile
+          context: ./backend
+          file: ./backend/Dockerfile
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

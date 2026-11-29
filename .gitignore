@@ -3,70 +3,47 @@ node_modules/
 .pnp
 .pnp.js
 
-# Build
+# Build outputs
 dist/
 build/
 .next/
+.next-trace/
+.next/cache/
 out/
 *.tsbuildinfo
 
-# Compiled JS (NestJS)
-backend/src/**/*.js
-backend/test/**/*.js
-!backend/prisma/seed.js
+# Prisma generated / temporary build files
+prisma/seed.js
+backend/prisma/seed.js
+backend/prisma-build/
 
-# Environment
+# Environment variables (keep example templates)
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-.env.coolify.example
+.env.*
+!.env.example
+!**/.env.example
 
-# IDE
-.idea/
+# OS & Editor files
+.DS_Store
+Thumbs.db
 .vscode/
+.idea/
 *.swp
 *.swo
 *~
 
-# OS
-.DS_Store
-Thumbs.db
-
-# Prisma — migrations ARE committed (required for production deploy)
-# backend/prisma/migrations/  ← removed: migrations must be tracked in git
-
-# Docker
-infrastructure/docker/volumes/
-
-# Logs
-logs/
+# Logs & Testing
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-
-# Testing
 coverage/
 .nyc_output/
 playwright-report/
 test-results/
 
-# Temp
-tmp/
-temp/
-/tmp/
-.data/
-.tools/
-
-# Certificates
+# Uploads & Certificates
+uploads/
 *.pem
 *.key
 *.crt
-
-# Uploads
-uploads/
-
-# Local Claude Code preview/launch config
-.claude/

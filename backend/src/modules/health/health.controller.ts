@@ -1,22 +1,23 @@
 import { Controller, Get } from '@nestjs/common';
-import { ApiTags, ApiOperation } from '@nestjs/swagger';
-import { Public } from '../../common/decorators/public.decorator';
 import { PrismaService } from '../../database/prisma.service';
 
-@ApiTags('Health')
-@Controller('health')
+@Controller()
 export class HealthController {
   constructor(private readonly prisma: PrismaService) {}
 
-  @Get()
-  @Public()
-  @ApiOperation({ summary: 'Health check' })
-  async check() {
+  @Get('health')
+  async health() {
+    let db = 'unknown';
     try {
       await this.prisma.$queryRaw`SELECT 1`;
-      return { status: 'ok', database: 'connected', timestamp: new Date().toISOString() };
+      db = 'ok';
     } catch {
-      return { status: 'degraded', database: 'disconnected', timestamp: new Date().toISOString() };
+      db = 'down';
     }
+    return {
+      status: db === 'ok' ? 'ok' : 'degraded',
+      timestamp: new Date().toISOString(),
+      db,
+    };
   }
 }

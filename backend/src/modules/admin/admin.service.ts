@@ -1,310 +1,1174 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcryptjs';
+import { Prisma, PrismaClient } from '@prisma/client';
+import { ConfigService } from '../../config/config.service';
+import {
+  computeMemberBillingCycle,
+  computeMemberValidityWindow,
+  DEFAULT_PAYMENT_ACCOUNTS,
+} from '../../common/payment-accounts';
+import { AuditService } from '../../database/audit.service';
 import { PrismaService } from '../../database/prisma.service';
-import { phoneKey } from '../../common/utils/phone.util';
-import { AccountDeletionService } from '../users/account-deletion.service';
+import type {
+  ApplicationStatusDto,
+  ContactStatusDto,
+  DonationStatusDto,
+  PaymentVerifyDto,
+} from './admin.dto';
+import type { AdminTokenPayload } from './admin.guard';
+
+type ModelName = Prisma.ModelName;
+
+const CONTENT_MODELS: ModelName[] = [
+  'Hero',
+  'AboutSection',
+  'Institution',
+  'Activity',
+  'Fund',
+  'HomeVideo',
+  'GalleryImage',
+  'BlogPost',
+  'Notice',
+  'Faq',
+  'Product',
+  'EventFormTemplate',
+];
+
+const SUBMISSION_MODELS: ModelName[] = [
+  'Subscriber',
+  'ContactMessage',
+  'Donation',
+  'Application',
+];
+
+const ORDERED_MODELS = new Set<ModelName>([
+  'Institution',
+  'Activity',
+  'Fund',
+  'HomeVideo',
+  'GalleryImage',
+  'Faq',
+  'Product',
+]);
+
+const RESERVED_ADMIN_ROUTES = new Set([
+  'audit',
+  'dashboard',
+  'settings',
+  'donations',
+  'applications',
+  'contact-messages',
+  'subscribers',
+  'user',
+  'users',
+  'member',
+  'members',
+  'landing-page',
+  'landing-pages',
+  'payment',
+  'payments',
+]);
+
+const MODEL_ALLOWED_FIELDS: Record<string, string[]> = {
+  Hero: [
+    'enabled',
+    'titleEn',
+    'titleBn',
+    'descriptionEn',
+    'descriptionBn',
+    'taglineEn',
+    'taglineBn',
+    'highlightEn',
+    'highlightBn',
+    'ctaPrimaryText',
+    'ctaPrimaryLink',
+    'ctaSecondaryText',
+    'ctaSecondaryLink',
+    'backgroundImage',
+    'style',
+  ],
+  AboutSection: [
+    'enabled',
+    'taglineEn',
+    'taglineBn',
+    'titleEn',
+    'titleBn',
+    'contentEn',
+    'contentBn',
+    'image',
+    'items',
+    'style',
+  ],
+  Institution: ['name', 'website', 'description', 'logo', 'order', 'enabled', 'style'],
+  Activity: [
+    'slug',
+    'titleEn',
+    'titleBn',
+    'tagEn',
+    'tagBn',
+    'excerptEn',
+    'excerptBn',
+    'contentEn',
+    'contentBn',
+    'image',
+    'startDate',
+    'endDate',
+    'timezone',
+    'locationType',
+    'venueName',
+    'venueAddress',
+    'mapUrl',
+    'virtualLink',
+    'registrationEnabled',
+    'registrationDeadline',
+    'capacity',
+    'waitlistEnabled',
+    'ticketTiers',
+    'bkashNumber',
+    'formSchema',
+    'fundraisingEnabled',
+    'goalAmount',
+    'raisedAmount',
+    'allowDonationOnly',
+    'feeCoverageEnabled',
+    'feePercent',
+    'order',
+    'featured',
+    'published',
+    'style',
+  ],
+  Fund: [
+    'titleEn',
+    'titleBn',
+    'descriptionEn',
+    'descriptionBn',
+    'target',
+    'raised',
+    'image',
+    'order',
+    'enabled',
+    'countdownEnabled',
+    'endAt',
+    'style',
+  ],
+  HomeVideo: ['badgeEn', 'badgeBn', 'titleEn', 'titleBn', 'youtubeUrl', 'enabled', 'order', 'style'],
+  GalleryImage: ['titleEn', 'titleBn', 'category', 'image', 'order', 'published', 'style'],
+  BlogPost: [
+    'slug',
+    'titleEn',
+    'titleBn',
+    'excerptEn',
+    'excerptBn',
+    'contentEn',
+    'contentBn',
+    'image',
+    'author',
+    'publishedAt',
+    'published',
+    'style',
+  ],
+  Notice: ['titleEn', 'titleBn', 'contentEn', 'contentBn', 'publishedAt', 'published', 'style'],
+  Faq: ['questionEn', 'questionBn', 'answerEn', 'answerBn', 'order', 'published', 'style'],
+  Product: ['type', 'titleEn', 'titleBn', 'descriptionEn', 'descriptionBn', 'price', 'order', 'published', 'style'],
+  EventFormTemplate: ['name', 'description', 'schema'],
+};
+
+const IMAGE_FIELDS = new Set(['backgroundImage', 'image', 'logo']);
+const DECIMAL_FIELDS = new Set(['target', 'raised', 'price', 'goalAmount', 'raisedAmount', 'feePercent']);
+const DATE_FIELDS = new Set(['endAt', 'publishedAt', 'startDate', 'endDate', 'registrationDeadline']);
+const INT_FIELDS = new Set(['order', 'capacity']);
+const NULLABLE_INT_FIELDS = new Set(['capacity']);
+
+const SEARCH_FIELDS: Partial<Record<ModelName, string[]>> = {
+  Hero: ['titleEn', 'titleBn'],
+  AboutSection: ['titleEn', 'taglineEn'],
+  Institution: ['name', 'website'],
+  Activity: ['titleEn', 'titleBn', 'slug', 'tagEn', 'venueName'],
+  EventFormTemplate: ['name', 'description'],
+  Fund: ['titleEn', 'titleBn'],
+  HomeVideo: ['titleEn', 'titleBn', 'badgeEn'],
+  GalleryImage: ['titleEn', 'titleBn', 'category'],
+  BlogPost: ['titleEn', 'titleBn', 'slug', 'author'],
+  Notice: ['titleEn', 'titleBn'],
+  Faq: ['questionEn', 'questionBn'],
+  Product: ['titleEn', 'titleBn'],
+  Subscriber: ['email'],
+  ContactMessage: ['name', 'email', 'subject'],
+  Donation: ['phoneOrEmail', 'name', 'txnId', 'type', 'status'],
+  Application: ['fullName', 'email', 'type', 'status'],
+};
+
+type Delegate = {
+  create(args: { data: unknown }): Promise<unknown>;
+  update(args: { where: { id: string }; data: unknown }): Promise<unknown>;
+  delete(args: { where: { id: string } }): Promise<unknown>;
+  findUnique(args: { where: { id: string }; include?: unknown }): Promise<unknown>;
+  findMany(args?: unknown): Promise<unknown[]>;
+  count(args?: unknown): Promise<number>;
+};
+
+function delegate(prisma: PrismaClient, model: ModelName): Delegate {
+  const db = prisma as unknown as Record<string, Delegate | undefined>;
+  const d = db[model.charAt(0).toLowerCase() + model.slice(1)];
+  if (!d) throw new BadRequestException(`Unknown model: ${model}`);
+  return d;
+}
+
+function isValidImageValue(val: unknown): boolean {
+  if (val === null || val === undefined || val === '') return true;
+  if (typeof val !== 'string') return false;
+  if (val.startsWith('data:')) {
+    if (!/^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,/.test(val)) return false;
+    return val.length <= 5_500_000;
+  }
+  return val.length <= 1000;
+}
+
+const STYLE_KEYS = [
+  'fontFamily',
+  'titleSize',
+  'bodySize',
+  'titleColor',
+  'bodyColor',
+  'accentColor',
+  'bgColor',
+  'primaryBtnBg',
+  'primaryBtnText',
+  'secondaryBtnBg',
+  'secondaryBtnText',
+] as const;
+
+function sanitizeStyleValue(raw: unknown): Prisma.InputJsonValue | typeof Prisma.JsonNull {
+  if (raw === null || raw === undefined) return Prisma.JsonNull;
+  if (typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new BadRequestException('style must be an object');
+  }
+  const src = raw as Record<string, unknown>;
+  const out: Record<string, string> = {};
+  for (const k of STYLE_KEYS) {
+    const v = src[k];
+    if (typeof v !== 'string') continue;
+    const trimmed = v.trim();
+    if (!trimmed) continue;
+    if (trimmed.length > 80 || /[;{}<>]/.test(trimmed)) {
+      throw new BadRequestException(`Invalid CSS value for style.${k}`);
+    }
+    out[k] = trimmed;
+  }
+  return Object.keys(out).length ? (out as Prisma.InputJsonValue) : Prisma.JsonNull;
+}
+
+function sanitizeCmsPayload(model: ModelName, raw: unknown): Record<string, unknown> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new BadRequestException('Payload must be a JSON object');
+  }
+  const allowed = MODEL_ALLOWED_FIELDS[model];
+  if (!allowed) throw new BadRequestException(`Model not editable: ${model}`);
+
+  const input = raw as Record<string, unknown>;
+  const clean: Record<string, unknown> = {};
+
+  for (const key of allowed) {
+    if (!(key in input)) continue;
+    let value = input[key];
+
+    if (key === 'style') {
+      clean[key] = sanitizeStyleValue(value);
+      continue;
+    }
+
+    if (IMAGE_FIELDS.has(key) && !isValidImageValue(value)) {
+      throw new BadRequestException(`${key} must be a URL/path or PNG/JPEG/WebP/SVG image under 4MB`);
+    }
+
+    if (DECIMAL_FIELDS.has(key)) {
+      if (value === '' || value === null || value === undefined) {
+        value = null;
+      } else {
+        const num = Number(value);
+        if (!Number.isFinite(num) || num < 0) {
+          throw new BadRequestException(`${key} must be a valid non-negative number`);
+        }
+        value = num;
+      }
+    }
+
+    if (INT_FIELDS.has(key)) {
+      if (NULLABLE_INT_FIELDS.has(key) && (value === '' || value === null || value === undefined)) {
+        value = null;
+      } else {
+        const n = Number(value);
+        if (!Number.isFinite(n) || (NULLABLE_INT_FIELDS.has(key) && n < 1)) {
+          throw new BadRequestException(`${key} must be a valid integer`);
+        }
+        value = Math.trunc(n);
+      }
+    }
+
+    if (DATE_FIELDS.has(key)) {
+      if (value === '' || value === null || value === undefined) {
+        value = key === 'publishedAt' ? new Date() : null;
+      } else {
+        const d = new Date(String(value));
+        if (Number.isNaN(d.getTime())) {
+          throw new BadRequestException(`${key} must be a valid date`);
+        }
+        value = d;
+      }
+    }
+
+    clean[key] = value;
+  }
+
+  return clean;
+}
+
+function mapPrismaError(err: unknown): never {
+  const code = (err as { code?: string })?.code;
+  if (code === 'P2002') {
+    throw new ConflictException('A record with this unique value already exists');
+  }
+  if (code === 'P2025') {
+    throw new NotFoundException('Record not found');
+  }
+  if (err instanceof Prisma.PrismaClientValidationError) {
+    throw new BadRequestException('Invalid fields or missing required data');
+  }
+  throw err;
+}
 
 @Injectable()
 export class AdminService {
-  constructor(private readonly prisma: PrismaService, private readonly accountDeletion: AccountDeletionService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
+    private readonly auditService: AuditService,
+  ) {}
 
-  /**
-   * Registry of content entities that are soft-deleted (deletedAt) and can be
-   * restored from the admin Trash. Keyed by the slug used in the trash API.
-   */
-  private readonly TRASH_ENTITIES: Array<{
-    key: string;
-    label: string;
-    model: string;
-    title: string;
-    subtitle?: string;
-    isActive?: boolean;
-  }> = [
-    { key: 'destination', label: 'Destination', model: 'destination', title: 'name', subtitle: 'country', isActive: true },
-    { key: 'tour', label: 'Tour', model: 'tour', title: 'title', isActive: true },
-    { key: 'hotel', label: 'Hotel', model: 'hotel', title: 'name', isActive: true },
-    { key: 'flight', label: 'Flight', model: 'flight', title: 'airline', subtitle: 'destinationCode', isActive: true },
-    { key: 'visa', label: 'Visa Service', model: 'visaService', title: 'title', isActive: true },
-    { key: 'transport', label: 'Transport', model: 'transport', title: 'title', isActive: true },
-    { key: 'hajj', label: 'Hajj Package', model: 'hajjPackage', title: 'title', isActive: true },
-    { key: 'umrah', label: 'Umrah Package', model: 'umrahPackage', title: 'title', isActive: true },
-    { key: 'visa-country', label: 'Visa Country', model: 'visaCountry', title: 'name', isActive: true },
-    { key: 'blog', label: 'Blog Post', model: 'blogPost', title: 'title' },
-    { key: 'cms-page', label: 'CMS Page', model: 'cmsPage', title: 'title' },
-    { key: 'testimonial', label: 'Testimonial', model: 'testimonial', title: 'content' },
-    { key: 'faq', label: 'FAQ', model: 'faq', title: 'question' },
-    { key: 'coupon', label: 'Coupon', model: 'coupon', title: 'code', isActive: true },
-    { key: 'bank-account', label: 'Bank Account', model: 'bankAccount', title: 'bankName', subtitle: 'accountName', isActive: true },
-    { key: 'mobile-wallet', label: 'Mobile Wallet', model: 'mobileWallet', title: 'accountName', isActive: true },
-    { key: 'user', label: 'User', model: 'user', title: 'fullName', subtitle: 'email', isActive: true },
-    { key: 'review', label: 'Review', model: 'review', title: 'title' },
-  ];
-
-  private findTrashEntity(key: string) {
-    const def = this.TRASH_ENTITIES.find((e) => e.key === key);
-    if (!def) throw new NotFoundException(`Unknown trash entity: ${key}`);
-    return def;
+  private async signToken(admin: { id: string; email: string; role: string }) {
+    const payload: AdminTokenPayload = {
+      sub: admin.id,
+      email: admin.email,
+      role: admin.role || 'ADMIN',
+    };
+    return this.jwtService.signAsync(payload, {
+      secret: this.configService.get('JWT_ACCESS_SECRET'),
+      expiresIn: this.configService.get('JWT_ACCESS_EXPIRY', '24h') as `${number}h`,
+    });
   }
 
-  /**
-   * List soft-deleted items across the registered entities. Can be filtered to
-   * a single entity. Returns a merged, newest-first feed with per-entity counts.
-   */
-  async getTrash(tenantId: string, page = 1, limit = 20, entity?: string, q?: string) {
-    const targets = entity ? [this.findTrashEntity(entity)] : this.TRASH_ENTITIES;
-    const perEntity: Record<string, number> = {};
-    const rows: Array<{
-      entity: string;
-      entityLabel: string;
-      id: string;
-      title: string;
-      subtitle: string;
-      deletedAt: Date;
-    }> = [];
-
-    for (const def of targets) {
-      const where: any = { tenantId, deletedAt: { not: null } };
-      if (q && q.trim()) {
-        where.OR = [{ [def.title]: { contains: q.trim(), mode: 'insensitive' } }];
-        if (def.subtitle) where.OR.push({ [def.subtitle]: { contains: q.trim(), mode: 'insensitive' } });
-      }
-      const select: any = { id: true, deletedAt: true, [def.title]: true };
-      if (def.subtitle) select[def.subtitle] = true;
-
-      const model = (this.prisma as any)[def.model];
-      const [count, items] = await Promise.all([
-        model.count({ where }),
-        model.findMany({ where, orderBy: { deletedAt: 'desc' }, take: 300, select }),
-      ]);
-      perEntity[def.key] = count;
-      for (const item of items || []) {
-        rows.push({
-          entity: def.key,
-          entityLabel: def.label,
-          id: item.id,
-          title: String(item[def.title] ?? '').trim() || `(${def.label} #${item.id.slice(0, 8)})`,
-          subtitle: def.subtitle ? String(item[def.subtitle] ?? '').trim() : '',
-          deletedAt: item.deletedAt,
-        });
-      }
+  async login(email: string, password: string) {
+    const admin = await this.prisma.admin.findUnique({
+      where: { email: email.toLowerCase() },
+    });
+    if (!admin || !(await bcrypt.compare(password, admin.passwordHash))) {
+      throw new BadRequestException('Invalid credentials');
     }
-
-    rows.sort((a, b) => (b.deletedAt?.getTime() ?? 0) - (a.deletedAt?.getTime() ?? 0));
-    const total = rows.length;
-    const start = (page - 1) * limit;
+    const role = admin.role || 'ADMIN';
+    await this.prisma.admin.update({
+      where: { id: admin.id },
+      data: { lastLoginAt: new Date() },
+    });
+    await this.auditService.log(
+      { sub: admin.id, email: admin.email, role },
+      {
+        action: 'ADMIN_LOGIN',
+        targetType: 'Admin',
+        targetId: admin.id,
+        summary: `${admin.email} (${role}) signed in to Admin Dashboard`,
+      },
+    );
+    const token = await this.signToken({ id: admin.id, email: admin.email, role });
     return {
-      items: rows.slice(start, start + limit),
-      meta: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
-      perEntity,
+      success: true,
+      token,
+      admin: { id: admin.id, email: admin.email, name: admin.name, role },
     };
   }
 
-  /** Restore a soft-deleted item back into the active list. */
-  async restoreTrashItem(tenantId: string, entity: string, id: string) {
-    const def = this.findTrashEntity(entity);
-    const model = (this.prisma as any)[def.model];
-    const row = await model.findFirst({ where: { id, tenantId, deletedAt: { not: null } } });
-    if (!row) throw new NotFoundException(`${def.label} not found in trash`);
-    try {
-      if (entity === 'user') {
-        await this.prisma.$transaction(async (tx) => {
-          const key = phoneKey(row.phone);
-          const identifiers: any[] = [];
-          if (key) identifiers.push({ phoneKey: key });
-          if (row.email) identifiers.push({ email: { equals: row.email, mode: 'insensitive' } });
-          if (identifiers.length && await tx.user.findFirst({
-            where: { tenantId, deletedAt: null, id: { not: id }, OR: identifiers },
-            select: { id: true },
-          })) {
-            throw new ConflictException('Cannot restore this customer because another current account uses their phone number or email.');
-          }
-          await tx.user.update({ where: { id }, data: { deletedAt: null, isActive: true, phoneKey: key } });
-        });
-        return { restored: true, entity, id };
-      }
-      await model.update({
-        where: { id },
-        data: { deletedAt: null, ...(def.isActive ? { isActive: true } : {}) },
+  async changePassword(actor: AdminTokenPayload, currentPassword: string, newPassword: string) {
+    const email = actor.email.toLowerCase();
+    const admin = await this.prisma.admin.findUnique({ where: { email } });
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    const currentHash = admin?.passwordHash ?? user?.passwordHash;
+    if (!currentHash || !(await bcrypt.compare(currentPassword, currentHash))) {
+      throw new BadRequestException('Current password is incorrect');
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    if (admin) {
+      await this.prisma.admin.update({ where: { id: admin.id }, data: { passwordHash } });
+    }
+    if (user) {
+      await this.prisma.user.update({ where: { id: user.id }, data: { passwordHash } });
+    }
+
+    await this.auditService.log(actor, {
+      action: 'ADMIN_PASSWORD_CHANGE',
+      targetType: 'Admin',
+      targetId: actor.sub,
+      summary: `${actor.email} changed their own password`,
+    });
+    return { success: true, message: 'Password updated successfully' };
+  }
+
+  async me(payload: AdminTokenPayload) {
+    let admin = await this.prisma.admin.findUnique({
+      where: { id: payload.sub },
+    });
+    if (!admin && payload.email) {
+      admin = await this.prisma.admin.findUnique({
+        where: { email: payload.email.toLowerCase() },
       });
-    } catch (err: any) {
-      if (err?.code === 'P2002') {
-        throw new ConflictException(`${def.label} conflicts with an existing active record (unique field) — try editing that one first`);
-      }
-      throw err;
     }
-    return { restored: true, entity, id };
-  }
-
-  /** Permanently remove a trashed item. Irreversible. */
-  async purgeTrashItem(tenantId: string, entity: string, id: string) {
-    const def = this.findTrashEntity(entity);
-    const model = (this.prisma as any)[def.model];
-    const row = await model.findFirst({ where: { id, tenantId, deletedAt: { not: null } } });
-    if (!row) throw new NotFoundException(`${def.label} not found in trash`);
-    if (entity === 'user') {
-      return { ...await this.accountDeletion.remove(id, tenantId), purged: true, entity };
+    if (admin) {
+      return {
+        id: admin.id,
+        email: admin.email,
+        name: admin.name,
+        role: admin.role || 'ADMIN',
+      };
     }
-    await model.delete({ where: { id } });
-    return { purged: true, entity, id };
-  }
-
-  async createRole(tenantId: string, data: { name: string; code: string; isSystem?: boolean; permissionIds?: string[] }) {
-    const existing = await this.prisma.role.findFirst({ where: { tenantId, code: data.code } });
-    if (existing) throw new ConflictException('A role with this code already exists');
-    return this.prisma.role.create({
-      data: {
-        tenantId,
-        name: data.name,
-        code: data.code,
-        isSystem: data.isSystem ?? false,
-        permissions: data.permissionIds?.length
-          ? { create: data.permissionIds.map((pid) => ({ permissionId: pid })) }
-          : undefined,
-      },
-      include: { permissions: { include: { permission: true } } },
+    const user = await this.prisma.user.findUnique({
+      where: { id: payload.sub },
     });
-  }
-
-  async updateRole(id: string, tenantId: string, data: { name?: string; permissionIds?: string[]; isSystem?: boolean }) {
-    const existing = await this.prisma.role.findFirst({ where: { id, tenantId } });
-    if (!existing) throw new NotFoundException('Role not found');
-    if (data.permissionIds) {
-      await this.prisma.rolePermission.deleteMany({ where: { roleId: id } });
+    if (user && (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN')) {
+      return { id: user.id, email: user.email ?? '', name: user.name, role: user.role };
     }
-    return this.prisma.role.update({
-      where: { id },
-      data: {
-        name: data.name,
-        isSystem: data.isSystem,
-        permissions: data.permissionIds?.length
-          ? { create: data.permissionIds.map((pid) => ({ permissionId: pid })) }
-          : undefined,
-      },
-      include: { permissions: { include: { permission: true } } },
-    });
+    throw new NotFoundException('Admin not found');
   }
 
-  async removeRole(id: string, tenantId: string) {
-    const existing = await this.prisma.role.findFirst({ where: { id, tenantId } });
-    if (!existing) throw new NotFoundException('Role not found');
-    if (existing.isSystem) throw new ConflictException('Cannot delete a system role');
-    const userCount = await this.prisma.user.count({ where: { roleId: id, deletedAt: null } });
-    if (userCount > 0) throw new ConflictException('Cannot delete a role with assigned users');
-    await this.prisma.rolePermission.deleteMany({ where: { roleId: id } });
-    return this.prisma.role.delete({ where: { id } });
-  }
-
-  async createPermission(data: { name: string; code: string; description?: string; group?: string }) {
-    const existing = await this.prisma.permission.findFirst({ where: { code: data.code } });
-    if (existing) throw new ConflictException('A permission with this code already exists');
-    return this.prisma.permission.create({ data });
-  }
-
-  async updatePermission(id: string, data: { name?: string; description?: string; group?: string }) {
-    const existing = await this.prisma.permission.findUnique({ where: { id } });
-    if (!existing) throw new NotFoundException('Permission not found');
-    return this.prisma.permission.update({ where: { id }, data });
-  }
-
-  async removePermission(id: string) {
-    const existing = await this.prisma.permission.findUnique({ where: { id } });
-    if (!existing) throw new NotFoundException('Permission not found');
-    const usage = await this.prisma.rolePermission.count({ where: { permissionId: id } });
-    if (usage > 0) throw new ConflictException('Permission is assigned to one or more roles');
-    return this.prisma.permission.delete({ where: { id } });
-  }
-
-  async getDashboardStats(tenantId: string) {
-    const [totalBookings, totalUsers, revenueResult, bookingsByStatus, monthlyRevenue, recentBookings] = await Promise.all([
-      this.prisma.booking.count({ where: { tenantId, deletedAt: null } }),
-      this.prisma.user.count({ where: { tenantId, deletedAt: null } }),
-      this.prisma.payment.aggregate({ where: { tenantId, status: 'completed' }, _sum: { amount: true } }),
-      this.prisma.booking.groupBy({ by: ['status'], where: { tenantId, deletedAt: null }, _count: { id: true } }),
-      this.getMonthlyRevenue(tenantId),
-      this.prisma.booking.findMany({
-        where: { tenantId, deletedAt: null },
-        take: 10,
-        orderBy: { createdAt: 'desc' },
-        include: { user: { select: { fullName: true, email: true } } },
-      }),
-    ]);
-
-    const customerCount = await this.prisma.user.count({
-      where: { tenantId, deletedAt: null, role: { code: 'customer' } },
-    });
-
-    return {
-      totalBookings,
-      totalUsers,
-      totalCustomers: customerCount,
-      totalRevenue: revenueResult._sum.amount || 0,
-      conversionRate: totalUsers > 0 ? ((totalBookings / totalUsers) * 100).toFixed(1) : '0',
-      bookingsByStatus: bookingsByStatus.reduce(
-        (acc: Record<string, number>, b) => ({ ...acc, [b.status]: b._count.id }),
-        {},
-      ),
-      monthlyRevenue,
-      recentBookings,
-    };
-  }
-
-  private async getMonthlyRevenue(tenantId: string) {
-    const months: { month: number; year: number; revenue: number }[] = [];
-    for (let i = 11; i >= 0; i--) {
-      const start = new Date();
-      start.setMonth(start.getMonth() - i, 1);
-      start.setHours(0, 0, 0, 0);
-      const end = new Date(start);
-      end.setMonth(end.getMonth() + 1);
-
-      const result = await this.prisma.payment.aggregate({
-        where: { tenantId, status: 'completed', createdAt: { gte: start, lt: end } },
+  async getDashboardStats() {
+    const [
+      membersTotal,
+      membersPending,
+      donationsTotal,
+      donationsConfirmed,
+      confirmedSum,
+      activitiesCount,
+      fundsCount,
+      blogsCount,
+      messagesUnread,
+      applicationsPending,
+      subscribersCount,
+    ] = await Promise.all([
+      this.prisma.member.count(),
+      this.prisma.member.count({ where: { status: 'PENDING' } }),
+      this.prisma.donation.count(),
+      this.prisma.donation.count({ where: { status: 'CONFIRMED' } }),
+      this.prisma.donation.aggregate({
+        where: { status: 'CONFIRMED' },
         _sum: { amount: true },
-      });
-
-      months.push({
-        month: start.getMonth() + 1,
-        year: start.getFullYear(),
-        revenue: Number(result._sum.amount || 0),
-      });
-    }
-    return months;
-  }
-
-  async getAuditLogs(tenantId: string, page = 1, limit = 50, filters?: { action?: string; entity?: string; userId?: string; startDate?: string; endDate?: string }) {
-    const where: any = { tenantId };
-    if (filters?.action) where.action = { contains: filters.action, mode: 'insensitive' };
-    if (filters?.entity) where.entity = { contains: filters.entity, mode: 'insensitive' };
-    if (filters?.userId) where.userId = filters.userId;
-    if (filters?.startDate || filters?.endDate) {
-      where.createdAt = {};
-      if (filters.startDate) where.createdAt.gte = new Date(filters.startDate);
-      if (filters.endDate) where.createdAt.lte = new Date(filters.endDate);
-    }
-    const [items, total] = await Promise.all([
-      this.prisma.auditLog.findMany({
-        where,
-        skip: (page - 1) * limit,
-        take: limit,
-        orderBy: { createdAt: 'desc' },
-        include: { user: { select: { id: true, fullName: true, email: true } } },
       }),
-      this.prisma.auditLog.count({ where }),
+      this.prisma.activity.count(),
+      this.prisma.fund.count(),
+      this.prisma.blogPost.count(),
+      this.prisma.contactMessage.count({ where: { status: 'NEW' } }),
+      this.prisma.application.count({ where: { status: 'PENDING' } }),
+      this.prisma.subscriber.count(),
     ]);
-    return { items, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+    return {
+      membersTotal,
+      membersPending,
+      donationsTotal,
+      donationsConfirmed,
+      donationsConfirmedAmount: Number(confirmedSum._sum.amount ?? 0),
+      activitiesCount,
+      fundsCount,
+      blogsCount,
+      messagesUnread,
+      applicationsPending,
+      subscribersCount,
+    };
   }
 
-  async getRoles(tenantId: string) {
-    return this.prisma.role.findMany({
-      where: { tenantId },
-      include: {
-        _count: { select: { users: true, permissions: true } },
-        permissions: { include: { permission: true } },
-      },
-      orderBy: { createdAt: 'asc' },
+  // ---------------------------------------------------------------------------
+  // Site settings CMS
+  // ---------------------------------------------------------------------------
+
+  async listSettings() {
+    const items = await this.prisma.siteSetting.findMany({ orderBy: { key: 'asc' } });
+    if (!items.some((i) => i.key === 'paymentAccounts')) {
+      items.push({
+        id: 'default-paymentAccounts',
+        key: 'paymentAccounts',
+        value: DEFAULT_PAYMENT_ACCOUNTS as unknown as Prisma.JsonValue,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    }
+    return { items };
+  }
+
+  async getSetting(key: string) {
+    const item = await this.prisma.siteSetting.findUnique({ where: { key } });
+    if (!item && key === 'paymentAccounts') {
+      return { id: 'default-paymentAccounts', key: 'paymentAccounts', value: DEFAULT_PAYMENT_ACCOUNTS };
+    }
+    if (!item) throw new NotFoundException(`Setting "${key}" not found`);
+    return item;
+  }
+
+  async upsertSetting(key: string, value: unknown, actor?: AdminTokenPayload) {
+    if (!key || !/^[a-zA-Z0-9_-]{2,64}$/.test(key)) {
+      throw new BadRequestException('Invalid setting key');
+    }
+    const item = await this.prisma.siteSetting.upsert({
+      where: { key },
+      update: { value: value as Prisma.InputJsonValue },
+      create: { key, value: value as Prisma.InputJsonValue },
     });
+    await this.auditService.log(actor, {
+      action: 'SETTING_UPDATE',
+      targetType: 'SiteSetting',
+      targetId: key,
+      summary: `Updated site setting "${key}"`,
+    });
+    return { success: true, item };
   }
 
-  async getPermissions() {
-    return this.prisma.permission.findMany({ orderBy: { group: 'asc' } });
+  async removeSetting(key: string, actor?: AdminTokenPayload) {
+    const protectedKeys = new Set(['site', 'zakatNisab', 'contact', 'connect', 'newsletter', 'memberCategories', 'paymentAccounts']);
+    if (protectedKeys.has(key)) {
+      throw new BadRequestException(`Core setting "${key}" cannot be deleted`);
+    }
+    try {
+      await this.prisma.siteSetting.delete({ where: { key } });
+    } catch (err) {
+      mapPrismaError(err);
+    }
+    await this.auditService.log(actor, {
+      action: 'SETTING_DELETE',
+      targetType: 'SiteSetting',
+      targetId: key,
+      summary: `Deleted site setting "${key}"`,
+    });
+    return { success: true };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Submissions workflows
+  // ---------------------------------------------------------------------------
+
+  async setDonationStatus(id: string, dto: DonationStatusDto, actor?: AdminTokenPayload) {
+    const result = await this.prisma.$transaction(async (tx) => {
+      const existing = await tx.donation.findUnique({ where: { id } });
+      if (!existing) throw new NotFoundException('Donation not found');
+
+      const nextFundId = dto.fundId !== undefined ? dto.fundId || null : existing.fundId;
+      if (nextFundId) {
+        const fund = await tx.fund.findUnique({ where: { id: nextFundId } });
+        if (!fund) throw new NotFoundException('Target fund not found');
+      }
+
+      const wasConfirmed = existing.status === 'CONFIRMED';
+      const willConfirm = dto.status === 'CONFIRMED';
+      let memberDbId = willConfirm ? existing.memberDbId : null;
+      if (dto.confirmedMemberId != null) {
+        if (!actor?.sub) throw new ForbiddenException('Admin verification required');
+        if (!willConfirm && dto.confirmedMemberId.trim()) {
+          throw new BadRequestException('Only an authorized donation can be linked to a member');
+        }
+        const reference = dto.confirmedMemberId.trim().toUpperCase();
+        memberDbId = null;
+        if (reference) {
+          const member = await tx.member.findFirst({
+            where: { memberId: { equals: reference, mode: 'insensitive' }, status: 'APPROVED' },
+            select: { id: true },
+          });
+          if (!member) throw new BadRequestException('Approved membership not found; check the member ID before linking');
+          memberDbId = member.id;
+        }
+      }
+
+      if (wasConfirmed && existing.fundId && (!willConfirm || existing.fundId !== nextFundId)) {
+        await tx.fund.update({
+          where: { id: existing.fundId },
+          data: { raised: { decrement: existing.amount } },
+        });
+      }
+      if (willConfirm && nextFundId && (!wasConfirmed || existing.fundId !== nextFundId)) {
+        await tx.fund.update({
+          where: { id: nextFundId },
+          data: { raised: { increment: existing.amount } },
+        });
+      }
+
+      const nextVerification =
+        dto.status === 'CONFIRMED'
+          ? 'AUTHORIZED'
+          : dto.status === 'REJECTED'
+            ? 'REJECTED'
+            : 'PENDING_VERIFICATION';
+
+      return tx.donation.update({
+        where: { id },
+        data: {
+          status: dto.status,
+          memberDbId,
+          adminNote: dto.note,
+          fundId: nextFundId,
+          verificationStatus: nextVerification,
+          verificationNote: dto.note ?? existing.verificationNote,
+          verifiedAt: dto.status === 'PENDING' ? null : new Date(),
+          verifiedByEmail: dto.status === 'PENDING' ? null : actor?.email ?? null,
+          confirmedAt: willConfirm ? new Date() : null,
+          confirmedById: willConfirm ? actor?.sub ?? null : null,
+        },
+        include: { fund: { select: { id: true, titleEn: true } } },
+      });
+    });
+
+    await this.auditService.log(actor, {
+      action: 'DONATION_STATUS',
+      targetType: 'Donation',
+      targetId: id,
+      summary: `Donation ${result.txnId || id} (৳${String(result.amount)}) marked ${dto.status}${dto.note ? ` — "${dto.note}"` : ''}`,
+      details: { requestedMemberId: result.requestedMemberId, memberDbId: result.memberDbId,
+        confirmedMemberId: dto.confirmedMemberId ?? null },
+    });
+    return { success: true, data: result };
+  }
+
+  async listPayments(filters: {
+    source?: string;
+    verificationStatus?: string;
+    channel?: string;
+    search?: string;
+  }) {
+    const [donations, registrations, memberPayments, legacyMembers] = await Promise.all([
+      this.prisma.donation.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 200,
+        include: { fund: { select: { id: true, titleEn: true } },
+          member: { select: { memberId: true, fullName: true } } },
+      }),
+      this.prisma.registration.findMany({
+        where: {
+          OR: [
+            { bkashTrxId: { not: null } },
+            { receipt: { not: null } },
+            { totalAmount: { gt: 0 } },
+          ],
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 200,
+      }),
+      this.prisma.memberPayment.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 200,
+        include: { member: true },
+      }),
+      this.prisma.member.findMany({
+        where: {
+          payments: { none: {} },
+          OR: [
+            { trxId: { not: null } },
+            { receipt: { not: null } },
+            { fee: { gt: 0 } },
+          ],
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 200,
+      }),
+    ]);
+
+    const normalized = [
+      ...donations.map((d) => ({
+        id: d.id,
+        source: 'donation' as const,
+        reference: d.txnId || d.id.slice(0, 8),
+        payerName: d.name || 'Donor',
+        payerContact: d.phoneOrEmail,
+        purpose: d.fund?.titleEn || d.type || 'Donation',
+        fundId: d.fundId,
+        requestedMemberId: d.requestedMemberId,
+        linkedMember: d.member,
+        amount: Number(d.amount || 0),
+        paymentCategory: d.paymentCategory || (d.paymentChannel ? 'MOBILE_BANKING' : null),
+        paymentChannel: d.paymentChannel || 'Unspecified',
+        accountPaidTo: d.accountNumberPaidTo || null,
+        senderAccount: d.senderAccount || null,
+        trxId: d.paymentTrxId || null,
+        receipt: d.receipt || null,
+        recordStatus: d.status,
+        verificationStatus:
+          d.verificationStatus ||
+          (d.status === 'CONFIRMED' ? 'AUTHORIZED' : d.status === 'REJECTED' ? 'REJECTED' : 'PENDING_VERIFICATION'),
+        verificationNote: d.verificationNote || d.adminNote || null,
+        verifiedAt: d.verifiedAt || d.confirmedAt || null,
+        verifiedByEmail: d.verifiedByEmail || null,
+        createdAt: d.createdAt,
+      })),
+      ...registrations.map((r) => ({
+        id: r.id,
+        source: 'registration' as const,
+        reference: r.checkInCode || r.id.slice(0, 8),
+        payerName: r.name,
+        payerContact: r.mobile + (r.email ? ` • ${r.email}` : ''),
+        purpose: `${r.tierName || r.paymentType || 'Event'} (#${r.tag})`,
+        fundId: null,
+        amount: Number(r.totalAmount || r.ticketAmount || 0),
+        paymentCategory: r.paymentCategory || (r.bkashTrxId ? 'MOBILE_BANKING' : null),
+        paymentChannel: r.paymentChannel || (r.bkashTrxId ? 'bKash' : 'Manual'),
+        accountPaidTo: r.accountPaidTo || null,
+        senderAccount: r.senderAccount || null,
+        trxId: r.bkashTrxId || null,
+        receipt: r.receipt || null,
+        recordStatus: r.status,
+        verificationStatus:
+          r.verificationStatus !== 'NOT_REQUIRED'
+            ? r.verificationStatus
+            : r.status === 'APPROVED'
+              ? 'AUTHORIZED'
+              : r.status === 'REJECTED'
+                ? 'REJECTED'
+                : 'PENDING_VERIFICATION',
+        verificationNote: r.verificationNote || r.adminNote || null,
+        verifiedAt: r.verifiedAt || r.approvedAt || null,
+        verifiedByEmail: r.verifiedByEmail || null,
+        createdAt: r.createdAt,
+      })),
+      ...memberPayments.map((p) => ({
+        id: p.id,
+        source: 'member' as const,
+        reference: p.memberId,
+        payerName: p.member.fullName,
+        payerContact: `${p.member.mobile} • ${p.member.email}`,
+        purpose: `${p.type === 'RENEWAL' ? 'Renewal' : 'Membership'} (${p.member.categoryLabelEn || p.member.category}${p.periodLabel ? ` • ${p.periodLabel}` : ''})`,
+        fundId: null,
+        amount: Number(p.amount || 0),
+        paymentCategory: p.paymentCategory || (p.trxId ? 'MOBILE_BANKING' : null),
+        paymentChannel: p.paymentChannel || (p.trxId ? 'bKash / Bank' : 'Manual'),
+        accountPaidTo: p.accountPaidTo || null,
+        senderAccount: p.senderAccount || null,
+        trxId: p.trxId || null,
+        receipt: p.receipt || null,
+        recordStatus: p.member.status,
+        verificationStatus: p.verificationStatus,
+        verificationNote: p.verificationNote || p.member.adminNote || null,
+        verifiedAt: p.verifiedAt || null,
+        verifiedByEmail: p.verifiedByEmail || null,
+        createdAt: p.createdAt,
+      })),
+      ...legacyMembers.map((m) => ({
+        id: m.id,
+        source: 'member' as const,
+        reference: m.memberId,
+        payerName: m.fullName,
+        payerContact: `${m.mobile} • ${m.email}`,
+        purpose: `Membership (${m.categoryLabelEn || m.category})`,
+        fundId: null,
+        amount: Number(m.fee || 0),
+        paymentCategory: m.paymentCategory || (m.trxId ? 'MOBILE_BANKING' : null),
+        paymentChannel: m.paymentChannel || (m.trxId ? 'bKash / Bank' : 'Pay Later / Unpaid'),
+        accountPaidTo: m.accountPaidTo || null,
+        senderAccount: m.senderAccount || null,
+        trxId: m.trxId || null,
+        receipt: m.receipt || null,
+        recordStatus: m.status,
+        verificationStatus:
+          m.verificationStatus !== 'NOT_REQUIRED'
+            ? m.verificationStatus
+            : m.trxId || m.receipt
+              ? 'PENDING_VERIFICATION'
+              : 'NOT_REQUIRED',
+        verificationNote: m.verificationNote || m.adminNote || null,
+        verifiedAt: m.verifiedAt || null,
+        verifiedByEmail: m.verifiedByEmail || null,
+        createdAt: m.createdAt,
+      })),
+    ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+    const trxCounts = new Map<string, number>();
+    for (const item of normalized) {
+      const code = item.trxId?.trim().toLowerCase();
+      if (code) trxCounts.set(code, (trxCounts.get(code) || 0) + 1);
+    }
+    const duplicateTrxIds = Array.from(trxCounts.entries())
+      .filter(([, count]) => count > 1)
+      .map(([code]) => code);
+
+    const summary = {
+      pendingCount: normalized.filter((i) => i.verificationStatus === 'PENDING_VERIFICATION').length,
+      pendingAmount: normalized
+        .filter((i) => i.verificationStatus === 'PENDING_VERIFICATION')
+        .reduce((acc, i) => acc + i.amount, 0),
+      authorizedCount: normalized.filter((i) => i.verificationStatus === 'AUTHORIZED').length,
+      authorizedAmount: normalized
+        .filter((i) => i.verificationStatus === 'AUTHORIZED')
+        .reduce((acc, i) => acc + i.amount, 0),
+      rejectedCount: normalized.filter((i) => i.verificationStatus === 'REJECTED').length,
+    };
+
+    const s = filters.search?.trim().toLowerCase();
+    const filtered = normalized.filter((i) => {
+      if (filters.source && filters.source !== 'all' && i.source !== filters.source) return false;
+      if (filters.verificationStatus && i.verificationStatus !== filters.verificationStatus) return false;
+      if (filters.channel && !i.paymentChannel.toLowerCase().includes(filters.channel.toLowerCase())) return false;
+      if (s) {
+        const hay = [i.reference, i.payerName, i.payerContact, i.trxId || '', i.senderAccount || '', i.purpose,
+          'requestedMemberId' in i ? i.requestedMemberId : '',
+          'linkedMember' in i ? i.linkedMember?.memberId : '']
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(s)) return false;
+      }
+      return true;
+    });
+
+    return { summary, duplicateTrxIds, items: filtered };
+  }
+
+  async verifyPayment(
+    source: string,
+    id: string,
+    dto: PaymentVerifyDto,
+    actor?: AdminTokenPayload,
+  ) {
+    const authorize = dto.action === 'AUTHORIZE';
+    const nextVerification = authorize ? 'AUTHORIZED' : 'REJECTED';
+
+    if (source === 'donation') {
+      const res = await this.setDonationStatus(
+        id,
+        {
+          status: authorize ? 'CONFIRMED' : 'REJECTED',
+          note: dto.note,
+          fundId: dto.fundId,
+          confirmedMemberId: dto.confirmedMemberId,
+        },
+        actor,
+      );
+      return { success: true, source, id, verificationStatus: nextVerification, data: res.data };
+    }
+
+    if (source === 'registration') {
+      const reg = await this.prisma.registration.findUnique({ where: { id } });
+      if (!reg) throw new NotFoundException('Registration not found');
+      const updated = await this.prisma.registration.update({
+        where: { id },
+        data: {
+          status: authorize ? 'APPROVED' : 'REJECTED',
+          approvedAt: authorize ? new Date() : null,
+          verificationStatus: nextVerification,
+          verificationNote: dto.note ?? null,
+          verifiedAt: new Date(),
+          verifiedByEmail: actor?.email ?? null,
+          adminNote: dto.note ?? reg.adminNote,
+        },
+      });
+      await this.auditService.log(actor, {
+        action: authorize ? 'PAYMENT_AUTHORIZED' : 'PAYMENT_REJECTED',
+        targetType: 'Registration',
+        targetId: id,
+        summary: `${authorize ? 'Authorized' : 'Rejected'} registration payment (${reg.bkashTrxId || reg.checkInCode || id}) for ${reg.name}`,
+      });
+      return { success: true, source, id, verificationStatus: nextVerification, data: updated };
+    }
+
+    if (source === 'member') {
+      const verifiedAt = new Date();
+      const paymentRow = await this.prisma.memberPayment.findUnique({
+        where: { id },
+        include: { member: true },
+      });
+
+      const member =
+        paymentRow?.member ??
+        (await this.prisma.member.findUnique({ where: { id } }));
+      if (!member) throw new NotFoundException('Member not found');
+
+      const billingCycle = member.billingCycle || computeMemberBillingCycle(member.category);
+      const windowInfo = authorize
+        ? computeMemberValidityWindow(member.validUntil, billingCycle, verifiedAt)
+        : null;
+
+      const updatedMember = await this.prisma.$transaction(async (tx) => {
+        if (paymentRow) {
+          await tx.memberPayment.update({
+            where: { id: paymentRow.id },
+            data: {
+              verificationStatus: nextVerification,
+              verificationNote: dto.note ?? null,
+              verifiedAt,
+              verifiedByEmail: actor?.email ?? null,
+              ...(windowInfo
+                ? {
+                    periodLabel: windowInfo.periodLabel,
+                    periodStart: windowInfo.periodStart,
+                    periodEnd: windowInfo.periodEnd,
+                  }
+                : {}),
+            },
+          });
+        } else {
+          const latestPending = await tx.memberPayment.findFirst({
+            where: { memberDbId: member.id, verificationStatus: 'PENDING_VERIFICATION' },
+            orderBy: { createdAt: 'desc' },
+          });
+          if (latestPending) {
+            await tx.memberPayment.update({
+              where: { id: latestPending.id },
+              data: {
+                verificationStatus: nextVerification,
+                verificationNote: dto.note ?? null,
+                verifiedAt,
+                verifiedByEmail: actor?.email ?? null,
+                ...(windowInfo
+                  ? {
+                      periodLabel: windowInfo.periodLabel,
+                      periodStart: windowInfo.periodStart,
+                      periodEnd: windowInfo.periodEnd,
+                    }
+                  : {}),
+              },
+            });
+          } else {
+            await tx.memberPayment.create({
+              data: {
+                memberDbId: member.id,
+                memberId: member.memberId,
+                type: member.lastPaidAt ? 'RENEWAL' : 'INITIAL',
+                periodLabel: windowInfo?.periodLabel || 'Initial Fee',
+                amount: Number(member.fee || 0),
+                paymentCategory: member.paymentCategory,
+                paymentChannel: member.paymentChannel,
+                accountPaidTo: member.accountPaidTo,
+                senderAccount: member.senderAccount,
+                trxId: member.trxId,
+                receipt: member.receipt,
+                verificationStatus: nextVerification,
+                verificationNote: dto.note ?? null,
+                verifiedAt,
+                verifiedByEmail: actor?.email ?? null,
+                periodStart: windowInfo?.periodStart ?? null,
+                periodEnd: windowInfo?.periodEnd ?? null,
+              },
+            });
+          }
+        }
+
+        return tx.member.update({
+          where: { id: member.id },
+          data: {
+            billingCycle,
+            verificationStatus: nextVerification,
+            verificationNote: dto.note ?? null,
+            verifiedAt,
+            verifiedByEmail: actor?.email ?? null,
+            ...(windowInfo
+              ? {
+                  lastPaidAt: verifiedAt,
+                  validUntil: windowInfo.validUntil,
+                }
+              : {}),
+          },
+        });
+      });
+
+      await this.auditService.log(actor, {
+        action: authorize ? 'PAYMENT_AUTHORIZED' : 'PAYMENT_REJECTED',
+        targetType: 'Member',
+        targetId: member.memberId,
+        summary: `${authorize ? 'Authorized' : 'Rejected'} membership payment (${paymentRow?.trxId || member.trxId || member.memberId}) for ${member.fullName}`,
+      });
+      return { success: true, source, id, verificationStatus: nextVerification, data: updatedMember };
+    }
+
+    throw new BadRequestException(`Unsupported payment source: ${source}`);
+  }
+
+  async setApplicationStatus(id: string, dto: ApplicationStatusDto, actor?: AdminTokenPayload) {
+    try {
+      const updated = await this.prisma.application.update({
+        where: { id },
+        data: { status: dto.status, adminNote: dto.note },
+      });
+      await this.auditService.log(actor, {
+        action: 'APPLICATION_STATUS',
+        targetType: 'Application',
+        targetId: id,
+        summary: `${updated.type} application from ${updated.fullName} marked ${dto.status}`,
+      });
+      return { success: true, data: updated };
+    } catch (err) {
+      mapPrismaError(err);
+    }
+  }
+
+  async setContactStatus(id: string, dto: ContactStatusDto, actor?: AdminTokenPayload) {
+    try {
+      const updated = await this.prisma.contactMessage.update({
+        where: { id },
+        data: { status: dto.status, adminNote: dto.note },
+      });
+      await this.auditService.log(actor, {
+        action: 'CONTACT_STATUS',
+        targetType: 'ContactMessage',
+        targetId: id,
+        summary: `Contact message from ${updated.name} marked ${dto.status}`,
+      });
+      return { success: true, data: updated };
+    } catch (err) {
+      mapPrismaError(err);
+    }
+  }
+
+  async removeSubmission(
+    model: 'Donation' | 'Application' | 'ContactMessage' | 'Subscriber',
+    id: string,
+    actor?: AdminTokenPayload,
+  ) {
+    try {
+      if (model === 'Donation') {
+        await this.prisma.$transaction(async (tx) => {
+          const existing = await tx.donation.findUnique({ where: { id } });
+          if (!existing) throw new NotFoundException('Donation not found');
+          if (existing.status === 'CONFIRMED' && existing.fundId) {
+            await tx.fund.update({
+              where: { id: existing.fundId },
+              data: { raised: { decrement: existing.amount } },
+            });
+          }
+          await tx.donation.delete({ where: { id } });
+        });
+      } else {
+        await delegate(this.prisma, model).delete({ where: { id } });
+      }
+      await this.auditService.log(actor, {
+        action: 'SUBMISSION_DELETE',
+        targetType: model,
+        targetId: id,
+        summary: `Deleted ${model} (${id})`,
+      });
+      return { success: true };
+    } catch (err) {
+      mapPrismaError(err);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Generic CMS model CRUD
+  // ---------------------------------------------------------------------------
+
+  isContentModel(model: ModelName) {
+    return CONTENT_MODELS.includes(model);
+  }
+
+  isSubmissionModel(model: ModelName) {
+    return SUBMISSION_MODELS.includes(model);
+  }
+
+  async list(model: ModelName, page = 1, pageSize = 50, search?: string) {
+    if (!this.isContentModel(model) && !this.isSubmissionModel(model)) {
+      throw new BadRequestException(`Model not manageable: ${model}`);
+    }
+    if (RESERVED_ADMIN_ROUTES.has(model.toLowerCase())) {
+      throw new BadRequestException(`Model not manageable via generic admin: ${model}`);
+    }
+    const d = delegate(this.prisma, model);
+    const take = Math.min(Math.max(pageSize, 1), 100);
+    const skip = (Math.max(page, 1) - 1) * take;
+
+    const sFields = SEARCH_FIELDS[model] ?? [];
+    const where =
+      search?.trim() && sFields.length
+        ? {
+            OR: sFields.map((f) => ({
+              [f]: { contains: search.trim(), mode: 'insensitive' },
+            })),
+          }
+        : undefined;
+
+    const orderBy = ORDERED_MODELS.has(model)
+      ? [{ order: 'asc' }, { createdAt: 'desc' }]
+      : { createdAt: 'desc' };
+
+    const include = model === 'Donation' ? { fund: { select: { id: true, titleEn: true } } } : undefined;
+
+    const [items, total] = await Promise.all([
+      d.findMany({ where, take, skip, orderBy, ...(include ? { include } : {}) }),
+      d.count({ where }),
+    ]);
+    return { items: items as object[], total, page, pageSize: take };
+  }
+
+  async detail(model: ModelName, id: string) {
+    if (!this.isContentModel(model) && !this.isSubmissionModel(model)) {
+      throw new BadRequestException(`Model not manageable: ${model}`);
+    }
+    const row = await delegate(this.prisma, model).findUnique({ where: { id } });
+    if (!row) throw new NotFoundException(`${model} not found`);
+    return row as object;
+  }
+
+  async create(model: ModelName, data: unknown, actor?: AdminTokenPayload) {
+    if (!this.isContentModel(model)) {
+      throw new BadRequestException(`Model not manageable: ${model}`);
+    }
+    const clean = sanitizeCmsPayload(model, data);
+    try {
+      const row = (await delegate(this.prisma, model).create({ data: clean })) as { id?: string };
+      await this.auditService.log(actor, {
+        action: 'CONTENT_CREATE',
+        targetType: model,
+        targetId: row?.id ?? null,
+        summary: `Created ${model}${row?.id ? ` (${row.id})` : ''}`,
+      });
+      return { success: true, data: row as object };
+    } catch (err) {
+      mapPrismaError(err);
+    }
+  }
+
+  async update(model: ModelName, id: string, data: unknown, actor?: AdminTokenPayload) {
+    if (!this.isContentModel(model)) {
+      throw new BadRequestException(`Model not manageable: ${model}`);
+    }
+    if (!id || id.length < 4) throw new BadRequestException('Invalid id');
+    const clean = sanitizeCmsPayload(model, data);
+    try {
+      const row = await delegate(this.prisma, model).update({
+        where: { id },
+        data: clean,
+      });
+      await this.auditService.log(actor, {
+        action: 'CONTENT_UPDATE',
+        targetType: model,
+        targetId: id,
+        summary: `Updated ${model} (${id})`,
+      });
+      return { success: true, data: row as object };
+    } catch (err) {
+      mapPrismaError(err);
+    }
+  }
+
+  async remove(model: ModelName, id: string, actor?: AdminTokenPayload) {
+    if (!this.isContentModel(model)) {
+      throw new BadRequestException(`Model not manageable: ${model}`);
+    }
+    if (!id || id.length < 4) throw new BadRequestException('Invalid id');
+    try {
+      await delegate(this.prisma, model).delete({ where: { id } });
+    } catch (err) {
+      mapPrismaError(err);
+    }
+    await this.auditService.log(actor, {
+      action: 'CONTENT_DELETE',
+      targetType: model,
+      targetId: id,
+      summary: `Deleted ${model} (${id})`,
+    });
+    return { success: true };
   }
 }

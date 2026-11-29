@@ -1,9 +1,0 @@
-{
-  "rootDir": "../src",
-  "testEnvironment": "node",
-  "moduleFileExtensions": ["js", "json", "ts"],
-  "testMatch": ["**/*.integration.spec.ts"],
-  "globalSetup": "<rootDir>/../scripts/check-integration-env.cjs",
-  "transform": { "^.+\\.(t|j)s$": "ts-jest" },
-  "testTimeout": 30000
-}

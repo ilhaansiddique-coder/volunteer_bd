@@ -1,107 +1,351 @@
-export interface Tour {
+export type Lang = 'en' | 'bn';
+
+export interface PaymentAccountConfig {
   id: string;
-  title: string;
-  titleBn?: string;
-  slug: string;
-  description: string;
+  category: 'MOBILE_BANKING' | 'BANK_TRANSFER' | 'CASH';
+  provider: string;
+  accountTitle: string;
+  accountNumber: string;
+  accountType?: string;
+  branchName?: string;
+  routingNumber?: string;
+  transferRails?: string;
+  instructionsEn?: string;
+  instructionsBn?: string;
+  enabled: boolean;
+}
+
+export interface CmsTextStyle {
+  fontFamily?: string;
+  titleSize?: string;
+  bodySize?: string;
+  titleColor?: string;
+  bodyColor?: string;
+  accentColor?: string;
+  bgColor?: string;
+  primaryBtnBg?: string;
+  primaryBtnText?: string;
+  secondaryBtnBg?: string;
+  secondaryBtnText?: string;
+}
+
+export interface SiteSettings {
+  name?: string;
+  nameBn?: string;
+  sloganEn?: string;
+  sloganBn?: string;
+  description?: string;
   descriptionBn?: string;
-  /** Serialised from Prisma Decimal — coerce with Number() before arithmetic */
-  price: number | string;
-  salePrice?: number | string | null;
-  currency?: string;
-  duration: number;
-  maxGuests: number;
-  difficulty?: string | null;
-  tourType?: string | null;
-  startLocation?: string | null;
-  endLocation?: string | null;
-  destinationId: string;
-  coverImageUrl?: string | null;
-  imageUrl?: string | null;
-  images?: Array<{ id?: string; url: string; alt?: string | null }>;
-  destination?: { id?: string; name: string; country: string; slug?: string } | null;
-  additionalDestinations?: Array<{ destination?: { id?: string; name: string; country?: string } }>;
-  highlights?: string[];
-  highlightsBn?: string[];
-  inclusions?: string[];
-  inclusionsBn?: string[];
-  exclusions?: string[];
-  requirements?: string[];
-  requirementsBn?: string[];
-  itinerary?: Array<{ id: string; day: number; title: string; description: string; activities: string[] }>;
-  isActive?: boolean;
-  isFeatured?: boolean;
-  pointsAwarded?: number;
+  founded?: number;
+  registration?: string;
+  chairman?: string;
+  email?: string;
+  phone?: string;
+  addressLine1?: string;
+  addressLine2?: string;
+  socials?: {
+    facebook?: string;
+    youtube?: string;
+    linkedin?: string;
+    twitter?: string;
+  };
+  footer?: { about?: string };
 }
 
-export interface Hotel {
+export interface Hero {
   id: string;
-  name: string;
-  slug: string;
-  description: string;
-  starRating: number;
-  /** Serialised from Prisma Decimal — coerce with Number() before arithmetic */
-  pricePerNight: number | string;
-  currency?: string;
-  destinationId: string;
-  destination?: { id?: string; name: string; country: string; slug?: string } | null;
-  additionalDestinations?: Array<{ destination?: { id?: string; name: string; country?: string } }>;
-  address?: string | null;
-  latitude?: number | null;
-  longitude?: number | null;
-  amenities?: string[];
-  checkInTime?: string | null;
-  checkOutTime?: string | null;
-  coverImageUrl?: string | null;
-  imageUrl?: string | null;
-  images?: Array<{ id?: string; url: string; alt?: string | null }>;
-  rooms?: Array<{
-    id: string;
-    name: string;
-    description?: string | null;
-    /** Serialised from Prisma Decimal — coerce with Number() before arithmetic */
-    pricePerNight: number | string;
-    currency?: string;
-    capacity: number;
-    available?: number;
-    amenities?: string[];
+  titleEn: string;
+  titleBn?: string | null;
+  descriptionEn: string;
+  descriptionBn?: string | null;
+  taglineEn?: string | null;
+  taglineBn?: string | null;
+  highlightEn?: string | null;
+  highlightBn?: string | null;
+  ctaPrimaryText: string;
+  ctaPrimaryLink: string;
+  ctaSecondaryText: string;
+  ctaSecondaryLink: string;
+  backgroundImage: string;
+  style?: CmsTextStyle | null;
+}
+
+export interface AboutSection {
+  id: string;
+  taglineEn?: string | null;
+  taglineBn?: string | null;
+  titleEn?: string | null;
+  titleBn?: string | null;
+  contentEn?: string | null;
+  contentBn?: string | null;
+  image?: string | null;
+  items?: Array<{
+    icon: string;
+    titleEn: string;
+    titleBn: string;
+    descEn: string;
+    descBn: string;
   }>;
-  isActive?: boolean;
-  pointsAwarded?: number;
+  style?: CmsTextStyle | null;
 }
 
-export interface Flight {
-  id: string;
-  airline: string;
-  flightNumber: string;
-  originCode: string;
-  originCity?: string | null;
-  destinationCode: string;
-  destinationCity?: string | null;
-  departureTime: string;
-  arrivalTime: string;
-  duration?: number | null;
-  /** Serialised from Prisma Decimal — coerce with Number() before arithmetic */
-  price: number | string;
-  currency?: string;
-  availableSeats: number;
-  cabinClass?: string | null;
-  coverImageUrl?: string | null;
-  isActive?: boolean;
-  pointsAwarded?: number;
-}
-
-export interface Destination {
+export interface Institution {
   id: string;
   name: string;
-  slug: string;
-  country: string;
-  continent?: string | null;
+  website: string;
   description?: string | null;
-  imageUrl?: string | null;
-  flagUrl?: string | null;
-  coverImageUrl?: string | null;
-  latitude?: number | null;
-  longitude?: number | null;
-  isFeatured?: boolean;
+  logo?: string | null;
+  style?: CmsTextStyle | null;
+}
+
+export interface EventTicketTier {
+  id: string;
+  nameEn: string;
+  nameBn?: string;
+  price: number;
+  capacity?: number | null;
+  descriptionEn?: string;
+  descriptionBn?: string;
+}
+
+export type EventFieldType =
+  | 'text'
+  | 'textarea'
+  | 'select'
+  | 'checkbox'
+  | 'checkboxes'
+  | 'date'
+  | 'waiver';
+
+export interface EventFormField {
+  id: string;
+  type: EventFieldType;
+  labelEn: string;
+  labelBn?: string;
+  placeholder?: string;
+  required?: boolean;
+  options?: string[];
+  tierIds?: string[];
+  condition?: {
+    fieldId: string;
+    operator?: 'equals' | 'not_equals';
+    value: string;
+  };
+}
+
+export interface EventFormSchema {
+  requirePhoto?: boolean;
+  requireBloodGroup?: boolean;
+  requireEmergency?: boolean;
+  requireAddress?: boolean;
+  requireOrganization?: boolean;
+  declarationEn?: string;
+  declarationBn?: string;
+  tributeEnabled?: boolean;
+  newsletterEnabled?: boolean;
+  newsletterLabelEn?: string;
+  fields: EventFormField[];
+}
+
+export interface EventFormTemplate {
+  id: string;
+  name: string;
+  description?: string | null;
+  schema: EventFormSchema;
+}
+
+export interface Activity {
+  id: string;
+  slug: string;
+  titleEn: string;
+  titleBn?: string | null;
+  tagEn?: string | null;
+  tagBn?: string | null;
+  excerptEn?: string | null;
+  excerptBn?: string | null;
+  contentEn?: string | null;
+  contentBn?: string | null;
+  image?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  timezone?: string;
+  locationType?: string;
+  venueName?: string | null;
+  venueAddress?: string | null;
+  mapUrl?: string | null;
+  virtualLink?: string | null;
+  registrationEnabled?: boolean;
+  registrationDeadline?: string | null;
+  capacity?: number | null;
+  waitlistEnabled?: boolean;
+  ticketTiers?: EventTicketTier[] | null;
+  bkashNumber?: string | null;
+  formSchema?: EventFormSchema | null;
+  fundraisingEnabled?: boolean;
+  goalAmount?: string | number | null;
+  raisedAmount?: string | number | null;
+  allowDonationOnly?: boolean;
+  feeCoverageEnabled?: boolean;
+  feePercent?: number | null;
+  stats?: {
+    registeredCount: number;
+    waitlistedCount: number;
+    tierCounts: Record<string, number>;
+    confirmedDonationsTotal: number;
+    confirmedRegistrationsTotal: number;
+    totalRaised: number;
+  };
+  featured: boolean;
+  style?: CmsTextStyle | null;
+}
+
+export interface Fund {
+  id: string;
+  titleEn: string;
+  titleBn?: string | null;
+  descriptionEn?: string | null;
+  descriptionBn?: string | null;
+  target?: string | null;
+  raised?: string | null;
+  image?: string | null;
+  countdownEnabled: boolean;
+  endAt?: string | null;
+  style?: CmsTextStyle | null;
+}
+
+export interface HomeVideo {
+  id: string;
+  badgeEn?: string | null;
+  badgeBn?: string | null;
+  titleEn?: string | null;
+  titleBn?: string | null;
+  youtubeUrl?: string | null;
+  style?: CmsTextStyle | null;
+}
+
+export interface LandingSection {
+  type: 'hero' | 'text' | 'split' | 'cards' | 'cta' | 'gallery' | 'form';
+  headingEn?: string;
+  headingBn?: string;
+  bodyEn?: string;
+  bodyBn?: string;
+  items?: Array<Record<string, unknown>>;
+  buttonLabelEn?: string;
+  buttonLabelBn?: string;
+  link?: string;
+  image?: string;
+  googleFormUrl?: string;
+  googleFormResponseUrl?: string;
+  fbzx?: string;
+  requirePayment?: boolean;
+  paymentOptions?: Array<{ value: string; labelEn: string; labelBn?: string }>;
+  declarationEn?: string;
+  declarationBn?: string;
+}
+
+export interface LandingPage {
+  id: string;
+  slug: string;
+  titleEn: string;
+  titleBn?: string | null;
+  subtitleEn?: string | null;
+  subtitleBn?: string | null;
+  coverPhoto?: string | null;
+  sections: LandingSection[] | null;
+  published: boolean;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GalleryImage {
+  id: string;
+  titleEn?: string | null;
+  titleBn?: string | null;
+  category: string;
+  image: string;
+  style?: CmsTextStyle | null;
+}
+
+export interface GalleryData {
+  categories: string[];
+  images: GalleryImage[];
+}
+
+export interface BlogPost {
+  id: string;
+  slug: string;
+  titleEn: string;
+  titleBn?: string | null;
+  excerptEn?: string | null;
+  excerptBn?: string | null;
+  contentEn?: string | null;
+  contentBn?: string | null;
+  image?: string | null;
+  author?: string | null;
+  publishedAt: string;
+  style?: CmsTextStyle | null;
+}
+
+export interface Notice {
+  id: string;
+  titleEn: string;
+  titleBn?: string | null;
+  contentEn?: string | null;
+  contentBn?: string | null;
+  publishedAt: string;
+  style?: CmsTextStyle | null;
+}
+
+export interface Faq {
+  id: string;
+  questionEn: string;
+  questionBn?: string | null;
+  answerEn: string;
+  answerBn?: string | null;
+  style?: CmsTextStyle | null;
+}
+
+export interface Product {
+  id: string;
+  type: string;
+  titleEn: string;
+  titleBn?: string | null;
+  descriptionEn?: string | null;
+  descriptionBn?: string | null;
+  price?: string | null;
+  style?: CmsTextStyle | null;
+}
+
+export interface ConnectSection {
+  titleEn?: string;
+  titleBn?: string;
+  subtitleEn?: string;
+  subtitleBn?: string;
+  items?: Array<{
+    icon: string;
+    titleEn: string;
+    titleBn: string;
+    link: string;
+    buttonEn: string;
+    buttonBn: string;
+  }>;
+}
+
+export interface ZakatNisab {
+  gold: number;
+  silver: number;
+  currency: string;
+  updatedLabel?: string;
+}
+
+export interface SiteBag {
+  settings: Record<string, unknown> & { site?: SiteSettings };
+  hero: Hero | null;
+  about: AboutSection | null;
+  funds: Fund[];
+  videos: HomeVideo[];
+  institutions: Institution[];
+  products: Product[];
+  faqs: Faq[];
 }

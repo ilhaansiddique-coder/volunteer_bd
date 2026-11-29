@@ -1,194 +1,97 @@
-# Flyngo — Production stack
-# Images are pre-built by GitHub Actions and pushed to ghcr.io.
-# Health checks protect readiness, but Docker Compose does not guarantee
-# rolling replacement. See docs/production-update-recovery.md before rollout.
+# VBT — Production stack (Coolify default)
+# The backend connects to a separate PostgreSQL database. If you do not point
+# DATABASE_URL at a Coolify-managed database, the bundled `postgres` service
+# below is used so the stack stays self-contained.
+#
+# Local dev with build-from-source:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 
 services:
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    image: ghcr.io/ilhaansiddique-coder/flyngo-backend:main
-    # Let Compose/Coolify manage application container names.
+    image: vbt-backend:prod
+    container_name: vbt-backend
     restart: always
-    stop_grace_period: 30s
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       BACKEND_HOST: 0.0.0.0
       BACKEND_PORT: 4000
-      DATABASE_URL: ${DATABASE_URL}
-      REDIS_HOST: ${REDIS_HOST:-redis}
-      REDIS_PORT: ${REDIS_PORT:-6379}
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
-      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
-      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://vbt:vbt@postgres:5432/vbt?schema=public}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-change-me-vbt-access}
       JWT_ACCESS_EXPIRY: ${JWT_ACCESS_EXPIRY:-24h}
-      JWT_REFRESH_EXPIRY: ${JWT_REFRESH_EXPIRY:-24h}
       FRONTEND_URL: ${FRONTEND_URL:-https://flyngo.world}
-      ADMIN_URL: ${ADMIN_URL:-https://flyngo.world}
-      SESSION_ALLOWED_ORIGINS: ${SESSION_ALLOWED_ORIGINS:-https://flyngo.world,https://www.flyngo.world}
-      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
-      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
-      BKASH_API_KEY: ${BKASH_API_KEY:-}
-      BKASH_SECRET_KEY: ${BKASH_SECRET_KEY:-}
-      BKASH_USERNAME: ${BKASH_USERNAME:-}
-      BKASH_PASSWORD: ${BKASH_PASSWORD:-}
-      BKASH_BASE_URL: ${BKASH_BASE_URL:-https://tokenized.sandbox.bka.sh/v1.2.0-beta}
-      NAGAD_MERCHANT_ID: ${NAGAD_MERCHANT_ID:-}
-      NAGAD_SECRET_KEY: ${NAGAD_SECRET_KEY:-}
-      NAGAD_BASE_URL: ${NAGAD_BASE_URL:-}
-      SSLC_STORE_ID: ${SSLC_STORE_ID:-}
-      SSLC_STORE_PASSWORD: ${SSLC_STORE_PASSWORD:-}
-      SSLC_BASE_URL: ${SSLC_BASE_URL:-https://sandbox.sslcommerz.com}
-      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      FACEBOOK_APP_ID: ${FACEBOOK_APP_ID:-}
-      FACEBOOK_APP_SECRET: ${FACEBOOK_APP_SECRET:-}
-      API_PUBLIC_URL: ${API_PUBLIC_URL:-https://api.flyngo.world}
-      RESEND_API_KEY: ${RESEND_API_KEY:-}
-      EMAIL_FROM: ${EMAIL_FROM:-noreply@flyngo.world}
-      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
-      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
-      TWILIO_PHONE_NUMBER: ${TWILIO_PHONE_NUMBER:-}
-      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
-      FIREBASE_PRIVATE_KEY: ${FIREBASE_PRIVATE_KEY:-}
-      FIREBASE_CLIENT_EMAIL: ${FIREBASE_CLIENT_EMAIL:-}
-      MEILISEARCH_HOST: ${MEILISEARCH_HOST:-http://meilisearch:7700}
-      MEILISEARCH_API_KEY: ${MEILISEARCH_API_KEY:-}
-      CORS_ORIGINS: ${CORS_ORIGINS:-https://flyngo.world,https://api.flyngo.world}
-      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
-      SMTP_PORT: ${SMTP_PORT:-465}
-      SMTP_SECURE: ${SMTP_SECURE:-true}
-      SMTP_USER: ${SMTP_USER:-}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:-${SMTP_PASS:-}}
-      SMTP_PASS: ${SMTP_PASS:-}
-      SMTP_FROM: ${SMTP_FROM:-${EMAIL_FROM:-careflyngo@gmail.com}}
-      SMS_API_KEY: ${SMS_API_KEY:-}
-      SMS_SENDER_ID: ${SMS_SENDER_ID:-}
-      SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:-}
-      SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-}
-      R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:-}
-      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
-      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
-      R2_BUCKET_NAME: ${R2_BUCKET_NAME:-}
-      R2_PUBLIC_URL: ${R2_PUBLIC_URL:-}
-      ALLOW_START_WITHOUT_MIGRATIONS: ${ALLOW_START_WITHOUT_MIGRATIONS:-false}
-      SEED_ON_STARTUP: ${SEED_ON_STARTUP:-false}
-    # Traefik and the frontend reach this container over Docker networking.
-    # Do not reserve host port 4000: another deployment may already use it.
-    expose:
-      - '4000'
-    volumes:
-      - backend_uploads:/app/uploads
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://flyngo.world,https://www.flyngo.world}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@vbt.world}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-VBT#2026#SecureAdmin}
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
-        condition: service_healthy
     healthcheck:
       test: ['CMD-SHELL', 'node -e "const h=require(\"http\");h.get(\"http://localhost:4000/api/v1/health\",r=>{let d=\"\";r.on(\"data\",c=>d+=c);r.on(\"end\",()=>{try{const j=JSON.parse(d);process.exit(j.status===\"ok\"?0:1)}catch{process.exit(1)}})}).on(\"error\",()=>process.exit(1))"']
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      # The first private-document migration completes before HTTP listening.
-      start_period: 600s
-    networks:
-      - coolify
-      - default
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.docker.network=coolify'
-      - 'traefik.http.services.backend.loadbalancer.server.port=4000'
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.flyngo.world}
+        BACKEND_URL: http://backend:4000
         NEXT_PUBLIC_SITE_URL: ${FRONTEND_URL:-https://flyngo.world}
-        BACKEND_URL: ${BACKEND_URL:-http://backend:4000}
-    image: ghcr.io/ilhaansiddique-coder/flyngo-frontend:main
-    # Let Compose/Coolify manage application container names.
+        NEXT_PUBLIC_VBT_BASE_PATH: ${NEXT_PUBLIC_VBT_BASE_PATH:-/VBT}
+        NEXT_PUBLIC_VBT_USE_BASEPATH: ${NEXT_PUBLIC_VBT_USE_BASEPATH:-true}
+    image: vbt-frontend:prod
+    container_name: vbt-frontend
     restart: always
-    stop_grace_period: 30s
     environment:
       BACKEND_URL: ${BACKEND_URL:-http://backend:4000}
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.flyngo.world}
       NEXT_PUBLIC_SITE_URL: ${FRONTEND_URL:-https://flyngo.world}
-    # Coolify's proxy reaches container port 3000 without a host binding.
-    expose:
-      - '3000'
+      NEXT_PUBLIC_VBT_BASE_PATH: ${NEXT_PUBLIC_VBT_BASE_PATH:-/VBT}
+      NEXT_PUBLIC_VBT_USE_BASEPATH: ${NEXT_PUBLIC_VBT_USE_BASEPATH:-true}
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
     depends_on:
       backend:
         condition: service_started
     healthcheck:
-      test: ['CMD-SHELL', 'node -e "const h=require(\"http\");h.get(\"http://localhost:3000/\",r=>{process.exit(r.statusCode===200?0:1)}).on(\"error\",()=>process.exit(1))"']
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-    networks:
-      - coolify
-      - default
+      test: ['CMD-SHELL', 'node -e "const h=require(\"http\");h.get(\"http://localhost:3000/VBT\",r=>{process.exit(r.statusCode===200?0:1)}).on(\"error\",()=>process.exit(1))"']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
     labels:
-      - 'traefik.enable=true'
-      - 'traefik.docker.network=coolify'
-      - 'traefik.http.services.frontend.loadbalancer.server.port=3000'
+      - traefik.enable=true
+      - traefik.http.routers.vbt-frontend.entrypoints=https
+      - traefik.http.routers.vbt-frontend.rule=Host(`flyngo.world`) && PathPrefix(`/VBT`)
+      - traefik.http.routers.vbt-frontend.priority=100
+      - traefik.http.routers.vbt-frontend.service=vbt-frontend
+      - traefik.http.routers.vbt-frontend.tls=true
+      - traefik.http.routers.vbt-frontend.tls.certresolver=letsencrypt
+      - traefik.http.routers.vbt-frontend-http.entrypoints=http
+      - traefik.http.routers.vbt-frontend-http.rule=Host(`flyngo.world`) && PathPrefix(`/VBT`)
+      - traefik.http.routers.vbt-frontend-http.middlewares=redirect-to-https
+      - traefik.http.routers.vbt-frontend-http.service=vbt-frontend-http
+      - traefik.http.services.vbt-frontend.loadbalancer.server.port=3000
+      - traefik.http.services.vbt-frontend-http.loadbalancer.server.port=3000
 
   postgres:
     image: postgres:16-alpine
-    container_name: flyngo-postgres
+    container_name: vbt-postgres
     environment:
-      POSTGRES_USER: flyngo
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: flyngo
+      POSTGRES_USER: vbt
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vbt}
+      POSTGRES_DB: vbt
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U flyngo']
+      test: ['CMD-SHELL', 'pg_isready -U vbt']
       interval: 5s
       timeout: 5s
       retries: 5
-    networks:
-      default:
-        # Coolify renames containers; keep saved DATABASE_URL hostnames valid
-        # within this stack's private network across container replacements.
-        aliases:
-          - flyngo-postgres
-
-  redis:
-    image: redis:7-alpine
-    container_name: flyngo-redis
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ['CMD', 'redis-cli', 'ping']
-      interval: 5s
-      timeout: 5s
-      retries: 5
-    networks:
-      - default
-
-  meilisearch:
-    image: getmeili/meilisearch:v1.12
-    container_name: flyngo-meilisearch
-    environment:
-      MEILI_MASTER_KEY: ${MEILISEARCH_API_KEY}
-      MEILI_ENV: production
-    volumes:
-      - meilisearch_data:/meili_data
-    networks:
-      - default
 
 volumes:
   postgres_data:
-  redis_data:
-  meilisearch_data:
-  backend_uploads:
-
-networks:
-  coolify:
-    external: true
-  default:

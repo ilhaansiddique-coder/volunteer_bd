@@ -6,8 +6,8 @@ import { ConfigService } from './config.service';
 @Module({
   imports: [
     NestConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: ['.env'],
+      isGlobal: false,
+      envFilePath: ['.env', '.env.local'],
     }),
   ],
   providers: [ConfigService],

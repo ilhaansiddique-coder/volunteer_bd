@@ -1,100 +1,121 @@
-# Flyngo — Tours & Travels Platform
+# VBT — Volunteer Bangladesh Trust
 
-Enterprise-grade, SaaS-ready travel operating system. Single-tenant deployment with full multi-tenant architecture built-in.
+Design clone of [assunnahfoundation.org](https://assunnahfoundation.org/), served at `https://flyngo.world/VBT`.
 
-## Tech Stack
+Monorepo: NestJS 11 + Prisma 6 + PostgreSQL 16 backend, Next.js 16 frontend (Tailwind 4). Content is API/DB-driven. The admin UI is served at `/VBT/admin`.
 
-| Layer | Technology |
-|-------|-----------|
-| Frontend | Next.js 15 + React 19 + TypeScript |
-| Styling | TailwindCSS + ShadCN UI |
-| Backend | NestJS + TypeScript |
-| Database | PostgreSQL + Prisma ORM |
-| Cache | Redis |
-| Queues | BullMQ |
-| Realtime | Socket.io |
-| Search | Meilisearch |
-| Storage | Cloudflare R2 |
-| Payments | Stripe, bKash, Nagad, SSLCommerz |
-
-## Project Structure
-
-```
-flyngo/
-├── frontend/          # Next.js (public site + admin panel)
-├── backend/           # NestJS API
-├── infrastructure/    # Docker, NGINX, CI/CD
-└── docs/              # Architecture docs, SRS, ERD
-```
-
-## Quick Start
+## Local development
 
 ```bash
-# Install dependencies (all three workspaces)
-npm install && npm --prefix backend install && npm --prefix frontend install
+cp .env.example .env
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env.local
 
-# Set up the database
-npm run db:migrate
-npm run db:seed   # optional: seed sample data
+# Postgres. On this dev machine a standalone PG 18 runs on 127.0.0.1:5433
+# (vbt/vbt) — see below. On machines with Docker: `docker compose up postgres -d`.
+# Point backend/.env DATABASE_URL at whichever Postgres you use.
 
-# Start both frontend + backend with one command
+cd backend && npm install && npx prisma migrate deploy && npm run db:seed
+cd ../frontend && npm install
+
+# from VBT/
+npm install
 npm run dev
 ```
 
-Backend → http://localhost:4000 (Swagger at /api/docs)  
-Frontend → http://localhost:3000
+- Site: http://localhost:3005/VBT
+- Admin: http://localhost:3005/VBT/admin
+- API: http://localhost:4005/api/v1
+- Swagger: http://localhost:4005/api/docs
+- Admin: `admin@vbt.world` / `admin123`
 
-### Docker (full stack: Postgres, Redis, Meilisearch, backend, frontend)
+Run `npm run dev` from the `VBT` directory and keep that terminal open: it starts
+both services. VBT uses ports 3005/4005 so it can run alongside the parent FlynGo
+app on 3000/4000. The frontend reads `BACKEND_URL` from `frontend/.env.local`;
+the root scripts do not override it. Docker keeps its internal 3000/4000 ports.
+Opening http://localhost:3005 also redirects to `/VBT` automatically.
+
+### Guest donations with a member reference
+
+Public forms follow a manual-payment flow: enter donation details, transfer to a
+displayed account, then select **Submit payment proof**. A transaction reference
+or an uploaded receipt is sufficient on the donation form; submissions remain
+pending until admin verification. The compact homepage form opens payment details
+before submitting anything.
+
+Membership applications collect the required contact details first and keep
+optional sections expandable. Apply first, wait for approval, then pay through
+`/VBT/donate?fund=membership`; this link preselects **Membership Donation**. The
+application form does not collect payment before approval. Fees come from the
+configured membership categories rather than a separate hardcoded price list.
+
+The public navigation supports keyboard focus trapping, Escape and focus return
+for both mobile menus. Browser zoom remains enabled. Programme illustrations are
+local SVG assets and can be replaced with actual field photography through CMS.
+Demonstration events should remain unpublished (draft) in each environment's CMS;
+publication state is database content and does not transfer with a Git push.
+
+The donation form accepts an optional member ID without requiring login. It stores
+that ID as an unverified reference and does not look up or reveal member details.
+In Admin → Payments, inspect the donation, verify the payment and member records,
+then explicitly confirm the member ID before authorizing the link. Only approved
+memberships can be linked. Verified donations appear in the owning account's
+history; reversing authorization removes the link. Ordinary donations do not
+renew a membership or count as membership-fee payments.
+
+The separate **Membership Donation** dropdown option looks up an approved
+member's registered email or phone and displays their saved fee as a read-only
+amount. Shared contacts require a member ID to disambiguate. This flow records a
+pending `MemberPayment` for admin verification, using the server's fee rather
+than a user-entered amount. The lookup shows the requested name, email, phone,
+membership type and fee so the payer can confirm the recipient. It does not
+return internal IDs, identity documents, addresses or admin notes. Paid lifetime
+memberships and zero-fee memberships have no fee to
+pay here; they can still donate to the ordinary funds.
+
+Apply migrations and regenerate the Prisma client when deploying this change:
+`npm run db:migrate:prod` and `npm --prefix backend run db:generate` from `VBT/`.
+
+Docker (build from source):
 
 ```bash
-npm run docker:dev     # build from source, start everything
-npm run docker:up      # pull pre-built images from ghcr.io
-npm run docker:down    # stop everything
+npm run docker:dev
 ```
 
-### Other Commands
+## Local Postgres (this dev machine)
 
-| Command | What it does |
-|---------|-------------|
-| `npm run dev` | Start backend + frontend in watch mode |
-| `npm run build` | Build both backend and frontend |
-| `npm run lint` | Lint both workspaces |
-| `npm run test` | Run all tests |
-| `npm run db:migrate` | Run Prisma migrations |
-| `npm run db:seed` | Seed the database |
-| `npm run db:studio` | Open Prisma Studio GUI |
-
-## Volunteer Bangladesh Trust — public site
-
-The public site and admin panel live under `VBT/frontend`, the API under `VBT/backend`.
-
-### Local setup (no Docker)
-
-A standalone PostgreSQL is used for local dev on `127.0.0.1:5433` (user/db `vbt`/`vbt`). Point `VBT/backend/.env` `DATABASE_URL` at it; the Coolify Postgres URL stays in the root `.env` for deployed runs.
+A standalone PostgreSQL 18 instance is started with `initdb`/`pg_ctl` on
+`127.0.0.1:5433` (user/password `vbt`, db `vbt`) because Docker is not
+available in this shell:
 
 ```bash
-cd VBT/backend && npm install && npx prisma migrate deploy && npm run build:seed && node prisma/seed.js
-# start backend
-node dist/main            # http://localhost:4000/api/v1 (health → /api/v1/health)
-cd VBT/frontend && npm install && npm run build && npx next start -p 3000
+/usr/lib/postgresql/18/bin/initdb -D /tmp/opencode/vbt-pg -U vbt --pwfile=/tmp/opencode/vbt-pw -A md5 -E UTF8 --locale=C.UTF-8
+/usr/lib/postgresql/18/bin/pg_ctl -D /tmp/opencode/vbt-pg -l /tmp/opencode/vbt-pg/log \
+  -o "-p 5433 -h 127.0.0.1 -c unix_socket_directories=/tmp/opencode" start
+/usr/lib/postgresql/18/bin/pg_ctl -D /tmp/opencode/vbt-pg stop     # to stop
 ```
 
-The frontend runs under basePath `/VBT` and rewrites `/VBT/api/v1/*` to the backend.
+## Coolify
 
-### Features added
+1. Create a **separate PostgreSQL 16** resource. Copy its **internal** `DATABASE_URL`
+   (host of the form `hpp6…:5432` only resolves inside Coolify's Docker network —
+   use it in the backend's env on Coolify, not from outside).
+2. Deploy this stack (`docker-compose.yml`) or two apps (backend + frontend images).
+3. Backend env: `DATABASE_URL=<Coolify internal Postgres URL>`, `JWT_ACCESS_SECRET`, `FRONTEND_URL=https://flyngo.world`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
+4. Frontend env: `BACKEND_URL=http://backend:4000` (internal), `NEXT_PUBLIC_SITE_URL=https://flyngo.world`, `NEXT_PUBLIC_VBT_BASE_PATH=/VBT`, `NEXT_PUBLIC_VBT_USE_BASEPATH=true`.
+5. Proxy `https://flyngo.world/VBT` → frontend `:3000` **keeping** the `/VBT` prefix.
+6. Migration + seed run automatically on backend start (`docker-entrypoint.sh`):
+   `prisma migrate deploy` → `node prisma/seed.js` → `node dist/main`. The migration
+   has already been applied to this project's dev DB; the Coolify DB will get it on
+   first deploy. To migrate+seed the Coolify DB from outside, toggle the Postgres
+   resource **"Make it publicly available"** and paste the resulting public URL into
+   `DATABASE_URL` for `npx prisma migrate deploy` (then revert).
 
-- **Membership signup** — dynamic categories (volunteer ৳300/yr, general ৳1,000/yr, donor ৳5,000/yr, lifetime ৳100,000) editable via the `memberCategories` site setting. Public form at `/VBT/membership` with photo upload, consent and optional account password; status tracker by member reference (e.g. `VBT-ABC123`) via `GET /public/members/status/:ref`.
-- **Member accounts** — sign up / sign in / forgot / reset password. Public at `/VBT/login`, `/VBT/signup`, `/VBT/forgot-password`, `/VBT/reset-password`, and `/VBT/account` (profile + "my memberships"). JWT stored client-side. When no SMTP is configured, forgot-password returns the reset token directly (dev mode) — set `SMTP_HOST`/`SMTP_USER`/etc. to send real emails.
-- **Admin panel** at `/VBT/admin` (login → dashboard, members approval, events CRUD, landing pages CRUD, users CRUD). Admin JWT is separate from user accounts.
-- **Landing pages** — page builder (slug, bilingual title/subtitle, cover photo, JSON sections of type `hero|text|split|cards|cta|gallery`, published flag, order); render at `/VBT/l/:slug`.
+If Coolify strips `/VBT` before the container, set `NEXT_PUBLIC_VBT_USE_BASEPATH=false` and rebuild the frontend.
 
-### Seeded accounts
+Images (when published):
 
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | `admin@vbt.world` | `admin123` |
-| Demo user | `demo@vbt.world` | `demo1234` |
+- `ghcr.io/ilhaansiddique-coder/vbt-backend:main`
+- `ghcr.io/ilhaansiddique-coder/vbt-frontend:main`
 
-## License
-
-Proprietary. All rights reserved.
+Donations store a reference only (`PENDING`). No payment gateway is wired.

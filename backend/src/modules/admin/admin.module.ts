@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common';
+import { JwtModule } from '@nestjs/jwt';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
-import { AccountDeletionModule } from '../users/account-deletion.module';
+import { AdminGuard, SuperAdminGuard } from './admin.guard';
 
 @Module({
-  imports: [AccountDeletionModule],
+  imports: [JwtModule.register({})],
   controllers: [AdminController],
-  providers: [AdminService],
-  exports: [AdminService],
+  providers: [AdminService, AdminGuard, SuperAdminGuard],
+  exports: [AdminService, AdminGuard, SuperAdminGuard],
 })
 export class AdminModule {}

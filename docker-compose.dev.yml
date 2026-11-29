@@ -6,14 +6,15 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    image: flyngo-backend:dev
-    ports:
-      - '4000:4000'
+    image: vbt-backend:dev
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    image: flyngo-frontend:dev
-    ports:
-      - '3000:3000'
+      args:
+        BACKEND_URL: http://backend:4000
+        NEXT_PUBLIC_SITE_URL: ${FRONTEND_URL:-http://localhost:3000}
+        NEXT_PUBLIC_VBT_BASE_PATH: ${NEXT_PUBLIC_VBT_BASE_PATH:-/VBT}
+        NEXT_PUBLIC_VBT_USE_BASEPATH: ${NEXT_PUBLIC_VBT_USE_BASEPATH:-true}
+    image: vbt-frontend:dev

@@ -1,123 +1,263 @@
-import { Controller, Get, Post, Patch, Delete, Param, Body, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Put,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { Prisma } from '@prisma/client';
+import { AuditService } from '../../database/audit.service';
+import {
+  ApplicationStatusDto,
+  ChangePasswordDto,
+  ContactStatusDto,
+  DonationStatusDto,
+  LoginDto,
+  PaymentVerifyDto,
+  SettingUpsertDto,
+} from './admin.dto';
+import { AdminGuard, AdminTokenPayload, SuperAdminGuard } from './admin.guard';
 import { AdminService } from './admin.service';
-import { CurrentTenantId } from '../../common/decorators/current-tenant.decorator';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { StaffPermissions } from '../../common/decorators/staff-permissions.decorator';
-import { PaginationDto } from '../../common/dto/pagination.dto';
 
-@ApiTags('Admin')
-@ApiBearerAuth()
-@Roles('admin', 'super_admin')
+@ApiTags('admin')
 @Controller('admin')
 export class AdminController {
-  constructor(private readonly adminService: AdminService) {}
+  constructor(
+    private readonly adminService: AdminService,
+    private readonly auditService: AuditService,
+  ) {}
+
+  @Post('auth/login')
+  login(@Body() dto: LoginDto) {
+    return this.adminService.login(dto.email, dto.password);
+  }
+
+  @Post('auth/change-password')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  changePassword(
+    @Body() dto: ChangePasswordDto,
+    @Req() req: { admin: AdminTokenPayload },
+  ) {
+    return this.adminService.changePassword(req.admin, dto.currentPassword, dto.newPassword);
+  }
+
+  @Get('me')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  me(@Req() req: { admin: AdminTokenPayload }) {
+    return this.adminService.me(req.admin);
+  }
 
   @Get('dashboard')
-  @StaffPermissions('analytics.read')
-  @ApiOperation({ summary: 'Get admin dashboard stats' })
-  async getDashboard(@CurrentTenantId() tenantId: string) {
-    return this.adminService.getDashboardStats(tenantId);
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  dashboard() {
+    return this.adminService.getDashboardStats();
   }
 
-  @Get('audit-logs')
-  @ApiOperation({ summary: 'Get audit logs (supports filters: action, entity, userId, startDate, endDate)' })
-  async getAuditLogs(
-    @CurrentTenantId() tenantId: string,
-    @Query() pagination: PaginationDto,
+  @Get('payments')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  listPayments(
+    @Query('source') source?: string,
+    @Query('verificationStatus') verificationStatus?: string,
+    @Query('channel') channel?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.adminService.listPayments({ source, verificationStatus, channel, search });
+  }
+
+  @Put('payments/:source/:id/verify')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  verifyPayment(
+    @Param('source') source: string,
+    @Param('id') id: string,
+    @Body() dto: PaymentVerifyDto,
+    @Req() req: { admin: AdminTokenPayload },
+  ) {
+    return this.adminService.verifyPayment(source, id, dto, req.admin);
+  }
+
+  @Get('audit')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard, SuperAdminGuard)
+  auditOverview(
+    @Query('actorEmail') actorEmail?: string,
     @Query('action') action?: string,
-    @Query('entity') entity?: string,
-    @Query('userId') userId?: string,
-    @Query('startDate') startDate?: string,
-    @Query('endDate') endDate?: string,
+    @Query('search') search?: string,
+    @Query('page', new ParseIntPipe({ optional: true })) page = 1,
+    @Query('pageSize', new ParseIntPipe({ optional: true })) pageSize = 50,
   ) {
-    return this.adminService.getAuditLogs(tenantId, pagination.page, pagination.limit, {
-      action, entity, userId, startDate, endDate,
-    });
+    return this.auditService.getOverview({ actorEmail, action, search, page, pageSize });
   }
 
-  @Get('roles')
-  @ApiOperation({ summary: 'Get all roles with permissions' })
-  async getRoles(@CurrentTenantId() tenantId: string) {
-    return this.adminService.getRoles(tenantId);
+  // ---------------------------------------------------------------------------
+  // Site settings CMS
+  // ---------------------------------------------------------------------------
+
+  @Get('settings')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  listSettings() {
+    return this.adminService.listSettings();
   }
 
-  @Post('roles')
-  @Roles('super_admin')
-  @ApiOperation({ summary: 'Create a role' })
-  async createRole(@CurrentTenantId() tenantId: string, @Body() body: any) {
-    return this.adminService.createRole(tenantId, body);
+  @Get('settings/:key')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  getSetting(@Param('key') key: string) {
+    return this.adminService.getSetting(key);
   }
 
-  @Patch('roles/:id')
-  @Roles('super_admin')
-  @ApiOperation({ summary: 'Update a role' })
-  async updateRole(@Param('id') id: string, @CurrentTenantId() tenantId: string, @Body() body: any) {
-    return this.adminService.updateRole(id, tenantId, body);
-  }
-
-  @Delete('roles/:id')
-  @Roles('super_admin')
-  @ApiOperation({ summary: 'Delete a role' })
-  async removeRole(@Param('id') id: string, @CurrentTenantId() tenantId: string) {
-    return this.adminService.removeRole(id, tenantId);
-  }
-
-  @Get('permissions')
-  @ApiOperation({ summary: 'Get all permissions' })
-  async getPermissions() {
-    return this.adminService.getPermissions();
-  }
-
-  @Get('trash')
-  @ApiOperation({ summary: 'List soft-deleted items (admin trash). Supports entity + q filters.' })
-  async getTrash(
-    @CurrentTenantId() tenantId: string,
-    @Query() pagination: PaginationDto,
-    @Query('entity') entity?: string,
-    @Query('q') q?: string,
+  @Put('settings/:key')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  upsertSetting(
+    @Param('key') key: string,
+    @Body() dto: SettingUpsertDto,
+    @Req() req: { admin: AdminTokenPayload },
   ) {
-    return this.adminService.getTrash(tenantId, pagination.page, pagination.limit, entity, q);
+    return this.adminService.upsertSetting(key, dto.value, req.admin);
   }
 
-  @Post('trash/:entity/:id/restore')
-  @ApiOperation({ summary: 'Restore a soft-deleted item back into the active list' })
-  async restoreTrashItem(
-    @Param('entity') entity: string,
+  @Delete('settings/:key')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  removeSetting(
+    @Param('key') key: string,
+    @Req() req: { admin: AdminTokenPayload },
+  ) {
+    return this.adminService.removeSetting(key, req.admin);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Submissions management (Donations, Applications, Contact Messages, Subscribers)
+  // ---------------------------------------------------------------------------
+
+  @Put('donations/:id/status')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  setDonationStatus(
     @Param('id') id: string,
-    @CurrentTenantId() tenantId: string,
+    @Body() dto: DonationStatusDto,
+    @Req() req: { admin: AdminTokenPayload },
   ) {
-    return this.adminService.restoreTrashItem(tenantId, entity, id);
+    return this.adminService.setDonationStatus(id, dto, req.admin);
   }
 
-  @Delete('trash/:entity/:id')
-  @ApiOperation({ summary: 'Permanently delete a trashed item (irreversible)' })
-  async purgeTrashItem(
-    @Param('entity') entity: string,
+  @Delete('donations/:id')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  removeDonation(@Param('id') id: string, @Req() req: { admin: AdminTokenPayload }) {
+    return this.adminService.removeSubmission('Donation', id, req.admin);
+  }
+
+  @Put('applications/:id/status')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  setApplicationStatus(
     @Param('id') id: string,
-    @CurrentTenantId() tenantId: string,
+    @Body() dto: ApplicationStatusDto,
+    @Req() req: { admin: AdminTokenPayload },
   ) {
-    return this.adminService.purgeTrashItem(tenantId, entity, id);
+    return this.adminService.setApplicationStatus(id, dto, req.admin);
   }
 
-  @Post('permissions')
-  @Roles('super_admin')
-  @ApiOperation({ summary: 'Create a permission' })
-  async createPermission(@Body() body: any) {
-    return this.adminService.createPermission(body);
+  @Delete('applications/:id')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  removeApplication(@Param('id') id: string, @Req() req: { admin: AdminTokenPayload }) {
+    return this.adminService.removeSubmission('Application', id, req.admin);
   }
 
-  @Patch('permissions/:id')
-  @Roles('super_admin')
-  @ApiOperation({ summary: 'Update a permission' })
-  async updatePermission(@Param('id') id: string, @Body() body: any) {
-    return this.adminService.updatePermission(id, body);
+  @Put('contact-messages/:id/status')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  setContactStatus(
+    @Param('id') id: string,
+    @Body() dto: ContactStatusDto,
+    @Req() req: { admin: AdminTokenPayload },
+  ) {
+    return this.adminService.setContactStatus(id, dto, req.admin);
   }
 
-  @Delete('permissions/:id')
-  @Roles('super_admin')
-  @ApiOperation({ summary: 'Delete a permission' })
-  async removePermission(@Param('id') id: string) {
-    return this.adminService.removePermission(id);
+  @Delete('contact-messages/:id')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  removeContact(@Param('id') id: string, @Req() req: { admin: AdminTokenPayload }) {
+    return this.adminService.removeSubmission('ContactMessage', id, req.admin);
+  }
+
+  @Delete('subscribers/:id')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  removeSubscriber(@Param('id') id: string, @Req() req: { admin: AdminTokenPayload }) {
+    return this.adminService.removeSubmission('Subscriber', id, req.admin);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Generic CMS model CRUD
+  // ---------------------------------------------------------------------------
+
+  @Get(':model')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  list(
+    @Param('model') model: string,
+    @Query('page', new ParseIntPipe({ optional: true })) page = 1,
+    @Query('pageSize', new ParseIntPipe({ optional: true })) pageSize = 50,
+    @Query('search') search?: string,
+  ) {
+    return this.adminService.list(model as Prisma.ModelName, page, pageSize, search);
+  }
+
+  @Get(':model/:id')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  detail(@Param('model') model: string, @Param('id') id: string) {
+    return this.adminService.detail(model as Prisma.ModelName, id);
+  }
+
+  @Post(':model')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  create(
+    @Param('model') model: string,
+    @Body() data: unknown,
+    @Req() req: { admin: AdminTokenPayload },
+  ) {
+    return this.adminService.create(model as Prisma.ModelName, data, req.admin);
+  }
+
+  @Put(':model/:id')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  update(
+    @Param('model') model: string,
+    @Param('id') id: string,
+    @Body() data: unknown,
+    @Req() req: { admin: AdminTokenPayload },
+  ) {
+    return this.adminService.update(model as Prisma.ModelName, id, data, req.admin);
+  }
+
+  @Delete(':model/:id')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  remove(
+    @Param('model') model: string,
+    @Param('id') id: string,
+    @Req() req: { admin: AdminTokenPayload },
+  ) {
+    return this.adminService.remove(model as Prisma.ModelName, id, req.admin);
   }
 }

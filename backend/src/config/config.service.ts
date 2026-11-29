@@ -18,15 +18,6 @@ export class ConfigService {
     return this.nestConfig.get<string | null>(key) ?? null;
   }
 
-  getNumber(key: string, fallback?: number): number {
-    const value = this.nestConfig.get(key);
-    if (value === undefined || value === null) {
-      if (fallback !== undefined) return fallback;
-      throw new Error(`Config key "${key}" is not defined`);
-    }
-    return Number(value);
-  }
-
   getBoolean(key: string, fallback?: boolean): boolean {
     const value = this.nestConfig.get(key);
     if (value === undefined || value === null) {
@@ -42,9 +33,5 @@ export class ConfigService {
 
   get isDevelopment(): boolean {
     return !this.isProduction;
-  }
-
-  get isMultiTenant(): boolean {
-    return this.getBoolean('MULTI_TENANT', false);
   }
 }

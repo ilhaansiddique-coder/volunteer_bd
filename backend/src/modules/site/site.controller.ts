@@ -1,111 +1,60 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Patch,
-  Delete,
-  Param,
-  Body,
-} from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
+import { Controller, Get, Param, Query } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { SiteService } from './site.service';
-import { CurrentTenantId } from '../../common/decorators/current-tenant.decorator';
-import { Public } from '../../common/decorators/public.decorator';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { StaffPermissions } from '../../common/decorators/staff-permissions.decorator';
 
-@ApiTags('Site')
-@Controller('site')
+@ApiTags('site')
+@Controller('public')
 export class SiteController {
   constructor(private readonly siteService: SiteService) {}
 
-  // ---------- NAV MENU ----------
-
-  @Get('nav')
-  @Public()
-  @ApiOperation({ summary: 'Get the full public navigation tree' })
-  async getNav(@CurrentTenantId() tenantId: string) {
-    await this.siteService.seedDefaultNavMenu(tenantId);
-    return this.siteService.listNavMenuTree(tenantId);
+  @Get('site')
+  getSite() {
+    return this.siteService.getSiteBag();
   }
 
-  @StaffPermissions('cms.read')
-  @Get('admin/nav')
-  @ApiBearerAuth()
-  @Roles('admin', 'super_admin')
-  @ApiOperation({ summary: 'List all nav menu items (flat, admin)' })
-  async listNavAdmin(@CurrentTenantId() tenantId: string) {
-    await this.siteService.seedDefaultNavMenu(tenantId);
-    return this.siteService.listNavMenuTree(tenantId);
+  @Get('hero')
+  getHero() {
+    return this.siteService.getHero();
   }
 
-  @StaffPermissions('cms.create')
-  @Post('admin/nav')
-  @ApiBearerAuth()
-  @Roles('admin', 'super_admin')
-  @ApiOperation({ summary: 'Create a nav menu item (top-level or child)' })
-  async createNav(@CurrentTenantId() tenantId: string, @Body() body: any) {
-    return this.siteService.createNavMenu(tenantId, body);
+  @Get('about')
+  getAbout() {
+    return this.siteService.getAbout();
   }
 
-  @StaffPermissions('cms.update')
-  @Patch('admin/nav/:id')
-  @ApiBearerAuth()
-  @Roles('admin', 'super_admin')
-  @ApiOperation({ summary: 'Update a nav menu item' })
-  async updateNav(
-    @Param('id') id: string,
-    @CurrentTenantId() tenantId: string,
-    @Body() body: any,
-  ) {
-    return this.siteService.updateNavMenu(id, tenantId, body);
+  @Get('funds')
+  getFunds() {
+    return this.siteService.getFunds();
   }
 
-  @StaffPermissions('cms.delete')
-  @Delete('admin/nav/:id')
-  @ApiBearerAuth()
-  @Roles('admin', 'super_admin')
-  @ApiOperation({ summary: 'Soft delete a nav menu item and its children' })
-  async removeNav(@Param('id') id: string, @CurrentTenantId() tenantId: string) {
-    return this.siteService.removeNavMenu(id, tenantId);
+  @Get('videos')
+  getVideos() {
+    return this.siteService.getVideos();
   }
 
-  @StaffPermissions('cms.update')
-  @Post('admin/nav/reorder')
-  @ApiBearerAuth()
-  @Roles('admin', 'super_admin')
-  @ApiOperation({ summary: 'Bulk reorder/parent reassign for nav items' })
-  async reorderNav(
-    @CurrentTenantId() tenantId: string,
-    @Body() body: { items: { id: string; order: number; parentId?: string | null }[] },
-  ) {
-    return this.siteService.reorderNavMenu(tenantId, body.items ?? []);
+  @Get('institutions')
+  getInstitutions() {
+    return this.siteService.getInstitutions();
   }
 
-  // ---------- FOOTER ----------
-
-  @Get('footer')
-  @Public()
-  @ApiOperation({ summary: 'Get the public footer config' })
-  async getFooter(@CurrentTenantId() tenantId: string) {
-    return this.siteService.getFooter(tenantId);
+  @Get('products')
+  getProducts(@Query('type') type?: string) {
+    return this.siteService.getProducts(type);
   }
 
-  @StaffPermissions('cms.read')
-  @Get('admin/footer')
-  @ApiBearerAuth()
-  @Roles('admin', 'super_admin')
-  @ApiOperation({ summary: 'Get the footer config (admin)' })
-  async getFooterAdmin(@CurrentTenantId() tenantId: string) {
-    return this.siteService.getFooter(tenantId);
+  @Get('faqs')
+  getFaqs() {
+    return this.siteService.getFaqs();
   }
 
-  @StaffPermissions('cms.update')
-  @Patch('admin/footer')
-  @ApiBearerAuth()
-  @Roles('admin', 'super_admin')
-  @ApiOperation({ summary: 'Upsert the footer config' })
-  async saveFooter(@CurrentTenantId() tenantId: string, @Body() body: any) {
-    return this.siteService.updateFooter(tenantId, body);
+  @Get('zakat-nisab')
+  getZakatNisab() {
+    return this.siteService.getZakatNisab();
+  }
+
+  @Get('settings/:key')
+  async getSetting(@Param('key') key: string) {
+    const map = await this.siteService.getSettingsMap();
+    return map[key] ?? null;
   }
 }

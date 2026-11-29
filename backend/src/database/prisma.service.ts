@@ -7,12 +7,8 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   private readonly logger = new Logger(PrismaService.name);
 
   constructor(private readonly configService: ConfigService) {
-    const isDev = configService.isDevelopment;
-
     super({
-      log: isDev
-        ? ['query', 'info', 'warn', 'error']
-        : ['warn', 'error'],
+      log: configService.isDevelopment ? ['warn', 'error'] : ['warn', 'error'],
       errorFormat: 'pretty',
     });
   }
@@ -22,15 +18,10 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     try {
       await this.$connect();
       this.logger.log('Database connection established');
-      await this.ensureDefaultTenant();
     } catch (error) {
-      this.logger.error(
-        `Database connection failed: ${(error as Error).message}`,
-      );
+      this.logger.error(`Database connection failed: ${(error as Error).message}`);
       this.logger.warn(
-        'PostgreSQL is not running. Start it with:\n' +
-        '  sudo docker compose -f ../infrastructure/docker/docker-compose.yml up -d postgres redis\n' +
-        'Then restart the server.',
+        'PostgreSQL is not running or DATABASE_URL is wrong. Set DATABASE_URL to your Coolify database and restart.',
       );
       if (!this.configService.isDevelopment) {
         throw error;
@@ -38,31 +29,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     }
   }
 
-  private async ensureDefaultTenant() {
-    const DEFAULT_TENANT_ID = '00000000-0000-0000-0000-000000000001';
-    try {
-      const exists = await (this as any).tenant.findUnique({
-        where: { id: DEFAULT_TENANT_ID },
-      });
-      if (!exists) {
-        await (this as any).tenant.create({
-          data: {
-            id: DEFAULT_TENANT_ID,
-            name: 'Flyngo',
-            slug: 'flyngo',
-            domain: 'flyngo.com',
-            isActive: true,
-          },
-        });
-        this.logger.log('Default tenant ensured in database');
-      }
-    } catch (err: any) {
-      this.logger.warn(`Could not verify/create default tenant: ${err.message}`);
-    }
-  }
-
   async onModuleDestroy() {
-    this.logger.log('Disconnecting from database...');
     await this.$disconnect();
   }
 }
