@@ -1,7 +1,5 @@
 # VBT — Production stack (Coolify default)
-# The backend connects to a separate PostgreSQL database. If you do not point
-# DATABASE_URL at a Coolify-managed database, the bundled `postgres` service
-# below is used so the stack stays self-contained.
+# The backend connects to a PostgreSQL database managed separately in Coolify.
 #
 # Local dev with build-from-source:
 #   docker compose -f docker-compose.yaml -f docker-compose.dev.yml up --build
@@ -18,16 +16,13 @@ services:
       NODE_ENV: ${NODE_ENV:-production}
       BACKEND_HOST: 0.0.0.0
       BACKEND_PORT: 4000
-      DATABASE_URL: ${DATABASE_URL:-postgresql://vbt:vbt@postgres:5432/vbt?schema=public}
-      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-change-me-vbt-access}
+      DATABASE_URL: ${DATABASE_URL}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET in Coolify}
       JWT_ACCESS_EXPIRY: ${JWT_ACCESS_EXPIRY:-24h}
       FRONTEND_URL: ${FRONTEND_URL:-https://volunteerbd.org}
       CORS_ORIGINS: ${CORS_ORIGINS:-https://volunteerbd.org,https://www.volunteerbd.org}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@vbt.world}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-VBT#2026#SecureAdmin}
-    depends_on:
-      postgres:
-        condition: service_healthy
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in Coolify}
     healthcheck:
       test: ['CMD-SHELL', 'node -e "const h=require(\"http\");h.get(\"http://localhost:4000/api/v1/health\",r=>{let d=\"\";r.on(\"data\",c=>d+=c);r.on(\"end\",()=>{try{const j=JSON.parse(d);process.exit(j.status===\"ok\"?0:1)}catch{process.exit(1)}})}).on(\"error\",()=>process.exit(1))"']
       interval: 30s
@@ -77,21 +72,3 @@ services:
       - traefik.http.routers.vbt-frontend-http.service=vbt-frontend-http
       - traefik.http.services.vbt-frontend.loadbalancer.server.port=3000
       - traefik.http.services.vbt-frontend-http.loadbalancer.server.port=3000
-
-  postgres:
-    image: postgres:16-alpine
-    container_name: vbt-postgres
-    environment:
-      POSTGRES_USER: vbt
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vbt}
-      POSTGRES_DB: vbt
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U vbt']
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-volumes:
-  postgres_data:

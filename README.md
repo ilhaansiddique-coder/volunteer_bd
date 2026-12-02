@@ -11,9 +11,8 @@ cp .env.example .env
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env.local
 
-# Postgres. On this dev machine a standalone PG 18 runs on 127.0.0.1:5433
-# (vbt/vbt) — see below. On machines with Docker: `docker compose up postgres -d`.
-# Point backend/.env DATABASE_URL at whichever Postgres you use.
+# PostgreSQL 16 or newer must be running separately. Point backend/.env
+# DATABASE_URL at the database before running migrations or seeding.
 
 cd backend && npm install && npx prisma migrate deploy && npm run db:seed
 cd ../frontend && npm install
