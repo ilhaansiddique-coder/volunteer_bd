@@ -11,8 +11,9 @@ cp .env.example .env
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env.local
 
-# PostgreSQL 16 or newer must be running separately. Point backend/.env
-# DATABASE_URL at the database before running migrations or seeding.
+# PostgreSQL 16 or newer must be running. With Docker, start the local database
+# using `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres`.
+# For the host-run backend, backend/.env should use the local URI shown in its example.
 
 cd backend && npm install && npx prisma migrate deploy && npm run db:seed
 cd ../frontend && npm install
