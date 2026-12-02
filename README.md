@@ -99,7 +99,7 @@ available in this shell:
 1. Create a **separate PostgreSQL 16** resource. Copy its **internal** `DATABASE_URL`
    (host of the form `hpp6…:5432` only resolves inside Coolify's Docker network —
    use it in the backend's env on Coolify, not from outside).
-2. Deploy this stack (`docker-compose.yaml`) or two apps (backend + frontend images).
+2. Deploy this stack (`docker-compose.yml`) or two apps (backend + frontend images).
 3. Backend env: `DATABASE_URL=<Coolify internal Postgres URL>`, `JWT_ACCESS_SECRET`, `FRONTEND_URL=https://volunteerbd.org`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
 4. Frontend env: `BACKEND_URL=http://backend:4000` (internal), `NEXT_PUBLIC_SITE_URL=https://volunteerbd.org`, `NEXT_PUBLIC_VBT_USE_BASEPATH=false`.
 5. Attach `https://volunteerbd.org` to the frontend service in Coolify and route the domain root to frontend `:3000`.

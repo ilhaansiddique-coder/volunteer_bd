@@ -2,7 +2,7 @@
 # The backend connects to a PostgreSQL database managed separately in Coolify.
 #
 # Local dev with build-from-source:
-#   docker compose -f docker-compose.yaml -f docker-compose.dev.yml up --build
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 
 services:
   backend:
