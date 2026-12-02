@@ -1,5 +1,5 @@
 # Override for local development — build from source instead of pulling ghcr.io images.
-# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+# Usage: docker compose -f docker-compose.yaml -f docker-compose.dev.yml up --build
 
 services:
   backend:
@@ -16,5 +16,5 @@ services:
         BACKEND_URL: http://backend:4000
         NEXT_PUBLIC_SITE_URL: ${FRONTEND_URL:-http://localhost:3000}
         NEXT_PUBLIC_VBT_BASE_PATH: ${NEXT_PUBLIC_VBT_BASE_PATH:-/VBT}
-        NEXT_PUBLIC_VBT_USE_BASEPATH: ${NEXT_PUBLIC_VBT_USE_BASEPATH:-true}
+        NEXT_PUBLIC_VBT_USE_BASEPATH: ${NEXT_PUBLIC_VBT_USE_BASEPATH:-false}
     image: vbt-frontend:dev

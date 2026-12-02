@@ -4,7 +4,7 @@
 # below is used so the stack stays self-contained.
 #
 # Local dev with build-from-source:
-#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+#   docker compose -f docker-compose.yaml -f docker-compose.dev.yml up --build
 
 services:
   backend:
@@ -21,8 +21,8 @@ services:
       DATABASE_URL: ${DATABASE_URL:-postgresql://vbt:vbt@postgres:5432/vbt?schema=public}
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-change-me-vbt-access}
       JWT_ACCESS_EXPIRY: ${JWT_ACCESS_EXPIRY:-24h}
-      FRONTEND_URL: ${FRONTEND_URL:-https://flyngo.world}
-      CORS_ORIGINS: ${CORS_ORIGINS:-https://flyngo.world,https://www.flyngo.world}
+      FRONTEND_URL: ${FRONTEND_URL:-https://volunteerbd.org}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://volunteerbd.org,https://www.volunteerbd.org}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@vbt.world}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-VBT#2026#SecureAdmin}
     depends_on:
@@ -41,24 +41,24 @@ services:
       dockerfile: Dockerfile
       args:
         BACKEND_URL: http://backend:4000
-        NEXT_PUBLIC_SITE_URL: ${FRONTEND_URL:-https://flyngo.world}
+        NEXT_PUBLIC_SITE_URL: ${FRONTEND_URL:-https://volunteerbd.org}
         NEXT_PUBLIC_VBT_BASE_PATH: ${NEXT_PUBLIC_VBT_BASE_PATH:-/VBT}
-        NEXT_PUBLIC_VBT_USE_BASEPATH: ${NEXT_PUBLIC_VBT_USE_BASEPATH:-true}
+        NEXT_PUBLIC_VBT_USE_BASEPATH: ${NEXT_PUBLIC_VBT_USE_BASEPATH:-false}
     image: vbt-frontend:prod
     container_name: vbt-frontend
     restart: always
     environment:
       BACKEND_URL: ${BACKEND_URL:-http://backend:4000}
-      NEXT_PUBLIC_SITE_URL: ${FRONTEND_URL:-https://flyngo.world}
+      NEXT_PUBLIC_SITE_URL: ${FRONTEND_URL:-https://volunteerbd.org}
       NEXT_PUBLIC_VBT_BASE_PATH: ${NEXT_PUBLIC_VBT_BASE_PATH:-/VBT}
-      NEXT_PUBLIC_VBT_USE_BASEPATH: ${NEXT_PUBLIC_VBT_USE_BASEPATH:-true}
+      NEXT_PUBLIC_VBT_USE_BASEPATH: ${NEXT_PUBLIC_VBT_USE_BASEPATH:-false}
       PORT: 3000
       HOSTNAME: 0.0.0.0
     depends_on:
       backend:
         condition: service_started
     healthcheck:
-      test: ['CMD-SHELL', 'node -e "const h=require(\"http\");h.get(\"http://localhost:3000/VBT\",r=>{process.exit(r.statusCode===200?0:1)}).on(\"error\",()=>process.exit(1))"']
+      test: ['CMD-SHELL', 'node -e "const h=require(\"http\");h.get(\"http://localhost:3000/\",r=>{process.exit(r.statusCode===200?0:1)}).on(\"error\",()=>process.exit(1))"']
       interval: 30s
       timeout: 10s
       retries: 3
@@ -66,13 +66,13 @@ services:
     labels:
       - traefik.enable=true
       - traefik.http.routers.vbt-frontend.entrypoints=https
-      - traefik.http.routers.vbt-frontend.rule=Host(`flyngo.world`) && PathPrefix(`/VBT`)
+      - traefik.http.routers.vbt-frontend.rule=Host(`volunteerbd.org`) && PathPrefix(`/`)
       - traefik.http.routers.vbt-frontend.priority=100
       - traefik.http.routers.vbt-frontend.service=vbt-frontend
       - traefik.http.routers.vbt-frontend.tls=true
       - traefik.http.routers.vbt-frontend.tls.certresolver=letsencrypt
       - traefik.http.routers.vbt-frontend-http.entrypoints=http
-      - traefik.http.routers.vbt-frontend-http.rule=Host(`flyngo.world`) && PathPrefix(`/VBT`)
+      - traefik.http.routers.vbt-frontend-http.rule=Host(`volunteerbd.org`) && PathPrefix(`/`)
       - traefik.http.routers.vbt-frontend-http.middlewares=redirect-to-https
       - traefik.http.routers.vbt-frontend-http.service=vbt-frontend-http
       - traefik.http.services.vbt-frontend.loadbalancer.server.port=3000

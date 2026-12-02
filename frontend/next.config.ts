@@ -15,7 +15,16 @@ const nextConfig: NextConfig = {
     root: path.resolve(__dirname),
   },
   async redirects() {
-    if (!BASE_PATH) return [];
+    if (!BASE_PATH) {
+      return [
+        {
+          source: '/VBT/:path*',
+          destination: '/:path*',
+          permanent: true,
+          basePath: false,
+        },
+      ];
+    }
     return [
       {
         source: '/',

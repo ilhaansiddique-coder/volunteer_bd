@@ -38,9 +38,9 @@ jobs:
         run: npm run build
         env:
           BACKEND_URL: "http://backend:4000"
-          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'http://placeholder.invalid' }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://volunteerbd.org' }}
           NEXT_PUBLIC_VBT_BASE_PATH: /VBT
-          NEXT_PUBLIC_VBT_USE_BASEPATH: "true"
+          NEXT_PUBLIC_VBT_USE_BASEPATH: "false"
           NEXT_TELEMETRY_DISABLED: "1"
 
       - name: Lint
@@ -86,9 +86,9 @@ jobs:
           cache-from: type=gha,scope=vbt-frontend
           cache-to: type=gha,mode=max,scope=vbt-frontend
           build-args: |
-            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL }}
+            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL || 'https://volunteerbd.org' }}
             NEXT_PUBLIC_VBT_BASE_PATH=/VBT
-            NEXT_PUBLIC_VBT_USE_BASEPATH=true
+            NEXT_PUBLIC_VBT_USE_BASEPATH=false
 
       - name: Trigger Coolify deploy
         if: vars.COOLIFY_VBT_DEPLOY_WEBHOOK != ''

@@ -15,8 +15,8 @@
     "db:migrate:prod": "npm --prefix backend run db:migrate:prod",
     "db:seed": "npm --prefix backend run db:seed",
     "db:studio": "npm --prefix backend run db:studio",
-    "docker:dev": "docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build -d",
-    "docker:dev:down": "docker compose -f docker-compose.yml -f docker-compose.dev.yml down",
+    "docker:dev": "docker compose -f docker-compose.yaml -f docker-compose.dev.yml up --build -d",
+    "docker:dev:down": "docker compose -f docker-compose.yaml -f docker-compose.dev.yml down",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down",
     "docker:logs": "docker compose logs -f"

@@ -1,8 +1,8 @@
 # VBT — Volunteer Bangladesh Trust
 
-Design clone of [assunnahfoundation.org](https://assunnahfoundation.org/), served at `https://flyngo.world/VBT`.
+Volunteer Bangladesh Trust website, served at `https://volunteerbd.org/`.
 
-Monorepo: NestJS 11 + Prisma 6 + PostgreSQL 16 backend, Next.js 16 frontend (Tailwind 4). Content is API/DB-driven. The admin UI is served at `/VBT/admin`.
+Monorepo: NestJS 11 + Prisma 6 + PostgreSQL 16 backend, Next.js 16 frontend (Tailwind 4). Content is API/DB-driven. The admin UI is served at `/admin`.
 
 ## Local development
 
@@ -23,8 +23,8 @@ npm install
 npm run dev
 ```
 
-- Site: http://localhost:3005/VBT
-- Admin: http://localhost:3005/VBT/admin
+- Site: http://localhost:3005/
+- Admin: http://localhost:3005/admin
 - API: http://localhost:4005/api/v1
 - Swagger: http://localhost:4005/api/docs
 - Admin: `admin@vbt.world` / `admin123`
@@ -33,7 +33,7 @@ Run `npm run dev` from the `VBT` directory and keep that terminal open: it start
 both services. VBT uses ports 3005/4005 so it can run alongside the parent FlynGo
 app on 3000/4000. The frontend reads `BACKEND_URL` from `frontend/.env.local`;
 the root scripts do not override it. Docker keeps its internal 3000/4000 ports.
-Opening http://localhost:3005 also redirects to `/VBT` automatically.
+Opening http://localhost:3005 serves the site at the domain root.
 
 ### Guest donations with a member reference
 
@@ -100,10 +100,10 @@ available in this shell:
 1. Create a **separate PostgreSQL 16** resource. Copy its **internal** `DATABASE_URL`
    (host of the form `hpp6…:5432` only resolves inside Coolify's Docker network —
    use it in the backend's env on Coolify, not from outside).
-2. Deploy this stack (`docker-compose.yml`) or two apps (backend + frontend images).
-3. Backend env: `DATABASE_URL=<Coolify internal Postgres URL>`, `JWT_ACCESS_SECRET`, `FRONTEND_URL=https://flyngo.world`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
-4. Frontend env: `BACKEND_URL=http://backend:4000` (internal), `NEXT_PUBLIC_SITE_URL=https://flyngo.world`, `NEXT_PUBLIC_VBT_BASE_PATH=/VBT`, `NEXT_PUBLIC_VBT_USE_BASEPATH=true`.
-5. Proxy `https://flyngo.world/VBT` → frontend `:3000` **keeping** the `/VBT` prefix.
+2. Deploy this stack (`docker-compose.yaml`) or two apps (backend + frontend images).
+3. Backend env: `DATABASE_URL=<Coolify internal Postgres URL>`, `JWT_ACCESS_SECRET`, `FRONTEND_URL=https://volunteerbd.org`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
+4. Frontend env: `BACKEND_URL=http://backend:4000` (internal), `NEXT_PUBLIC_SITE_URL=https://volunteerbd.org`, `NEXT_PUBLIC_VBT_USE_BASEPATH=false`.
+5. Attach `https://volunteerbd.org` to the frontend service in Coolify and route the domain root to frontend `:3000`.
 6. Migration + seed run automatically on backend start (`docker-entrypoint.sh`):
    `prisma migrate deploy` → `node prisma/seed.js` → `node dist/main`. The migration
    has already been applied to this project's dev DB; the Coolify DB will get it on
@@ -111,7 +111,7 @@ available in this shell:
    resource **"Make it publicly available"** and paste the resulting public URL into
    `DATABASE_URL` for `npx prisma migrate deploy` (then revert).
 
-If Coolify strips `/VBT` before the container, set `NEXT_PUBLIC_VBT_USE_BASEPATH=false` and rebuild the frontend.
+For a sub-path deployment, set `NEXT_PUBLIC_VBT_USE_BASEPATH=true`, `NEXT_PUBLIC_VBT_BASE_PATH=/VBT`, and rebuild the frontend.
 
 Images (when published):
 
