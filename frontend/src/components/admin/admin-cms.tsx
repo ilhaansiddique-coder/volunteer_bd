@@ -70,6 +70,22 @@ const MODELS: ModelConfig[] = [
     ],
   },
   {
+    model: 'HomeSlider',
+    label: 'Home Slider',
+    description: 'Responsive image slider carousel shown above the About section on the homepage.',
+    titleKey: 'titleEn',
+    subtitleKey: 'link',
+    statusKey: 'enabled',
+    fields: [
+      { key: 'titleEn', label: 'Caption (EN)', type: 'text' },
+      { key: 'titleBn', label: 'Caption (BN)', type: 'text' },
+      { key: 'image', label: 'Image', type: 'image', required: true },
+      { key: 'link', label: 'Link URL (optional)', type: 'text', placeholder: '/activities/...' },
+      { key: 'order', label: 'Display Order', type: 'number' },
+      { key: 'enabled', label: 'Enabled', type: 'boolean' },
+    ],
+  },
+  {
     model: 'AboutSection',
     label: 'About & Pillars',
     description: 'Homepage about heading and the 3 pillar items.',

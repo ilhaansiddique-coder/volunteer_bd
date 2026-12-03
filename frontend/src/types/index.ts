@@ -339,12 +339,23 @@ export interface ZakatNisab {
   updatedLabel?: string;
 }
 
+export interface HomeSlider {
+  id: string;
+  titleEn?: string | null;
+  titleBn?: string | null;
+  image: string;
+  link?: string | null;
+  enabled?: boolean;
+  order?: number;
+}
+
 export interface SiteBag {
   settings: Record<string, unknown> & { site?: SiteSettings };
   hero: Hero | null;
   about: AboutSection | null;
   funds: Fund[];
   videos: HomeVideo[];
+  sliders?: HomeSlider[];
   institutions: Institution[];
   products: Product[];
   faqs: Faq[];

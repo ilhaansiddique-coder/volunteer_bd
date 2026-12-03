@@ -19,6 +19,7 @@ const emptyBag: SiteBag = {
   about: null,
   funds: [],
   videos: [],
+  sliders: [],
   institutions: [],
   products: [],
   faqs: [],

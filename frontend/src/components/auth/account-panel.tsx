@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, LogOut, UserRound } from 'lucide-react';
+import { CheckCircle2, Loader2, LogOut, Upload, UserRound } from 'lucide-react';
 import { clientApi } from '@/lib/api';
-import { authHeaders, clearSession, getToken, type SessionUser } from '@/lib/session';
+import { CustomSelect } from '@/components/ui/custom-select';
+import { authHeaders, clearSession, getToken, setSession, type SessionUser } from '@/lib/session';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
@@ -28,6 +29,13 @@ const STATUS_TEXT: Record<MembershipRow['status'], { en: string; bn: string; cls
   PENDING: { en: 'Pending review', bn: 'বিবেচনাধীন', cls: 'bg-[var(--color-gold-lighter)] text-[var(--color-gold-deep)]' },
 };
 
+const GENDERS = ['Male', 'Female', 'Other'];
+const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+function profileInputClass() {
+  return 'mt-1.5 w-full rounded-xl border border-black/10 bg-white px-4 py-2.5 text-sm font-normal text-[var(--color-ink)] outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]';
+}
+
 export function AccountPanel() {
   const { lang } = useI18n();
   const bn = lang === 'bn';
@@ -36,6 +44,10 @@ export function AccountPanel() {
   const [members, setMembers] = useState<MembershipRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [authed, setAuthed] = useState(Boolean(getToken()));
+  const [photo, setPhoto] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveState, setSaveState] = useState<'idle' | 'done' | 'error'>('idle');
+  const [saveMessage, setSaveMessage] = useState('');
 
   useEffect(() => {
     if (!authed) {
@@ -46,11 +58,81 @@ export function AccountPanel() {
       clientApi<SessionUser>('/auth/me', { headers: authHeaders() }),
       clientApi<MembershipRow[]>('/public/members/my', { headers: authHeaders() }),
     ]).then(([u, m]) => {
-      if (u.status === 'fulfilled') setUser(u.value);
+      if (u.status === 'fulfilled') {
+        setUser(u.value);
+        setPhoto(u.value.photo || '');
+      }
       if (m.status === 'fulfilled') setMembers(m.value);
       setLoading(false);
     });
   }, [authed]);
+
+  const onPhoto = (file?: File) => {
+    if (!file) return;
+    if (!/^image\/(png|jpeg|jpg|webp)$/.test(file.type)) {
+      setSaveMessage(bn ? 'ছবি অবশ্যই PNG/JPEG হতে হবে।' : 'Photo must be a PNG/JPEG/WebP image.');
+      setSaveState('error');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setSaveMessage(bn ? 'ছবির আকার ২ MB-এর মধ্যে রাখুন।' : 'Photo must be under 2MB.');
+      setSaveState('error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setPhoto(String(reader.result));
+      setSaveState('idle');
+      setSaveMessage('');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const saveProfile = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.currentTarget).entries());
+    setSaving(true);
+    setSaveState('idle');
+    setSaveMessage('');
+    try {
+      const payload = {
+        name: String(data.name || '').trim() || undefined,
+        email: String(data.email || '').trim() || undefined,
+        birthDate: String(data.birthDate || '').trim() || undefined,
+        fatherName: String(data.fatherName || '').trim() || undefined,
+        motherName: String(data.motherName || '').trim() || undefined,
+        nidNo: String(data.nidNo || '').trim() || undefined,
+        gender: String(data.gender || '') || undefined,
+        bloodGroup: String(data.bloodGroup || '') || undefined,
+        photo: photo || undefined,
+        presentAddress: String(data.presentAddress || '').trim() || undefined,
+        permanentAddress: String(data.permanentAddress || '').trim() || undefined,
+        education: String(data.education || '').trim() || undefined,
+        profession: String(data.profession || '').trim() || undefined,
+        institution: String(data.institution || '').trim() || undefined,
+        emergencyContact: String(data.emergencyContact || '').trim() || undefined,
+        emergencyMobile: String(data.emergencyMobile || '').trim() || undefined,
+        volunteerExperience: String(data.volunteerExperience || '').trim() || undefined,
+        reference: String(data.reference || '').trim() || undefined,
+        fbLink: String(data.fbLink || '').trim() || undefined,
+      };
+      const updated = await clientApi<SessionUser>('/auth/profile', {
+        method: 'PUT',
+        headers: authHeaders(),
+        body: JSON.stringify(payload),
+      });
+      setUser(updated);
+      const token = getToken();
+      if (token) setSession(token, updated);
+      setSaveState('done');
+      setSaveMessage(bn ? 'প্রোফাইল সফলভাবে আপডেট হয়েছে।' : 'Profile updated successfully.');
+    } catch (err) {
+      setSaveState('error');
+      setSaveMessage((err as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const logout = () => {
     clearSession();
@@ -92,15 +174,20 @@ export function AccountPanel() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-black/5 bg-white p-6 shadow-[var(--shadow-card)]">
         <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-primary-lighter)]">
-            <span className="text-xl font-bold text-[var(--color-primary)]">
-              {user.name.charAt(0).toUpperCase()}
-            </span>
-          </div>
+          {photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photo} alt={user.name} className="h-14 w-14 rounded-2xl object-cover" />
+          ) : (
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-primary-lighter)]">
+              <span className="text-xl font-bold text-[var(--color-primary)]">
+                {user.name.charAt(0).toUpperCase()}
+              </span>
+            </div>
+          )}
           <div>
             <h1 className="text-xl font-bold">{user.name}</h1>
             <p className="text-sm text-[var(--color-ink-soft)]">
-              {user.email}{user.phone ? ` • ${user.phone}` : ''}
+              {[user.email, user.phone].filter(Boolean).join(' • ')}
             </p>
             <span className="mt-1 inline-block rounded-full bg-[var(--color-royal-light)] px-3 py-0.5 text-xs font-bold text-[var(--color-royal)]">
               {user.role}
@@ -123,6 +210,177 @@ export function AccountPanel() {
           <LogOut size={16} /> {bn ? 'সাইন আউট' : 'Sign out'}
         </button>
       </div>
+
+      <form
+        key={user.id}
+        onSubmit={saveProfile}
+        className="rounded-2xl border border-black/5 bg-white p-6 shadow-[var(--shadow-card)]"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-bold">
+              {bn ? 'আমার প্রোফাইল তথ্য' : 'My Profile'}
+            </h2>
+            <p className="text-xs text-[var(--color-ink-soft)]">
+              {bn
+                ? 'আপনার ব্যক্তিগত, ঠিকানা, শিক্ষা, পেশা এবং জরুরি যোগাযোগের তথ্য হালনাগাদ করুন।'
+                : 'Complete and update your personal details, address, education, profession, and emergency contact.'}
+            </p>
+          </div>
+        </div>
+
+        <h3 className="mt-5 mb-3 border-l-4 border-[var(--color-primary)] pl-3 text-sm font-bold text-[var(--color-ink)]">
+          {bn ? 'ব্যক্তিগত তথ্য' : 'Additional personal details'}
+        </h3>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block text-sm font-semibold text-[var(--color-ink-soft)]">
+            {bn ? 'পূর্ণ নাম *' : 'Full name *'}
+            <input name="name" required defaultValue={user.name} className={profileInputClass()} />
+          </label>
+          <label className="block text-sm font-semibold text-[var(--color-ink-soft)]">
+            {bn ? 'ইমেইল' : 'Email'}
+            <input name="email" type="email" defaultValue={user.email ?? ''} className={profileInputClass()} />
+          </label>
+          <label className="block text-sm font-semibold text-[var(--color-ink-soft)]">
+            {bn ? 'জন্ম তারিখ' : 'Date of birth'}
+            <input name="birthDate" type="date" defaultValue={user.birthDate ?? ''} className={profileInputClass()} />
+          </label>
+          <label className="block text-sm font-semibold text-[var(--color-ink-soft)]">
+            {bn ? 'পিতার নাম' : "Father's name"}
+            <input name="fatherName" defaultValue={user.fatherName ?? ''} className={profileInputClass()} />
+          </label>
+          <label className="block text-sm font-semibold text-[var(--color-ink-soft)]">
+            {bn ? 'মাতার নাম' : "Mother's name"}
+            <input name="motherName" defaultValue={user.motherName ?? ''} className={profileInputClass()} />
+          </label>
+          <label className="block text-sm font-semibold text-[var(--color-ink-soft)]">
+            {bn ? 'জাতীয় পরিচয়পত্র নম্বর' : 'NID number'}
+            <input name="nidNo" defaultValue={user.nidNo ?? ''} className={profileInputClass()} />
+          </label>
+          <div className="block text-sm font-semibold text-[var(--color-ink-soft)]">
+            {bn ? 'লিঙ্গ' : 'Gender'}
+            <CustomSelect
+              name="gender"
+              defaultValue={user.gender ?? ''}
+              placeholder={bn ? 'নির্বাচন করুন' : 'Select'}
+              options={GENDERS}
+            />
+          </div>
+          <div className="block text-sm font-semibold text-[var(--color-ink-soft)]">
+            {bn ? 'রক্তের গ্রুপ' : 'Blood group'}
+            <CustomSelect
+              name="bloodGroup"
+              defaultValue={user.bloodGroup ?? ''}
+              placeholder={bn ? 'নির্বাচন করুন' : 'Select'}
+              options={BLOOD_GROUPS}
+            />
+          </div>
+          <label className="block text-sm font-semibold text-[var(--color-ink-soft)] sm:col-span-2">
+            {bn ? 'ছবি' : 'Photo'}
+            <span className="mt-1.5 flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-black/15 bg-[var(--color-mist)] px-4 py-3 text-sm font-normal text-[var(--color-ink-soft)] hover:border-[var(--color-primary)]">
+              <Upload size={16} />
+              <span className="flex-1 truncate">
+                {photo
+                  ? bn ? 'ছবি যুক্ত হয়েছে (পরিবর্তন করতে ক্লিক করুন)' : 'Photo attached (click to change)'
+                  : bn ? 'ছবি আপলোড করুন (PNG/JPEG, ২ MB)' : 'Upload photo (PNG/JPEG, 2MB)'}
+              </span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="sr-only"
+                onChange={(e) => onPhoto(e.target.files?.[0])}
+              />
+            </span>
+          </label>
+        </div>
+
+        <h3 className="mt-6 mb-3 border-l-4 border-[var(--color-primary)] pl-3 text-sm font-bold text-[var(--color-ink)]">
+          {bn ? 'ঠিকানা' : 'Address'}
+        </h3>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block text-sm font-semibold text-[var(--color-ink-soft)]">
+            {bn ? 'বর্তমান ঠিকানা' : 'Present address'}
+            <input name="presentAddress" defaultValue={user.presentAddress ?? ''} className={profileInputClass()} />
+          </label>
+          <label className="block text-sm font-semibold text-[var(--color-ink-soft)]">
+            {bn ? 'স্থায়ী ঠিকানা' : 'Permanent address'}
+            <input name="permanentAddress" defaultValue={user.permanentAddress ?? ''} className={profileInputClass()} />
+          </label>
+        </div>
+
+        <h3 className="mt-6 mb-3 border-l-4 border-[var(--color-primary)] pl-3 text-sm font-bold text-[var(--color-ink)]">
+          {bn ? 'শিক্ষা ও পেশা' : 'Education & profession'}
+        </h3>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <label className="block text-sm font-semibold text-[var(--color-ink-soft)]">
+            {bn ? 'শিক্ষাগত যোগ্যতা' : 'Education'}
+            <input name="education" defaultValue={user.education ?? ''} className={profileInputClass()} />
+          </label>
+          <label className="block text-sm font-semibold text-[var(--color-ink-soft)]">
+            {bn ? 'পেশা' : 'Profession'}
+            <input name="profession" defaultValue={user.profession ?? ''} className={profileInputClass()} />
+          </label>
+          <label className="block text-sm font-semibold text-[var(--color-ink-soft)]">
+            {bn ? 'প্রতিষ্ঠান' : 'Institution'}
+            <input name="institution" defaultValue={user.institution ?? ''} className={profileInputClass()} />
+          </label>
+        </div>
+
+        <h3 className="mt-6 mb-3 border-l-4 border-[var(--color-primary)] pl-3 text-sm font-bold text-[var(--color-ink)]">
+          {bn ? 'জরুরি যোগাযোগ ও রেফারেন্স' : 'Emergency contact & reference'}
+        </h3>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block text-sm font-semibold text-[var(--color-ink-soft)]">
+            {bn ? 'জরুরি যোগাযোগের নাম' : 'Emergency contact name'}
+            <input name="emergencyContact" defaultValue={user.emergencyContact ?? ''} className={profileInputClass()} />
+          </label>
+          <label className="block text-sm font-semibold text-[var(--color-ink-soft)]">
+            {bn ? 'জরুরি যোগাযোগের মোবাইল' : 'Emergency contact mobile'}
+            <input name="emergencyMobile" defaultValue={user.emergencyMobile ?? ''} className={profileInputClass()} />
+          </label>
+          <label className="block text-sm font-semibold text-[var(--color-ink-soft)]">
+            {bn ? 'স্বেচ্ছাসেবী অভিজ্ঞতা (বছর)' : 'Volunteer experience (years)'}
+            <input name="volunteerExperience" defaultValue={user.volunteerExperience ?? ''} className={profileInputClass()} />
+          </label>
+          <label className="block text-sm font-semibold text-[var(--color-ink-soft)]">
+            {bn ? 'রেফারেন্স' : 'Name of reference'}
+            <input name="reference" defaultValue={user.reference ?? ''} className={profileInputClass()} />
+          </label>
+          <label className="block text-sm font-semibold text-[var(--color-ink-soft)] sm:col-span-2">
+            {bn ? 'ফেসবুক প্রোফাইল লিংক' : 'FB profile link'}
+            <input
+              name="fbLink"
+              type="url"
+              placeholder="https://facebook.com/..."
+              defaultValue={user.fbLink ?? ''}
+              className={profileInputClass()}
+            />
+          </label>
+        </div>
+
+        <div className="mt-6 flex flex-wrap items-center gap-4">
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[var(--color-primary-dark)] disabled:opacity-70"
+          >
+            {saving ? <Loader2 size={16} className="animate-spin" /> : null}
+            {saving ? (bn ? 'সংরক্ষণ হচ্ছে…' : 'Saving…') : (bn ? 'প্রোফাইল সংরক্ষণ করুন' : 'Save profile')}
+          </button>
+          {saveMessage ? (
+            <p
+              role="alert"
+              className={cn(
+                'flex items-center gap-1.5 text-sm',
+                saveState === 'done' ? 'text-[var(--color-primary-dark)]' : 'text-[var(--color-crimson)]',
+              )}
+            >
+              {saveState === 'done' ? <CheckCircle2 size={16} /> : null}
+              {saveMessage}
+            </p>
+          ) : null}
+        </div>
+      </form>
 
       <div className="rounded-2xl border border-black/5 bg-white p-6 shadow-[var(--shadow-card)]">
         <div className="flex items-center justify-between">

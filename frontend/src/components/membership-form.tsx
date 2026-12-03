@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Loader2, Upload } from "lucide-react";
+import { CheckCircle2, Loader2 } from "lucide-react";
 import { clientApi } from "@/lib/api";
-import { PasswordInput } from "@/components/password-input";
 import { authHeaders } from "@/lib/session";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -16,9 +15,6 @@ export interface MemberCategory {
   descEn?: string;
   descBn?: string;
 }
-
-const GENDERS = ["Male", "Female", "Other"];
-const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
 function inputClass(extra = "") {
   return cn(
@@ -33,7 +29,6 @@ export function MembershipForm() {
 
   const [categories, setCategories] = useState<MemberCategory[]>([]);
   const [category, setCategory] = useState("");
-  const [photo, setPhoto] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">(
     "idle",
   );
@@ -57,33 +52,6 @@ export function MembershipForm() {
     [categories, category],
   );
 
-  const onPhoto = (file?: File) => {
-    if (!file) return;
-    if (!/^image\/(png|jpeg|jpg|webp)$/.test(file.type)) {
-      setMessage(
-        bn
-          ? "ছবি অবশ্যই PNG/JPEG হোতে হবে।"
-          : "Photo must be a PNG/JPEG/WebP image.",
-      );
-      setState("error");
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      setMessage(
-        bn ? "ছবির আকার ২ MB-এর মধ্যে রাখুন।" : "Photo must be under 2MB.",
-      );
-      setState("error");
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      setPhoto(String(reader.result));
-      setMessage("");
-      setState("idle");
-    };
-    reader.readAsDataURL(file);
-  };
-
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -94,30 +62,9 @@ export function MembershipForm() {
       const payload = {
         category,
         fullName: String(data.fullName || "").trim(),
-        fatherName: String(data.fatherName || "").trim() || undefined,
-        motherName: String(data.motherName || "").trim() || undefined,
-        nidNo: String(data.nidNo || "").trim() || undefined,
-        birthDate: String(data.birthDate || "").trim() || undefined,
-        gender: String(data.gender || "") || undefined,
-        bloodGroup: String(data.bloodGroup || "") || undefined,
         mobile: String(data.mobile || "").trim(),
-        email: String(data.email || "").trim(),
-        presentAddress: String(data.presentAddress || "").trim() || undefined,
-        permanentAddress:
-          String(data.permanentAddress || "").trim() || undefined,
-        education: String(data.education || "").trim() || undefined,
-        profession: String(data.profession || "").trim() || undefined,
-        institution: String(data.institution || "").trim() || undefined,
-        emergencyContact:
-          String(data.emergencyContact || "").trim() || undefined,
-        emergencyMobile: String(data.emergencyMobile || "").trim() || undefined,
-        volunteerExperience:
-          String(data.volunteerExperience || "").trim() || undefined,
-        reference: String(data.reference || "").trim() || undefined,
-        fbLink: String(data.fbLink || "").trim() || undefined,
-        photo: photo || undefined,
+        email: String(data.email || "").trim() || undefined,
         consent: data.consent === "on",
-        password: String(data.password || "") || undefined,
       };
       const res = await clientApi<{
         success: boolean;
@@ -133,7 +80,6 @@ export function MembershipForm() {
       setState("done");
       setMessage(res.message);
       form.reset();
-      setPhoto("");
     } catch (err) {
       setState("error");
       setMessage((err as Error).message);
@@ -270,13 +216,11 @@ export function MembershipForm() {
           );
         })}
       </div>
-      {selected ? (
+      {selected && Number(selected.fee) > 0 ? (
         <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-[var(--color-gold-lighter)] px-4 py-1.5 text-sm font-bold text-[var(--color-gold-deep)]">
           {bn ? "সদস্যপদ ফি" : "Membership fee"}: ৳
           {selected.fee?.toLocaleString("en-US")}
-          {selected.key === "volunteer" ||
-          selected.key === "general" ||
-          selected.key === "donor"
+          {selected.key === "general" || selected.key === "donor"
             ? bn
               ? " / বছর"
               : " / year"
@@ -304,12 +248,11 @@ export function MembershipForm() {
             className={inputClass()}
           />
         </Field>
-        <Field label={bn ? "ইমেইল *" : "Email *"}>
+        <Field label={bn ? "ইমেইল" : "Email"}>
           <input
             name="email"
             type="email"
             autoComplete="email"
-            required
             className={inputClass()}
           />
         </Field>
@@ -323,177 +266,20 @@ export function MembershipForm() {
           />
         </Field>
       </div>
-      <OptionalSection
-        title={
-          bn
-            ? "ব্যক্তিগত তথ্য (ঐচ্ছিক)"
-            : "Additional personal details (optional)"
-        }
-      >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={bn ? "জন্ম তারিখ" : "Date of birth"}>
-            <input name="birthDate" type="date" className={inputClass()} />
-          </Field>
-          <Field label={bn ? "পিতার নাম" : "Father's name"}>
-            <input name="fatherName" className={inputClass()} />
-          </Field>
-          <Field label={bn ? "মাতার নাম" : "Mother's name"}>
-            <input name="motherName" className={inputClass()} />
-          </Field>
-          <Field
-            label={
-              bn ? "জাতীয় পরিচয়পত্র নম্বর (ঐচ্ছিক)" : "NID number (optional)"
-            }
-          >
-            <input name="nidNo" className={inputClass()} />
-          </Field>
-          <Field label={bn ? "লিঙ্গ" : "Gender"}>
-            <select name="gender" className={inputClass()}>
-              <option value="">{bn ? "নির্বাচন করুন" : "Select"}</option>
-              {GENDERS.map((g) => (
-                <option key={g} value={g}>
-                  {g}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label={bn ? "রক্তের গ্রুপ" : "Blood group"}>
-            <select name="bloodGroup" className={inputClass()}>
-              <option value="">{bn ? "নির্বাচন করুন" : "Select"}</option>
-              {BLOOD_GROUPS.map((bg) => (
-                <option key={bg} value={bg}>
-                  {bg}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label={bn ? "ছবি" : "Photo"}>
-            <span className="mt-1.5 flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-black/15 bg-[var(--color-mist)] px-4 py-3 text-sm text-[var(--color-ink-soft)] hover:border-[var(--color-primary)]">
-              <Upload size={16} />
-              <span className="flex-1 truncate">
-                {photo
-                  ? bn
-                    ? "ছবি যুক্ত হয়েছে"
-                    : "Photo attached"
-                  : bn
-                    ? "ছবি আপলোড করুন (PNG/JPEG, ২ MB)"
-                    : "Upload photo (PNG/JPEG, 2MB)"}
-              </span>
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                className="sr-only"
-                onChange={(e) => onPhoto(e.target.files?.[0])}
-              />
-            </span>
-            {photo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={photo}
-                alt="preview"
-                className="mt-3 h-24 w-24 rounded-xl border border-black/5 object-cover"
-              />
-            ) : null}
-          </Field>
-        </div>
-      </OptionalSection>
 
-      {/* Address */}
-      <OptionalSection title={bn ? "ঠিকানা (ঐচ্ছিক)" : "Address (optional)"}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={bn ? "বর্তমান ঠিকানা" : "Present address"}>
-            <input name="presentAddress" className={inputClass()} />
-          </Field>
-          <Field label={bn ? "স্থায়ী ঠিকানা" : "Permanent address"}>
-            <input name="permanentAddress" className={inputClass()} />
-          </Field>
-        </div>
-      </OptionalSection>
-
-      {/* Profession & education */}
-      <OptionalSection
-        title={
-          bn ? "শিক্ষা ও পেশা (ঐচ্ছিক)" : "Education & profession (optional)"
-        }
-      >
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Field label={bn ? "শিক্ষাগত যোগ্যতা" : "Education"}>
-            <input name="education" className={inputClass()} />
-          </Field>
-          <Field label={bn ? "পেশা" : "Profession"}>
-            <input name="profession" className={inputClass()} />
-          </Field>
-          <Field label={bn ? "প্রতিষ্ঠান" : "Institution"}>
-            <input name="institution" className={inputClass()} />
-          </Field>
-        </div>
-      </OptionalSection>
-
-      {/* Emergency + reference */}
-      <OptionalSection
-        title={
-          bn
-            ? "জরুরি যোগাযোগ ও রেফারেন্স (ঐচ্ছিক)"
-            : "Emergency contact & reference (optional)"
-        }
-      >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={bn ? "জরুরি যোগাযোগের নাম" : "Emergency contact name"}>
-            <input name="emergencyContact" className={inputClass()} />
-          </Field>
-          <Field
-            label={bn ? "জরুরি যোগাযোগের মোবাইল" : "Emergency contact mobile"}
-          >
-            <input name="emergencyMobile" className={inputClass()} />
-          </Field>
-          <Field
-            label={
-              bn
-                ? "স্বেচ্ছাসেবী অভিজ্ঞতা (ঐচ্ছিক)"
-                : "Volunteer experience (years)"
-            }
-          >
-            <input name="volunteerExperience" className={inputClass()} />
-          </Field>
-          <Field label={bn ? "রেফারেন্স (ঐচ্ছিক)" : "Name of reference"}>
-            <input name="reference" className={inputClass()} />
-          </Field>
-          <Field label={bn ? "ফেসবুক প্রোফাইল লিংক" : "FB profile link"}>
-            <input
-              name="fbLink"
-              type="url"
-              placeholder="https://facebook.com/..."
-              className={inputClass()}
-            />
-          </Field>
-        </div>
-      </OptionalSection>
-
-      {/* Portal account (optional) */}
-      <OptionalSection
-        title={bn ? "একাউন্ট (ঐচ্ছিক)" : "Portal account (optional)"}
-      >
-        <p className="text-sm text-[var(--color-ink-soft)]">
+      {selected && Number(selected.fee) > 0 ? (
+        <p className="mt-6 rounded-xl border border-[var(--color-primary-light)] bg-[var(--color-primary-lighter)] p-4 text-sm leading-relaxed text-[var(--color-primary-dark)]">
           {bn
-            ? "পাসওয়ার্ড দিলে একটি সদস্য একাউন্ট তৈরি হবে — দিয়ে আপনি আবেদনের স্থিতি নিজে দেখতে পারবেন।"
-            : "Set a password to create a member account and track your application status from the account page."}
+            ? "এখন শুধু আবেদন জমা দিন। অনুমোদনের পর দান পৃষ্ঠায় “সদস্যপদের অনুদান” বেছে নিবন্ধিত ইমেইল বা মোবাইল দিয়ে আপনার ফি প্রদান করুন।"
+            : "Submit your application first. After approval, select “Membership Donation” on the Donate page and use your registered email or phone to pay your saved membership fee."}
         </p>
-        <div className="mt-3 max-w-sm">
-          <Field label={bn ? "পাসওয়ার্ড" : "Password (min 6 chars)"}>
-            <PasswordInput
-              name="password"
-              minLength={6}
-              className={inputClass()}
-            />
-          </Field>
-        </div>
-      </OptionalSection>
-
-      <p className="mt-6 rounded-xl border border-[var(--color-primary-light)] bg-[var(--color-primary-lighter)] p-4 text-sm leading-relaxed text-[var(--color-primary-dark)]">
-        {bn
-          ? "এখন শুধু আবেদন জমা দিন। অনুমোদনের পর দান পৃষ্ঠায় “সদস্যপদের অনুদান” বেছে নিবন্ধিত ইমেইল বা মোবাইল দিয়ে আপনার ফি প্রদান করুন।"
-          : "Submit your application first. After approval, select “Membership Donation” on the Donate page and use your registered email or phone to pay your saved membership fee."}
-      </p>
+      ) : (
+        <p className="mt-6 rounded-xl border border-[var(--color-primary-light)] bg-[var(--color-primary-lighter)] p-4 text-sm leading-relaxed text-[var(--color-primary-dark)]">
+          {bn
+            ? "স্বেচ্ছাসেবক সদস্যপদের জন্য কোনো ফি প্রয়োজন নেই। আপনার আবেদন জমা দিন।"
+            : "No membership fee is required for Volunteer members. Submit your application to get started."}
+        </p>
+      )}
 
       {/* Consent */}
       <label className="mt-6 flex items-start gap-3 rounded-xl border border-black/5 bg-[var(--color-mist)] p-4">
@@ -566,21 +352,5 @@ function Field({
       {label}
       {children}
     </label>
-  );
-}
-function OptionalSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <details className="mt-4 rounded-xl border border-black/10 bg-white p-4">
-      <summary className="text-sm font-bold text-[var(--color-ink)]">
-        {title}
-      </summary>
-      <div className="mt-4">{children}</div>
-    </details>
   );
 }

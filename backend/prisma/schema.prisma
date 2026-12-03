@@ -143,6 +143,18 @@ model HomeVideo {
   updatedAt  DateTime @updatedAt
 }
 
+model HomeSlider {
+  id        String   @id @default(cuid())
+  titleEn   String?
+  titleBn   String?
+  image     String
+  link      String?
+  enabled   Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model GalleryImage {
   id        String   @id @default(cuid())
   titleEn   String?
@@ -322,7 +334,7 @@ model Member {
   gender              String?
   bloodGroup          String?
   mobile              String
-  email               String
+  email               String?
   presentAddress      String?
   permanentAddress    String?
   education           String?
@@ -401,15 +413,32 @@ model MemberPayment {
 // ============================================================================
 
 model User {
-  id           String    @id @default(cuid())
-  email        String?   @unique
-  name         String
-  phone        String    @unique
-  passwordHash String
-  role         String    @default("USER")
-  members      Member[]
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id                  String    @id @default(cuid())
+  email               String?   @unique
+  name                String
+  phone               String    @unique
+  passwordHash        String
+  role                String    @default("USER")
+  fatherName          String?
+  motherName          String?
+  nidNo               String?
+  birthDate           String?
+  gender              String?
+  bloodGroup          String?
+  photo               String?
+  presentAddress      String?
+  permanentAddress    String?
+  education           String?
+  profession          String?
+  institution         String?
+  emergencyContact    String?
+  emergencyMobile     String?
+  volunteerExperience String?
+  reference           String?
+  fbLink              String?
+  members             Member[]
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 }
 
 model PasswordResetToken {

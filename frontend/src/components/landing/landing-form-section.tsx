@@ -6,6 +6,7 @@ import {
   ManualPaymentBox,
   type ManualPaymentProof,
 } from '@/components/payments/manual-payment-box';
+import { CustomSelect } from '@/components/ui/custom-select';
 import { clientApi } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -312,14 +313,13 @@ export function LandingFormSection({
                 <label className="text-sm font-semibold" htmlFor="bloodGroup">
                   {f('Blood Group', 'রক্তের গ্রুপ')} <span className="text-red-600">*</span>
                 </label>
-                <select id="bloodGroup" name="bloodGroup" required className={inputClass()}>
-                  <option value="">{bn ? 'নির্বাচন করুন' : 'Select'}</option>
-                  {BLOOD_GROUPS.map((bg) => (
-                    <option key={bg} value={bg}>
-                      {bg}
-                    </option>
-                  ))}
-                </select>
+                <CustomSelect
+                  id="bloodGroup"
+                  name="bloodGroup"
+                  required
+                  placeholder={bn ? 'নির্বাচন করুন' : 'Select'}
+                  options={BLOOD_GROUPS}
+                />
               </div>
               <div>
                 <label className="text-sm font-semibold" htmlFor="reference">

@@ -2,10 +2,27 @@
 
 export interface SessionUser {
   id: string;
-  email: string;
+  email?: string | null;
   name: string;
   phone?: string | null;
   role: string;
+  fatherName?: string | null;
+  motherName?: string | null;
+  nidNo?: string | null;
+  birthDate?: string | null;
+  gender?: string | null;
+  bloodGroup?: string | null;
+  photo?: string | null;
+  presentAddress?: string | null;
+  permanentAddress?: string | null;
+  education?: string | null;
+  profession?: string | null;
+  institution?: string | null;
+  emergencyContact?: string | null;
+  emergencyMobile?: string | null;
+  volunteerExperience?: string | null;
+  reference?: string | null;
+  fbLink?: string | null;
 }
 
 const TOKEN_KEY = 'vbt_user_token';

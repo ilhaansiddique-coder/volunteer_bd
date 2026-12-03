@@ -8,6 +8,7 @@ import {
   type ManualPaymentProof,
 } from "@/components/payments/manual-payment-box";
 import { assetUrl, clientApi } from "@/lib/api";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { PaymentAccountConfig, Product, SiteSettings } from "@/types";
@@ -278,34 +279,26 @@ export function DonationForm({
                   {t("donate.product")}{" "}
                   <span className="font-bold text-[#dc2626]">*</span>
                 </label>
-                <div className="relative">
-                  <select
-                    id={`${formId}-fund`}
-                    value={productId}
-                    onChange={(e) => {
-                      setProductId(e.target.value);
-                      resetLookup();
-                    }}
-                    className="h-11 w-full appearance-none rounded-lg border-0 bg-white px-3.5 pr-9 text-sm font-medium text-slate-800 shadow-sm outline-none transition focus:ring-2 focus:ring-[#087f42]"
-                  >
-                    {donationProducts.length === 0 ? (
-                      <option value="">{t("donate.causePlaceholder")}</option>
-                    ) : (
-                      donationProducts.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {lang === "bn" ? p.titleBn || p.titleEn : p.titleEn}
-                        </option>
-                      ))
-                    )}
-                    <option value={MEMBERSHIP_DONATION}>
-                      {bn ? "সদস্যপদের অনুদান" : "Membership Donation"}
-                    </option>
-                  </select>
-                  <ChevronDown
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-600"
-                    size={16}
-                  />
-                </div>
+                <CustomSelect
+                  id={`${formId}-fund`}
+                  value={productId}
+                  onChange={(val) => {
+                    setProductId(val);
+                    resetLookup();
+                  }}
+                  placeholder={donationProducts.length === 0 ? t("donate.causePlaceholder") : ""}
+                  options={[
+                    ...donationProducts.map((p) => ({
+                      value: p.id,
+                      label: lang === "bn" ? p.titleBn || p.titleEn : p.titleEn,
+                    })),
+                    {
+                      value: MEMBERSHIP_DONATION,
+                      label: bn ? "সদস্যপদের অনুদান" : "Membership Donation",
+                    },
+                  ]}
+                  className="mt-0 h-11 rounded-lg border-0 px-3.5 shadow-sm focus-visible:ring-[#087f42]"
+                />
               </div>
 
               <div>

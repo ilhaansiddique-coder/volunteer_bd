@@ -1,0 +1,18 @@
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN     "birthDate" TEXT,
+ADD COLUMN     "bloodGroup" TEXT,
+ADD COLUMN     "education" TEXT,
+ADD COLUMN     "emergencyContact" TEXT,
+ADD COLUMN     "emergencyMobile" TEXT,
+ADD COLUMN     "fatherName" TEXT,
+ADD COLUMN     "fbLink" TEXT,
+ADD COLUMN     "gender" TEXT,
+ADD COLUMN     "institution" TEXT,
+ADD COLUMN     "motherName" TEXT,
+ADD COLUMN     "nidNo" TEXT,
+ADD COLUMN     "permanentAddress" TEXT,
+ADD COLUMN     "photo" TEXT,
+ADD COLUMN     "presentAddress" TEXT,
+ADD COLUMN     "profession" TEXT,
+ADD COLUMN     "reference" TEXT,
+ADD COLUMN     "volunteerExperience" TEXT;

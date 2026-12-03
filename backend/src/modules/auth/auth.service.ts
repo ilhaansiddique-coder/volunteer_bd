@@ -12,7 +12,69 @@ import { ConfigService } from '../../config/config.service';
 import { AuditService } from '../../database/audit.service';
 import { PrismaService } from '../../database/prisma.service';
 import type { AdminTokenPayload } from '../admin/admin.guard';
+import type { UpdateProfileDto } from './auth.dto';
 import type { UserTokenPayload } from './user.guard';
+
+function isValidProfilePhoto(val?: string | null): boolean {
+  if (!val) return true;
+  if (val.startsWith('data:')) {
+    if (!/^data:image\/(png|jpeg|jpg|webp);base64,/.test(val)) return false;
+    return val.length <= 2_800_000;
+  }
+  return val.length <= 500;
+}
+
+function serializeUserProfile(user: {
+  id: string;
+  email: string | null;
+  name: string;
+  phone: string;
+  role: string;
+  fatherName: string | null;
+  motherName: string | null;
+  nidNo: string | null;
+  birthDate: string | null;
+  gender: string | null;
+  bloodGroup: string | null;
+  photo: string | null;
+  presentAddress: string | null;
+  permanentAddress: string | null;
+  education: string | null;
+  profession: string | null;
+  institution: string | null;
+  emergencyContact: string | null;
+  emergencyMobile: string | null;
+  volunteerExperience: string | null;
+  reference: string | null;
+  fbLink: string | null;
+  createdAt: Date;
+}) {
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    phone: user.phone,
+    role: user.role,
+    fatherName: user.fatherName,
+    motherName: user.motherName,
+    nidNo: user.nidNo,
+    birthDate: user.birthDate,
+    gender: user.gender,
+    bloodGroup: user.bloodGroup,
+    photo: user.photo,
+    presentAddress: user.presentAddress,
+    permanentAddress: user.permanentAddress,
+    education: user.education,
+    profession: user.profession,
+    institution: user.institution,
+    emergencyContact: user.emergencyContact,
+    emergencyMobile: user.emergencyMobile,
+    volunteerExperience: user.volunteerExperience,
+    reference: user.reference,
+    fbLink: user.fbLink,
+    createdAt: user.createdAt,
+  };
+}
 
 export interface AuthResult {
   success: boolean;
@@ -155,14 +217,80 @@ export class AuthService {
   async me(payload: UserTokenPayload) {
     const user = await this.prisma.user.findUnique({ where: { id: payload.sub } });
     if (!user) throw new NotFoundException('Account not found');
-    return {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      phone: user.phone,
-      role: user.role,
-      createdAt: user.createdAt,
+    return serializeUserProfile(user);
+  }
+
+  async updateProfile(userId: string, dto: UpdateProfileDto) {
+    const existing = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!existing) throw new NotFoundException('Account not found');
+    if (dto.photo && !isValidProfilePhoto(dto.photo)) {
+      throw new BadRequestException('Photo must be a valid PNG/JPEG/WebP data URL under 2MB');
+    }
+
+    const normalizedEmail =
+      dto.email !== undefined ? dto.email.trim().toLowerCase() || null : undefined;
+    if (normalizedEmail && normalizedEmail !== existing.email) {
+      const taken = await this.prisma.user.findUnique({ where: { email: normalizedEmail } });
+      if (taken && taken.id !== userId) {
+        throw new ConflictException('An account with this email already exists');
+      }
+    }
+
+    const clean = (v: string | undefined) => (v === undefined ? undefined : v.trim() || null);
+
+    const profileData = {
+      ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
+      ...(normalizedEmail !== undefined ? { email: normalizedEmail } : {}),
+      fatherName: clean(dto.fatherName),
+      motherName: clean(dto.motherName),
+      nidNo: clean(dto.nidNo),
+      birthDate: clean(dto.birthDate),
+      gender: clean(dto.gender),
+      bloodGroup: clean(dto.bloodGroup),
+      photo: dto.photo === undefined ? undefined : dto.photo || null,
+      presentAddress: clean(dto.presentAddress),
+      permanentAddress: clean(dto.permanentAddress),
+      education: clean(dto.education),
+      profession: clean(dto.profession),
+      institution: clean(dto.institution),
+      emergencyContact: clean(dto.emergencyContact),
+      emergencyMobile: clean(dto.emergencyMobile),
+      volunteerExperience: clean(dto.volunteerExperience),
+      reference: clean(dto.reference),
+      fbLink: clean(dto.fbLink),
     };
+
+    const updated = await this.prisma.user.update({
+      where: { id: userId },
+      data: profileData,
+    });
+
+    await this.prisma.member.updateMany({
+      where: { userId },
+      data: {
+        ...(dto.name !== undefined ? { fullName: dto.name.trim() } : {}),
+        ...(normalizedEmail !== undefined ? { email: normalizedEmail } : {}),
+        fatherName: clean(dto.fatherName),
+        motherName: clean(dto.motherName),
+        nidNo: clean(dto.nidNo),
+        birthDate: clean(dto.birthDate),
+        gender: clean(dto.gender),
+        bloodGroup: clean(dto.bloodGroup),
+        photo: dto.photo === undefined ? undefined : dto.photo || null,
+        presentAddress: clean(dto.presentAddress),
+        permanentAddress: clean(dto.permanentAddress),
+        education: clean(dto.education),
+        profession: clean(dto.profession),
+        institution: clean(dto.institution),
+        emergencyContact: clean(dto.emergencyContact),
+        emergencyMobile: clean(dto.emergencyMobile),
+        volunteerExperience: clean(dto.volunteerExperience),
+        reference: clean(dto.reference),
+        fbLink: clean(dto.fbLink),
+      },
+    });
+
+    return serializeUserProfile(updated);
   }
 
   async adminListUsers(page = 1, pageSize = 50) {

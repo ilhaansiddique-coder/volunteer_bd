@@ -1,5 +1,5 @@
 import { HomeHero } from '@/components/home/hero';
-import { DonationForm } from '@/components/home/donation-form';
+import { ImageSlider } from '@/components/home/image-slider';
 import { HomeAbout } from '@/components/home/about-section';
 import { ActivitiesSection } from '@/components/home/activities-section';
 import { FundsSection } from '@/components/home/funds-section';
@@ -31,7 +31,7 @@ export default async function HomePage() {
   return (
     <>
       <HomeHero hero={bag.hero} />
-      <DonationForm products={bag.products} settings={bag.settings} />
+      <ImageSlider sliders={bag.sliders} />
       <HomeAbout about={bag.about} />
       <ActivitiesSection activities={activities} />
       <FundsSection funds={bag.funds} />

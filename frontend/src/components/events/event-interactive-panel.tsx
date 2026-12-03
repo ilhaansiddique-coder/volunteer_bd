@@ -17,6 +17,7 @@ import {
   Users,
 } from 'lucide-react';
 import { QrCodeBox } from '@/components/qr-code-box';
+import { CustomSelect } from '@/components/ui/custom-select';
 import {
   ManualPaymentBox,
   type ManualPaymentProof,
@@ -570,17 +571,16 @@ export function EventInteractivePanel({
                     </label>
                   ) : null}
                   {schema?.requireBloodGroup ? (
-                    <label className="block text-xs font-semibold">
+                    <div className="block text-xs font-semibold">
                       {t('Blood Group', 'রক্তের গ্রুপ')}
-                      <select value={bloodGroup} onChange={(e) => setBloodGroup(e.target.value)} className={inputCls()}>
-                        <option value="">Select…</option>
-                        {BLOOD_GROUPS.map((bg) => (
-                          <option key={bg} value={bg}>
-                            {bg}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                      <CustomSelect
+                        value={bloodGroup}
+                        onChange={setBloodGroup}
+                        placeholder="Select…"
+                        options={BLOOD_GROUPS}
+                        className="py-2.5"
+                      />
+                    </div>
                   ) : null}
                   {schema?.requireEmergency ? (
                     <label className="block text-xs font-semibold sm:col-span-2">
@@ -665,22 +665,16 @@ export function EventInteractivePanel({
                           </div>
                         </div>
                       ) : f.type === 'select' ? (
-                        <label className="block">
+                        <div className="block">
                           {lbl} {f.required ? <span className="text-[var(--color-crimson)]">*</span> : null}
-                          <select
+                          <CustomSelect
                             required={Boolean(f.required)}
                             value={String(answers[f.id] ?? '')}
-                            onChange={(e) => setAnswers((a) => ({ ...a, [f.id]: e.target.value }))}
-                            className={inputCls()}
-                          >
-                            <option value="">Select…</option>
-                            {(f.options || []).map((opt) => (
-                              <option key={opt} value={opt}>
-                                {opt}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
+                            onChange={(val) => setAnswers((a) => ({ ...a, [f.id]: val }))}
+                            placeholder="Select…"
+                            options={f.options || []}
+                          />
+                        </div>
                       ) : f.type === 'textarea' ? (
                         <label className="block">
                           {lbl} {f.required ? <span className="text-[var(--color-crimson)]">*</span> : null}

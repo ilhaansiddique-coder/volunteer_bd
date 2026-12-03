@@ -18,6 +18,7 @@ import {
   ResetPasswordDto,
   SigninDto,
   SignupDto,
+  UpdateProfileDto,
   UserUpsertDto,
 } from './auth.dto';
 import { AuthService } from './auth.service';
@@ -53,6 +54,13 @@ export class AuthController {
   @UseGuards(UserGuard)
   me(@Req() req: { user: UserTokenPayload }) {
     return this.authService.me(req.user);
+  }
+
+  @Put('auth/profile')
+  @ApiBearerAuth()
+  @UseGuards(UserGuard)
+  updateProfile(@Req() req: { user: UserTokenPayload }, @Body() dto: UpdateProfileDto) {
+    return this.authService.updateProfile(req.user.sub, dto);
   }
 
   @Get('admin/users')

@@ -79,8 +79,9 @@ export class MemberCreateDto {
   @MaxLength(30)
   mobile!: string;
 
+  @IsOptional()
   @IsEmail()
-  email!: string;
+  email?: string;
 
   @IsOptional()
   @IsString()
@@ -670,8 +671,9 @@ export class AdminMemberCreateDto {
   @MaxLength(30)
   mobile!: string;
 
+  @IsOptional()
   @IsEmail()
-  email!: string;
+  email?: string;
 
   @IsOptional()
   @IsString()

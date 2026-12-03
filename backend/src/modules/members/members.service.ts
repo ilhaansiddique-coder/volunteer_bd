@@ -67,7 +67,7 @@ const DEFAULT_CATEGORIES: Category[] = [
     key: 'volunteer',
     labelEn: 'Volunteer',
     labelBn: 'স্বেচ্ছাসেবক',
-    fee: 300,
+    fee: 0,
     descEn: 'Annual volunteer form',
     descBn: 'বাৎসরিক স্বেচ্ছাসেবক ফরম',
   },
@@ -122,15 +122,17 @@ export class MembersService {
 
   private async resolveUserId(dto: MemberCreateDto, authedUserId?: string): Promise<string | null> {
     if (authedUserId) return authedUserId;
+    const normalizedEmail = dto.email?.trim().toLowerCase();
+    if (!normalizedEmail) return null;
     const existing = await this.prisma.user.findUnique({
-      where: { email: dto.email.toLowerCase() },
+      where: { email: normalizedEmail },
     });
     if (existing) return existing.id;
     if (dto.password) {
       const user = await this.prisma.user.create({
         data: {
           name: dto.fullName,
-          email: dto.email.toLowerCase(),
+          email: normalizedEmail,
           phone: dto.mobile,
           role: 'USER',
           passwordHash: await bcrypt.hash(dto.password, 10),
@@ -171,7 +173,7 @@ export class MembersService {
       category: category.key,
       categoryLabelEn: category.labelEn,
       categoryLabelBn: category.labelBn,
-      fee: category.fee,
+      fee: category.key === 'volunteer' ? 0 : category.fee,
       billingCycle,
       fullName: dto.fullName,
       fatherName: dto.fatherName,
@@ -181,7 +183,7 @@ export class MembersService {
       gender: dto.gender,
       bloodGroup: dto.bloodGroup,
       mobile: dto.mobile,
-      email: dto.email.toLowerCase(),
+      email: dto.email?.trim() ? dto.email.trim().toLowerCase() : null,
       presentAddress: dto.presentAddress,
       permanentAddress: dto.permanentAddress,
       education: dto.education,
@@ -252,12 +254,12 @@ export class MembersService {
     if (!contactFilter) throw new BadRequestException('Enter your registered member email or phone number');
     const matches = await this.prisma.$queryRaw<{
       id: string; memberId: string; fee: Prisma.Decimal; fullName: string;
-      email: string; mobile: string; category: string;
+      email: string | null; mobile: string; category: string;
       categoryLabelEn: string | null; categoryLabelBn: string | null;
     }[]>(Prisma.sql`
       SELECT "id", "memberId", "fee", "fullName", "email", "mobile",
         "category", "categoryLabelEn", "categoryLabelBn" FROM "Member"
-      WHERE "status" = 'APPROVED' AND "fee" > 0
+      WHERE "status" = 'APPROVED' AND "fee" > 0 AND "category" <> 'volunteer'
         AND ("billingCycle" <> 'LIFETIME' OR "lastPaidAt" IS NULL)
         AND ${contactFilter}
         AND (${reference}::text IS NULL OR UPPER("memberId") = ${reference})
@@ -310,6 +312,9 @@ export class MembersService {
     });
     if (!member) throw new NotFoundException('Member reference not found');
 
+    if (member.category === 'volunteer' || Number(member.fee || 0) <= 0) {
+      throw new BadRequestException('Volunteer membership does not require any payment or donation.');
+    }
     if (approvedOnly && (Number(member.fee || 0) <= 0 ||
         (member.billingCycle === 'LIFETIME' && member.lastPaidAt))) {
       throw new BadRequestException('No membership payment is due. Choose another donation fund.');
@@ -569,11 +574,11 @@ export class MembersService {
         category: category.key,
         categoryLabelEn: category.labelEn,
         categoryLabelBn: category.labelBn,
-        fee: category.fee,
+        fee: category.key === 'volunteer' ? 0 : category.fee,
         billingCycle,
         fullName: dto.fullName,
         mobile: dto.mobile,
-        email: dto.email.toLowerCase(),
+        email: dto.email?.trim() ? dto.email.trim().toLowerCase() : null,
         presentAddress: dto.presentAddress,
         profession: dto.profession,
         gender: dto.gender,

@@ -196,7 +196,7 @@ async function main() {
       key: 'volunteer',
       labelEn: 'Volunteer',
       labelBn: 'স্বেচ্ছাসেবক',
-      fee: 300,
+      fee: 0,
       descEn: 'Annual volunteer form',
       descBn: 'বাৎসরিক স্বেচ্ছাসেবক ফরম',
     },
@@ -721,6 +721,47 @@ async function main() {
       youtubeUrl: 'https://www.youtube.com/embed/DhLf6_ZA4PU',
     },
   });
+
+  // ---------------------------------------------------------------------------
+  // Home image slider
+  // ---------------------------------------------------------------------------
+  const defaultSliders = [
+    {
+      id: 'slider-1',
+      titleEn: 'Community Relief & Support',
+      titleBn: 'কমিউনিটি ত্রাণ ও সহায়তা',
+      image: '/images/gallery/g1.svg',
+      order: 1,
+    },
+    {
+      id: 'slider-2',
+      titleEn: 'Education & Youth Empowerment',
+      titleBn: 'শিক্ষা ও যুব ক্ষমতায়ন',
+      image: '/images/gallery/g2.svg',
+      order: 2,
+    },
+    {
+      id: 'slider-3',
+      titleEn: 'Healthcare & Humanitarian Aid',
+      titleBn: 'স্বাস্থ্যসেবা ও মানবিক সহায়তা',
+      image: '/images/gallery/g3.svg',
+      order: 3,
+    },
+    {
+      id: 'slider-4',
+      titleEn: 'Sustainable Livelihood Programs',
+      titleBn: 'টেকসই জীবিকা কর্মসূচি',
+      image: '/images/gallery/g4.svg',
+      order: 4,
+    },
+  ];
+  for (const s of defaultSliders) {
+    await prisma.homeSlider.upsert({
+      where: { id: s.id },
+      update: {},
+      create: s,
+    });
+  }
 
   // ---------------------------------------------------------------------------
   // Gallery

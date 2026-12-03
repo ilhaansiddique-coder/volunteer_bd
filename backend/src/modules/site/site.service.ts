@@ -44,6 +44,13 @@ export class SiteService {
     });
   }
 
+  async getSliders() {
+    return this.prisma.homeSlider.findMany({
+      where: { enabled: true },
+      orderBy: { order: 'asc' },
+    });
+  }
+
   async getInstitutions() {
     return this.prisma.institution.findMany({
       where: { enabled: true },
@@ -72,17 +79,18 @@ export class SiteService {
   }
 
   async getSiteBag() {
-    const [settings, hero, about, funds, videos, institutions, products, faqs] =
+    const [settings, hero, about, funds, videos, sliders, institutions, products, faqs] =
       await Promise.all([
         this.getSettingsMap(),
         this.getHero(),
         this.getAbout(),
         this.getFunds(),
         this.getVideos(),
+        this.getSliders(),
         this.getInstitutions(),
         this.getProducts(),
         this.getFaqs(),
       ]);
-    return { settings, hero, about, funds, videos, institutions, products, faqs };
+    return { settings, hero, about, funds, videos, sliders, institutions, products, faqs };
   }
 }

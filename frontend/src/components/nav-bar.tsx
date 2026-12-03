@@ -14,11 +14,6 @@ export async function NavBar() {
       label: t('ourWork', 'Our Work', 'আমাদের কার্যক্রম'),
       children: [
         {
-          href: '/activities',
-          label: t('eventsProgram', 'Event & Program', 'ইভেন্ট ও প্রোগ্রাম'),
-          desc: t('eventsProgramDesc', 'All charitable events & ongoing programmes', 'সকল ইভেন্ট ও চলমান প্রোগ্রাম'),
-        },
-        {
           href: '/l',
           label: t('campaigns', 'Campaigns', 'ক্যাম্পেইনসমূহ'),
           desc: t('campaignsDesc', 'Special drives & active landing pages', 'বিশেষ ক্যাম্পেইন ও ড্রাইভসমূহ'),
@@ -30,6 +25,7 @@ export async function NavBar() {
         },
       ],
     },
+    { href: '/activities', label: t('event', 'Event', 'ইভেন্ট') },
     {
       label: t('joinUs', 'Join Us', 'যুক্ত হোন'),
       children: [
