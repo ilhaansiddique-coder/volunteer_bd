@@ -115,7 +115,7 @@ For a sub-path deployment, set `NEXT_PUBLIC_VBT_USE_BASEPATH=true`, `NEXT_PUBLIC
 
 Images (when published):
 
-- `ghcr.io/ilhaansiddique-coder/vbt-backend:main`
-- `ghcr.io/ilhaansiddique-coder/vbt-frontend:main`
+- `ghcr.io/ilhaansiddique-coder/volunteerbd-backend:main`
+- `ghcr.io/ilhaansiddique-coder/volunteerbd-frontend:main`
 
 Donations store a reference only (`PENDING`). No payment gateway is wired.
