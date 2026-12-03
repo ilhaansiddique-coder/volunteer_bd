@@ -26,6 +26,11 @@ export class MembershipDonationQuoteDto {
   @IsString()
   @MaxLength(64)
   memberId?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsIn(['MONTHLY', 'ANNUAL'])
+  billingCycle?: 'MONTHLY' | 'ANNUAL';
 }
 
 export class MembershipDonationPaymentDto extends MembershipDonationQuoteDto {

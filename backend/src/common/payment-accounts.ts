@@ -118,7 +118,7 @@ export async function assertTrxIdNotAlreadyAuthorized(
   }
 }
 
-export function computeMemberBillingCycle(categoryKey?: string | null): 'ANNUAL' | 'LIFETIME' {
+export function computeMemberBillingCycle(categoryKey?: string | null): 'MONTHLY' | 'ANNUAL' | 'LIFETIME' {
   return String(categoryKey || '').toLowerCase() === 'lifetime' ? 'LIFETIME' : 'ANNUAL';
 }
 
@@ -127,7 +127,7 @@ export function computeMemberValidityWindow(
   billingCycle: string | null | undefined,
   paidAt: Date = new Date(),
 ): {
-  billingCycle: 'ANNUAL' | 'LIFETIME';
+  billingCycle: 'MONTHLY' | 'ANNUAL' | 'LIFETIME';
   periodStart: Date;
   periodEnd: Date | null;
   validUntil: Date | null;
@@ -147,6 +147,16 @@ export function computeMemberValidityWindow(
       ? new Date(currentValidUntil)
       : new Date(paidAt);
   const periodEnd = new Date(periodStart);
+  if (billingCycle === 'MONTHLY') {
+    periodEnd.setMonth(periodEnd.getMonth() + 1);
+    return {
+      billingCycle: 'MONTHLY',
+      periodStart,
+      periodEnd,
+      validUntil: periodEnd,
+      periodLabel: periodStart.toLocaleString('en-US', { month: 'short', year: 'numeric' }),
+    };
+  }
   periodEnd.setFullYear(periodEnd.getFullYear() + 1);
   return {
     billingCycle: 'ANNUAL',

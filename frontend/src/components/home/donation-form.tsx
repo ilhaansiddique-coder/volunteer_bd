@@ -27,6 +27,10 @@ const MEMBERSHIP_DONATION = "__membership_donation__";
 interface MembershipPaymentQuote {
   amount: string;
   currency: string;
+  billingCycle?: "MONTHLY" | "ANNUAL";
+  allowBillingChoice?: boolean;
+  annualAmount?: string;
+  monthlyAmount?: string;
   member: {
     name: string;
     email: string;
@@ -56,6 +60,9 @@ export function DonationForm({
   const [contact, setContact] = useState("");
   const [donorName, setDonorName] = useState("");
   const [memberId, setMemberId] = useState("");
+  const [billingCycle, setBillingCycle] = useState<"ANNUAL" | "MONTHLY">(
+    "ANNUAL",
+  );
   const [productId, setProductId] = useState<string>(
     initialMembership
       ? MEMBERSHIP_DONATION
@@ -77,7 +84,7 @@ export function DonationForm({
   const isMembership =
     productId === MEMBERSHIP_DONATION || product?.type === "MEMBERSHIP";
   const donationProducts = products.filter((p) => p.type !== "MEMBERSHIP");
-  const quoteKey = JSON.stringify([contact.trim(), memberId.trim()]);
+  const quoteKey = JSON.stringify([contact.trim(), memberId.trim(), billingCycle]);
   const currentQuote = quote?.key === quoteKey ? quote : null;
   const displayedAmount = isMembership ? currentQuote?.amount || "" : amount;
   const paymentVisible = showPaymentProof || isMembership;
@@ -105,6 +112,7 @@ export function DonationForm({
             body: JSON.stringify({
               phoneOrEmail: registeredContact,
               memberId: memberId.trim() || undefined,
+              billingCycle,
             }),
           },
         );
@@ -120,7 +128,7 @@ export function DonationForm({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [isMembership, contact, memberId, quoteKey]);
+  }, [isMembership, contact, memberId, billingCycle, quoteKey]);
 
   const resetLookup = () => {
     setQuote(null);
@@ -172,6 +180,9 @@ export function DonationForm({
               ? {
                   phoneOrEmail: contact.trim(),
                   memberId: memberId.trim() || undefined,
+                  billingCycle: currentQuote?.allowBillingChoice
+                    ? billingCycle
+                    : undefined,
                   expectedAmount: currentQuote!.amount,
                   paymentCategory: proof.paymentCategory,
                   paymentChannel: proof.paymentChannel,
@@ -401,6 +412,40 @@ export function DonationForm({
                         ? "সদস্যের তথ্য ও অনুদানের পরিমাণ"
                         : "Member details & donation amount"}
                     </h3>
+                    {currentQuote.allowBillingChoice ? (
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-semibold text-slate-600">
+                          {bn ? "পরিশোধের ধরন:" : "Payment plan:"}
+                        </span>
+                        {(["ANNUAL", "MONTHLY"] as const).map((cycle) => {
+                          const active = billingCycle === cycle;
+                          const label =
+                            cycle === "ANNUAL"
+                              ? bn
+                                ? `বাৎসরিক (৳${Number(currentQuote.annualAmount || currentQuote.amount).toLocaleString()})`
+                                : `Annually (৳${Number(currentQuote.annualAmount || currentQuote.amount).toLocaleString()})`
+                              : bn
+                                ? `মাসিক (৳${Number(currentQuote.monthlyAmount || 0).toLocaleString()})`
+                                : `Monthly (৳${Number(currentQuote.monthlyAmount || 0).toLocaleString()})`;
+                          return (
+                            <button
+                              key={cycle}
+                              type="button"
+                              onClick={() => setBillingCycle(cycle)}
+                              aria-pressed={active}
+                              className={cn(
+                                "rounded-lg border px-3 py-1.5 text-xs font-bold transition",
+                                active
+                                  ? "border-[#087f42] bg-[#087f42] text-white"
+                                  : "border-black/10 bg-white text-slate-700 hover:border-[#087f42]/50",
+                              )}
+                            >
+                              {label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : null}
                     <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
                       <div className="min-w-0">
                         <dt className="text-xs text-slate-500">

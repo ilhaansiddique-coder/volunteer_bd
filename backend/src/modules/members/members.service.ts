@@ -270,10 +270,34 @@ export class MembersService {
     return matches[0];
   }
 
+  private computeDonorPayableAmount(
+    annualFee: Prisma.Decimal,
+    category: string,
+    billingCycle?: 'MONTHLY' | 'ANNUAL',
+  ): Prisma.Decimal {
+    if (category === 'donor' && billingCycle === 'MONTHLY') {
+      return annualFee.div(12).toDecimalPlaces(2);
+    }
+    return annualFee;
+  }
+
   async quoteMembershipDonation(dto: MembershipDonationQuoteDto) {
     const member = await this.resolveMembershipDonation(dto);
+    const allowBillingChoice = member.category === 'donor';
+    const billingCycle: 'MONTHLY' | 'ANNUAL' =
+      allowBillingChoice && dto.billingCycle === 'MONTHLY' ? 'MONTHLY' : 'ANNUAL';
+    const payable = this.computeDonorPayableAmount(member.fee, member.category, billingCycle);
     return {
-      amount: member.fee.toFixed(2), currency: 'BDT',
+      amount: payable.toFixed(2),
+      currency: 'BDT',
+      ...(allowBillingChoice
+        ? {
+            allowBillingChoice: true,
+            billingCycle,
+            annualAmount: member.fee.toFixed(2),
+            monthlyAmount: member.fee.div(12).toDecimalPlaces(2).toFixed(2),
+          }
+        : {}),
       member: {
         name: member.fullName, email: member.email, phone: member.mobile,
         membershipType: member.categoryLabelEn || member.category,
@@ -284,17 +308,38 @@ export class MembersService {
 
   async submitMembershipDonation(dto: MembershipDonationPaymentDto) {
     const member = await this.resolveMembershipDonation(dto);
-    if (!new Prisma.Decimal(dto.expectedAmount).equals(member.fee)) {
+    const allowBillingChoice = member.category === 'donor';
+    const billingCycle: 'MONTHLY' | 'ANNUAL' | undefined = allowBillingChoice
+      ? dto.billingCycle === 'MONTHLY'
+        ? 'MONTHLY'
+        : 'ANNUAL'
+      : undefined;
+    const payable = this.computeDonorPayableAmount(member.fee, member.category, billingCycle);
+    if (!new Prisma.Decimal(dto.expectedAmount).equals(payable)) {
       throw new ConflictException('The membership amount has changed. Check the amount again before submitting.');
     }
-    const result = await this.submitMemberPayment({ ref: member.memberId, paymentCategory: dto.paymentCategory,
-      paymentChannel: dto.paymentChannel, accountPaidTo: dto.accountPaidTo,
-      senderAccount: dto.senderAccount, trxId: dto.trxId, receipt: dto.receipt }, true, member.fee);
+    const payload = {
+      ref: member.memberId,
+      paymentCategory: dto.paymentCategory,
+      paymentChannel: dto.paymentChannel,
+      accountPaidTo: dto.accountPaidTo,
+      senderAccount: dto.senderAccount,
+      trxId: dto.trxId,
+      receipt: dto.receipt,
+    };
+    const result = billingCycle
+      ? await this.submitMemberPayment(payload, true, payable, billingCycle)
+      : await this.submitMemberPayment(payload, true, payable);
     return { success: result.success, paymentId: result.paymentId,
       verificationStatus: result.verificationStatus, message: result.message };
   }
 
-  async submitMemberPayment(dto: MemberPayFeeDto, approvedOnly = false, expectedFee?: Prisma.Decimal) {
+  async submitMemberPayment(
+    dto: MemberPayFeeDto,
+    approvedOnly = false,
+    expectedFee?: Prisma.Decimal,
+    overrideBillingCycle?: 'MONTHLY' | 'ANNUAL',
+  ) {
     const ref = dto.ref.trim();
     if (!dto.trxId?.trim() && !dto.receipt) {
       throw new BadRequestException('Please enter the Transaction / Reference ID or upload your payment receipt.');
@@ -319,14 +364,26 @@ export class MembersService {
         (member.billingCycle === 'LIFETIME' && member.lastPaidAt))) {
       throw new BadRequestException('No membership payment is due. Choose another donation fund.');
     }
-    if (expectedFee && !expectedFee.equals(member.fee || 0)) {
+    const expectedBase = this.computeDonorPayableAmount(
+      new Prisma.Decimal(member.fee || 0),
+      member.category,
+      overrideBillingCycle,
+    );
+    if (expectedFee && !expectedFee.equals(expectedBase)) {
       throw new ConflictException('The membership amount has changed. Check the amount again before submitting.');
     }
 
     const payType = dto.type || (member.lastPaidAt ? 'RENEWAL' : 'INITIAL');
-    const amount = Number(member.fee || 0);
-    const billingCycle = member.billingCycle || computeMemberBillingCycle(member.category);
-    const periodLabel = billingCycle === 'LIFETIME' ? 'Lifetime' : payType === 'RENEWAL' ? 'Annual Renewal' : 'Initial Fee';
+    const amount = Number(expectedFee ?? member.fee ?? 0);
+    const billingCycle = overrideBillingCycle || member.billingCycle || computeMemberBillingCycle(member.category);
+    const periodLabel =
+      billingCycle === 'LIFETIME'
+        ? 'Lifetime'
+        : billingCycle === 'MONTHLY'
+          ? 'Monthly Fee'
+          : payType === 'RENEWAL'
+            ? 'Annual Renewal'
+            : 'Initial Fee';
 
     const payment = await this.prisma.$transaction(async (tx) => {
       const created = await tx.memberPayment.create({
@@ -356,6 +413,7 @@ export class MembersService {
           receipt: dto.receipt || null,
           verificationStatus: 'PENDING_VERIFICATION',
           verificationNote: null,
+          ...(overrideBillingCycle ? { billingCycle: overrideBillingCycle } : {}),
         },
       });
       return created;

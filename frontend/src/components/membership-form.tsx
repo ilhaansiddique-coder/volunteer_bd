@@ -196,9 +196,6 @@ export function MembershipForm() {
                 >
                   {bn ? c.labelBn || c.labelEn : c.labelEn}
                 </p>
-                <p className="mt-0.5 text-xs text-[var(--color-ink-soft)]">
-                  {bn ? c.descBn || c.descEn : c.descEn}
-                </p>
               </div>
               <div
                 className={cn(
