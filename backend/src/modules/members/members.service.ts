@@ -59,7 +59,7 @@ const DEFAULT_CATEGORIES: Category[] = [
     key: 'lifetime',
     labelEn: 'Lifetime Member',
     labelBn: 'আজীবন সদস্য',
-    fee: 100000,
+    fee: 500000,
     descEn: 'One-time lifetime membership',
     descBn: 'এককালীন আজীবন সদস্যপদ',
   },
@@ -96,7 +96,19 @@ export class MembersService {
     const setting = await this.prisma.siteSetting.findUnique({
       where: { key: 'memberCategories' },
     });
-    const list = (setting?.value as unknown as Category[] | undefined) ?? [];
+    let list = (setting?.value as unknown as Category[] | undefined) ?? [];
+    const hasLegacyLifetimeFee = list.some(
+      (category) => category.key === 'lifetime' && Number(category.fee) === 100000,
+    );
+    if (setting && hasLegacyLifetimeFee) {
+      list = list.map((category) =>
+        category.key === 'lifetime' ? { ...category, fee: 500000 } : category,
+      );
+      await this.prisma.siteSetting.update({
+        where: { key: 'memberCategories' },
+        data: { value: list as unknown as Prisma.InputJsonValue },
+      });
+    }
     const merged = DEFAULT_CATEGORIES.map((d) => {
       const found = list.find((c) => c.key === d.key);
       return found ? { ...d, ...found } : d;

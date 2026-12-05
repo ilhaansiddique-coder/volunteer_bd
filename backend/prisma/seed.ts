@@ -188,7 +188,7 @@ async function main() {
       key: 'lifetime',
       labelEn: 'Lifetime Member',
       labelBn: 'আজীবন সদস্য',
-      fee: 100000,
+      fee: 500000,
       descEn: 'One-time lifetime membership',
       descBn: 'এককালীন আজীবন সদস্যপদ',
     },

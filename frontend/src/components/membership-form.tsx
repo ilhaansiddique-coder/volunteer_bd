@@ -90,9 +90,9 @@ export function MembershipForm() {
     cn(
       "inline-flex items-center rounded-full px-3 py-1 text-xs font-bold",
       s === "APPROVED" &&
-        "bg-[var(--color-primary-light)] text-[var(--color-primary-dark)]",
+      "bg-[var(--color-primary-light)] text-[var(--color-primary-dark)]",
       s === "REJECTED" &&
-        "bg-[var(--color-crimson-light)] text-[var(--color-crimson)]",
+      "bg-[var(--color-crimson-light)] text-[var(--color-crimson)]",
       s === "PENDING" && "bg-[var(--color-gold-lighter)] text-[#6b4700]",
     );
 
@@ -213,17 +213,19 @@ export function MembershipForm() {
           );
         })}
       </div>
-      {selected && Number(selected.fee) > 0 ? (
-        <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-[var(--color-gold-lighter)] px-4 py-1.5 text-sm font-bold text-[var(--color-gold-deep)]">
-          {bn ? "সদস্যপদ ফি" : "Membership fee"}: ৳
-          {selected.fee?.toLocaleString("en-US")}
-          {selected.key === "general" || selected.key === "donor"
-            ? bn
-              ? " / বছর"
-              : " / year"
-            : bn
-              ? " (এককালীন)"
-              : " (one-time)"}
+      {selected && selected.key !== "donor" && Number(selected.fee) > 0 ? (
+        <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-sm font-extrabold text-emerald-900">
+          <strong>
+            {bn ? "সদস্যপদ ফি" : "Membership fee"}: ৳
+            {selected.fee?.toLocaleString("en-US")}
+            {selected.key === "general" || selected.key === "donor"
+              ? bn
+                ? " / মাস"
+                : " / month"
+              : bn
+                ? " (এককালীন)"
+                : " (one-time)"}
+          </strong>
         </p>
       ) : null}
 
