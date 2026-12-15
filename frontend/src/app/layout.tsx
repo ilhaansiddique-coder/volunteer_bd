@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Public_Sans, Hind_Siliguri } from "next/font/google";
 import { I18nProvider } from "@/lib/i18n";
 import { getServerLang } from "@/lib/server-lang";
@@ -83,6 +84,16 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
+      <head>
+        <Script
+          id="strip-browser-extension-hydration-attributes"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){var cleanup=function(root){var nodes=root.querySelectorAll('[bis_skin_checked]');for(var i=0;i<nodes.length;i++){nodes[i].removeAttribute('bis_skin_checked')}};cleanup(document);if(typeof MutationObserver==='function'){var observer=new MutationObserver(function(){cleanup(document)});observer.observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:['bis_skin_checked']})}})();",
+          }}
+        />
+      </head>
       <body className="flex min-h-screen flex-col" suppressHydrationWarning>
         <style dangerouslySetInnerHTML={{ __html: KONKSHO_FACE_STYLE }} />
         <I18nProvider initialLang={lang}>

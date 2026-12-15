@@ -36,7 +36,7 @@ export async function serverFetch<T>(
       backend.includes('127.0.0.1')
     ) {
       try {
-        const fallbackRes = await fetch(`https://flyngo.world/VBT/api/v1${path}`, {
+        const fallbackRes = await fetch(`https://volunteerbd.org/api/v1${path}`, {
           cache: options.revalidate !== undefined ? 'default' : 'no-store',
           headers: options.lang ? { 'Accept-Language': options.lang } : undefined,
         });

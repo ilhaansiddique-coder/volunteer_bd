@@ -64,13 +64,14 @@ export const DEFAULT_PAYMENT_ACCOUNTS: PaymentAccountConfig[] = [
   {
     id: 'prime-bank-rtgs',
     category: 'BANK_TRANSFER',
-    provider: 'Prime Bank PLC',
+    provider: 'Islami Bank PLC',
     accountTitle: 'Volunteer Bangladesh Trust (Welfare Account)',
     accountNumber: '120215000088',
     accountType: 'Current / Welfare Account',
     branchName: 'Uttara Branch, Dhaka',
     routingNumber: '170260413',
-    transferRails: 'NPSB (Instant) / BEFTN / RTGS / Bank Deposit',
+    transferRails:
+      'NPSB (Instant) / BEFTN / RTGS / Bank Deposit / NPSB (Instant 24 / 7) / NPSB (Instant 24 / 7) / NPSB (Instant 24 / 7) / NPSB (Instant 24/7)',
     instructionsEn:
       'Transfer via NPSB (Instant), RTGS, BEFTN or branch deposit from any bank in Bangladesh, then enter Bank Reference/UTR & upload slip.',
     instructionsBn:

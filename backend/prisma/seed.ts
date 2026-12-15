@@ -70,14 +70,14 @@ async function main() {
   await upsertSetting('site', {
     name: 'Volunteer Bangladesh Trust',
     nameBn: 'ভলান্টিয়ার বাংলাদেশ ট্রাস্ট',
-    sloganEn: 'Serving Humanity — Building a Stronger Bangladesh',
-    sloganBn: 'মানবতার সেবায় — আগামীর বাংলাদেশ গড়ায়',
+    sloganEn: 'For Humanity ',
+    sloganBn: 'মানবতার জন্য',
     description:
       'A registered non-political, non-profit Bangladeshi charitable trust devoted to youth volunteering, education, disaster relief, and sustainable community welfare.',
     descriptionBn:
       'শিক্ষা, স্বেচ্ছাসেবা, দুর্যোগ ত্রাণ এবং সর্বাঙ্গীণ মানবকল্যাণে নিবেদিত একটি নিবন্ধিত, অরাজনৈতিক, অলাভজনক সেবামূলক প্রতিষ্ঠান।',
     founded: 2017,
-    registration: 'S-13111/2019',
+    registration: '',
     chairman: 'Board of Trustees, VBT',
     email: 'info@volunteerbdtrust.org',
     phone: '01970534363',
@@ -357,6 +357,29 @@ async function main() {
     },
   });
 
+  await prisma.landingPage.upsert({
+    where: { slug: 'volunteer-bangladesh-trust-a-touch-of-warmth-2026-27' },
+    update: {
+      titleEn: 'Volunteer Bangladesh Trust | A Touch of Warmth 2026-27',
+      titleBn: 'ভলান্টিয়ার বাংলাদেশ ট্রাস্ট | উষ্ণতার ছোঁয়া ২০২৬-২৭',
+      subtitleEn: null,
+      subtitleBn: null,
+      coverPhoto: '/images/landing/a-touch-of-warmth-2026-27.jpg',
+      sections: [[]],
+      published: true,
+      order: 0,
+    },
+    create: {
+      slug: 'volunteer-bangladesh-trust-a-touch-of-warmth-2026-27',
+      titleEn: 'Volunteer Bangladesh Trust | A Touch of Warmth 2026-27',
+      titleBn: 'ভলান্টিয়ার বাংলাদেশ ট্রাস্ট | উষ্ণতার ছোঁয়া ২০২৬-২৭',
+      coverPhoto: '/images/landing/a-touch-of-warmth-2026-27.jpg',
+      sections: [[]],
+      published: true,
+      order: 0,
+    },
+  });
+
   // ---------------------------------------------------------------------------
   // Hero
   // ---------------------------------------------------------------------------
@@ -433,9 +456,9 @@ async function main() {
       titleEn: 'Who we are',
       titleBn: 'আমরা কারা',
       contentEn:
-        'Founded in 2017 and registered under the Trust Act (Reg. S-13111/2019), Volunteer Bangladesh Trust is a non-political, transparent, volunteer-led charitable organisation operating across Bangladesh. Guided by our Board of Trustees and active district chapters, we focus on Youth Skill Development, Rapid Disaster Relief, and Community Health & Environmental Action.',
+        'Founded in 2017 and registered under the Trust Act, Volunteer Bangladesh Trust is a non-political, transparent, volunteer-led charitable organisation operating across Bangladesh. Guided by our Board of Trustees and active district chapters, we focus on Youth Skill Development, Rapid Disaster Relief, and Community Health & Environmental Action.',
       contentBn:
-        '২০১৭ সালে প্রতিষ্ঠিত এবং ট্রাস্ট অ্যাক্টে নিবন্ধিত (নিবন্ধন নং S-13111/2019) ভলান্টিয়ার বাংলাদেশ ট্রাস্ট একটি অরাজনৈতিক, স্বচ্ছ ও স্বেচ্ছাসেবক-নির্ভর অলাভজনক সংস্থা। আমাদের মূল লক্ষ্য — যুব দক্ষতা উন্নয়ন, জরুরি দুর্যোগ ত্রাণ এবং সামাজিক স্বাস্থ্য ও পরিবেশ সুরক্ষা।',
+        '২০১৭ সালে প্রতিষ্ঠিত এবং ট্রাস্ট অ্যাক্টে নিবন্ধিত ভলান্টিয়ার বাংলাদেশ ট্রাস্ট একটি অরাজনৈতিক, স্বচ্ছ ও স্বেচ্ছাসেবক-নির্ভর অলাভজনক সংস্থা। আমাদের মূল লক্ষ্য — যুব দক্ষতা উন্নয়ন, জরুরি দুর্যোগ ত্রাণ এবং সামাজিক স্বাস্থ্য ও পরিবেশ সুরক্ষা।',
       items: aboutItems,
     },
     create: {
@@ -445,9 +468,9 @@ async function main() {
       titleEn: 'Who we are',
       titleBn: 'আমরা কারা',
       contentEn:
-        'Founded in 2017 and registered under the Trust Act (Reg. S-13111/2019), Volunteer Bangladesh Trust is a non-political, transparent, volunteer-led charitable organisation operating across Bangladesh. Guided by our Board of Trustees and active district chapters, we focus on Youth Skill Development, Rapid Disaster Relief, and Community Health & Environmental Action.',
+        'Founded in 2017 and registered under the Trust Act, Volunteer Bangladesh Trust is a non-political, transparent, volunteer-led charitable organisation operating across Bangladesh. Guided by our Board of Trustees and active district chapters, we focus on Youth Skill Development, Rapid Disaster Relief, and Community Health & Environmental Action.',
       contentBn:
-        '২০১৭ সালে প্রতিষ্ঠিত এবং ট্রাস্ট অ্যাক্টে নিবন্ধিত (নিবন্ধন নং S-13111/2019) ভলান্টিয়ার বাংলাদেশ ট্রাস্ট একটি অরাজনৈতিক, স্বচ্ছ ও স্বেচ্ছাসেবক-নির্ভর অলাভজনক সংস্থা। আমাদের মূল লক্ষ্য — যুব দক্ষতা উন্নয়ন, জরুরি দুর্যোগ ত্রাণ এবং সামাজিক স্বাস্থ্য ও পরিবেশ সুরক্ষা।',
+        '২০১৭ সালে প্রতিষ্ঠিত এবং ট্রাস্ট অ্যাক্টে নিবন্ধিত ভলান্টিয়ার বাংলাদেশ ট্রাস্ট একটি অরাজনৈতিক, স্বচ্ছ ও স্বেচ্ছাসেবক-নির্ভর অলাভজনক সংস্থা। আমাদের মূল লক্ষ্য — যুব দক্ষতা উন্নয়ন, জরুরি দুর্যোগ ত্রাণ এবং সামাজিক স্বাস্থ্য ও পরিবেশ সুরক্ষা।',
       image: '/images/home/about-team.svg',
       items: aboutItems,
     },
@@ -886,22 +909,7 @@ async function main() {
   // ---------------------------------------------------------------------------
   const faqs = [
     {
-      questionEn: 'Is Volunteer Bangladesh Trust a registered organization?',
-      questionBn: 'ভলান্টিয়ার বাংলাদেশ ট্রাস্ট কি নিবন্ধিত প্রতিষ্ঠান?',
-      answerEn:
-        'Yes. It is registered under the Trust Act as a non-profit organisation (registration no. S-13111/2019) and files audited reports regularly.',
-      answerBn:
-        'জি। এটি অলাভজনক, নিবন্ধিত প্রতিষ্ঠান (নিবন্ধন নম্বর S-13111/2019) এবং নিয়মিত নিরীক্ষিত প্রতিবেদন দাখিল করে।',
-    },
-    {
-      questionEn: 'Where does my donation go?',
-      questionBn: 'আমার দান কোথায় ব্যবহার হয়?',
-      answerEn:
-        'Donations are ring-fenced by fund — Zakat, Qurbani, relief and general. Each fund has fixed audited channels and public reporting.',
-      answerBn:
-        'দান নির্দিষ্ট তহবিলে — যাকাত, কুরবানী, ত্রাণ ও সাধারণ — ভাগ হয়। প্রতিটি তহবিলে নির্ধারিত নিরীক্ষিত চ্যানেল ও প্রকাশ্য হিসাব রয়েছে।',
-    },
-    {
+      id: 'faq-3',
       questionEn: 'Can volunteers join from outside Dhaka?',
       questionBn: 'ঢাকার বাইরের স্বেচ্ছাসেবকরা যোগ দিতে পারেন?',
       answerEn:
@@ -910,6 +918,7 @@ async function main() {
         'হ্যাঁ। অনেক জেলায় আমাদের স্বেচ্ছাসেবক শাখা সক্রিয়। স্বেচ্ছাসেবক ফরম পাঠান, আমাদের টিম যোগাযোগ করবে।',
     },
     {
+      id: 'faq-4',
       questionEn: 'Is there a Qurbani share price?',
       questionBn: 'কুরবানীর শেয়ারের মূল্য কত?',
       answerEn:
@@ -918,6 +927,25 @@ async function main() {
         'প্রতি বছর ঈদুল আজহার আগে শেয়ারের মূল্য হালনাগাদ করে ওয়েবসাইটে প্রকাশ করা হয়।',
     },
     {
+      id: 'faq-1',
+      questionEn: 'Is Volunteer Bangladesh Trust a registered organization?',
+      questionBn: 'ভলান্টিয়ার বাংলাদেশ ট্রাস্ট কি নিবন্ধিত প্রতিষ্ঠান?',
+      answerEn:
+        'Yes. It is registered under the Trust Act as a non-profit organisation (registration no. S-13111/2019) and files audited reports regularly.',
+      answerBn:
+        'জি। এটি অলাভজনক, নিবন্ধিত প্রতিষ্ঠান (নিবন্ধন নম্বর S-13111/2019) এবং নিয়মিত নিরীক্ষিত প্রতিবেদন দাখিল করে।',
+    },
+    {
+      id: 'faq-2',
+      questionEn: 'Where does my donation go?',
+      questionBn: 'আমার দান কোথায় ব্যবহার হয়?',
+      answerEn:
+        'Donations are ring-fenced by fund — Zakat, Qurbani, relief and general. Each fund has fixed audited channels and public reporting.',
+      answerBn:
+        'দান নির্দিষ্ট তহবিলে — যাকাত, কুরবানী, ত্রাণ ও সাধারণ — ভাগ হয়। প্রতিটি তহবিলে নির্ধারিত নিরীক্ষিত চ্যানেল ও প্রকাশ্য হিসাব রয়েছে।',
+    },
+    {
+      id: 'faq-5',
       questionEn: 'How do I get an acknowledgement receipt?',
       questionBn: 'কিভাবে স্বীকৃতিপত্র পাব?',
       answerEn:
@@ -927,11 +955,11 @@ async function main() {
     },
   ];
   for (let i = 0; i < faqs.length; i++) {
-    const f = faqs[i];
+    const { id, ...f } = faqs[i];
     await prisma.faq.upsert({
-      where: { id: `faq-${i + 1}` },
-      update: f,
-      create: { id: `faq-${i + 1}`, ...f },
+      where: { id },
+      update: { ...f, order: i },
+      create: { id, ...f, order: i },
     });
   }
 

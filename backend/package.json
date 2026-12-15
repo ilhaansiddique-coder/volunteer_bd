@@ -6,7 +6,7 @@
   "scripts": {
     "postinstall": "prisma generate",
     "build": "prisma generate && nest build && npm run build:seed",
-    "build:seed": "tsc prisma/seed.ts --outDir prisma-build --module commonjs --target ES2022 --moduleResolution node --esModuleInterop --skipLibCheck && cp prisma-build/seed.js prisma/seed.js && rm -rf prisma-build",
+    "build:seed": "tsc prisma/seed.ts --outDir prisma-build --module commonjs --target ES2022 --moduleResolution node --esModuleInterop --skipLibCheck && node -e \"const fs=require('node:fs'); fs.copyFileSync('prisma-build/seed.js','prisma/seed.js'); fs.rmSync('prisma-build',{recursive:true,force:true});\"",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",

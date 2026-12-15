@@ -127,14 +127,13 @@ export function NavBarClient({
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
+  const isHrefActive = (href: string) => {
+    const path = href.split(/[?#]/, 1)[0];
+    return pathname === path || (path !== "/" && pathname?.startsWith(`${path}/`));
+  };
+
   const isChildActive = (item: NavItem) =>
-    Boolean(
-      item.children?.some(
-        (c) =>
-          pathname === c.href ||
-          (c.href !== "/" && pathname?.startsWith(`${c.href}/`)),
-      ),
-    );
+    Boolean(item.children?.some((child) => isHrefActive(child.href)));
 
   return (
     <>
@@ -210,10 +209,7 @@ export function NavBarClient({
                       <div className="absolute left-0 top-full pt-2">
                         <div className="w-72 rounded-2xl border border-black/10 bg-white p-2 shadow-[0_14px_34px_rgba(0,0,0,0.12)]">
                           {item.children.map((child) => {
-                            const childActive =
-                              pathname === child.href ||
-                              (child.href !== "/" &&
-                                pathname?.startsWith(`${child.href}/`));
+                            const childActive = isHrefActive(child.href);
                             return (
                               <Link
                                 key={child.href}
@@ -370,7 +366,7 @@ export function NavBarClient({
                         {expanded ? (
                           <div className="flex flex-col gap-1 pb-2 pl-3 pr-2">
                             {item.children.map((child) => {
-                              const childActive = pathname === child.href;
+                              const childActive = isHrefActive(child.href);
                               return (
                                 <Link
                                   key={child.href}
