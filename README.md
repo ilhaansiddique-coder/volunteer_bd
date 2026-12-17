@@ -63,6 +63,12 @@ item. English and Bengali labels must be unique. A menu with children is a
 group only: its own page is retained in the database but hidden from public
 navigation. Leaf menus have their own page.
 
+Navigation menus and page-builder content are database-backed, so admin edits
+do not transfer with a Git push. The navigation sync migration converts the
+legacy seeded menu tree to the current bilingual menu structure during deploy;
+future admin edits still need an explicit data export/import to move between
+environments.
+
 Use **Design page layout** on a leaf menu to add rows and choose one to four
 responsive columns per row. Add and edit content blocks in each column, save a
 draft, preview it, then publish it to make it public. Forms can be added as
@@ -131,11 +137,12 @@ available in this shell:
 4. Frontend env: `BACKEND_URL=http://backend:4000` (internal), `NEXT_PUBLIC_SITE_URL=https://volunteerbd.org`, `NEXT_PUBLIC_VBT_USE_BASEPATH=false`.
 5. Attach `https://volunteerbd.org` to the frontend service in Coolify and route the domain root to frontend `:3000`.
 6. Migration + seed run automatically on backend start (`docker-entrypoint.sh`):
-   `prisma migrate deploy` → `node prisma/seed.js` → `node dist/main`. The migration
-   has already been applied to this project's dev DB; the Coolify DB will get it on
-   first deploy. To migrate+seed the Coolify DB from outside, toggle the Postgres
-   resource **"Make it publicly available"** and paste the resulting public URL into
-   `DATABASE_URL` for `npx prisma migrate deploy` (then revert).
+   `prisma migrate deploy` → `node prisma/seed.js` → `node dist/main`. A migration
+   failure stops backend startup so deployment health checks expose the problem.
+   The navigation sync migration converts the legacy seeded tree to the current
+   bilingual structure on the next deploy. To migrate the Coolify DB from outside,
+   toggle the Postgres resource **"Make it publicly available"** and use its public
+   URL with `npx prisma migrate deploy` (then revert).
 
 For a sub-path deployment, set `NEXT_PUBLIC_VBT_USE_BASEPATH=true`, `NEXT_PUBLIC_VBT_BASE_PATH=/VBT`, and rebuild the frontend.
 

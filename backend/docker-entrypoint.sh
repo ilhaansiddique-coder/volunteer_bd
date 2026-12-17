@@ -1,7 +1,7 @@
 #!/bin/sh
 # =============================================================================
 # VBT backend entrypoint
-#  1. Apply Prisma migrations (deploy mode — never resets).
+#  1. Apply Prisma migrations (deploy mode — never resets; failure stops startup).
 #  2. Seed the database on every boot (idempotent upserts) — non-fatal.
 #  3. Start the API.
 # =============================================================================
@@ -9,9 +9,7 @@
 set -e
 
 echo "==> Running Prisma migrations..."
-if ! npx prisma migrate deploy; then
-  echo "==> WARNING: migrations failed; starting API anyway (best-effort)."
-fi
+npx prisma migrate deploy
 
 echo "==> Seeding database (idempotent)..."
 if node prisma/seed.js; then
