@@ -19,6 +19,58 @@ model SiteSetting {
   createdAt DateTime @default(now())
 }
 
+model NavigationMenu {
+  id            String           @id @default(cuid())
+  labelEn       String
+  labelEnKey    String           @unique
+  labelBn       String?
+  labelBnKey    String?          @unique
+  descriptionEn String?
+  descriptionBn String?
+  href          String?
+  order         Int              @default(0)
+  enabled       Boolean          @default(true)
+  parentId      String?
+  parent        NavigationMenu?  @relation("NavigationTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children      NavigationMenu[] @relation("NavigationTree")
+  page          NavigationPage?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([parentId, order])
+}
+
+model NavigationPage {
+  id               String         @id @default(cuid())
+  slug             String         @unique
+  titleEn          String
+  titleBn          String?
+  bodyEn           String         @default("") @db.Text
+  bodyBn           String         @default("") @db.Text
+  draftLayout      Json?
+  publishedLayout  Json?
+  publishedAt      DateTime?
+  formSubmissions  NavigationFormSubmission[]
+  navigationMenuId String         @unique
+  navigationMenu   NavigationMenu @relation(fields: [navigationMenuId], references: [id], onDelete: Cascade)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+}
+
+model NavigationFormSubmission {
+  id               String         @id @default(cuid())
+  navigationPageId String
+  blockId          String
+  answers          Json
+  status           String         @default("NEW")
+  adminNote        String?
+  navigationPage   NavigationPage @relation(fields: [navigationPageId], references: [id], onDelete: Cascade)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([navigationPageId, status, createdAt])
+}
+
 model Hero {
   id                 String   @id @default(cuid())
   enabled            Boolean  @default(true)

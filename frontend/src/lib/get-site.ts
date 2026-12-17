@@ -6,6 +6,8 @@ import type {
   Faq,
   GalleryData,
   LandingPage,
+  NavigationMenuItem,
+  NavigationPage,
   Notice,
   Product,
   SiteBag,
@@ -131,6 +133,28 @@ export const getLandingPage = cache(async (slug: string): Promise<LandingPage | 
   try {
     return await serverFetch<LandingPage>(`/public/landing-pages/${slug}`);
   } catch {
+    return null;
+  }
+});
+
+export const getNavigation = cache(async (): Promise<NavigationMenuItem[]> => {
+  try {
+    return await serverFetch<NavigationMenuItem[]>('/public/navigation');
+  } catch (error) {
+    console.error('Unable to load public navigation', error);
+    return [];
+  }
+});
+
+export const getNavigationPage = cache(async (slug: string): Promise<NavigationPage | null> => {
+  try {
+    return await serverFetch<NavigationPage>(
+      `/public/navigation/pages/${encodeURIComponent(slug)}`,
+    );
+  } catch (error) {
+    if (!(error instanceof Response && error.status === 404)) {
+      console.error(`Unable to load navigation page "${slug}"`, error);
+    }
     return null;
   }
 });

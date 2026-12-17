@@ -11,6 +11,7 @@ import { MembersModule } from './modules/members/members.module';
 import { LandingModule } from './modules/landing/landing.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { HealthModule } from './modules/health/health.module';
+import { NavigationModule } from './modules/navigation/navigation.module';
 
 @Module({
   imports: [
@@ -24,6 +25,8 @@ import { HealthModule } from './modules/health/health.module';
     AuthModule,
     MembersModule,
     LandingModule,
+    // Must precede AdminModule's generic /admin/:model routes.
+    NavigationModule,
     AdminModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

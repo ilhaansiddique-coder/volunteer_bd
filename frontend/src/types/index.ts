@@ -258,6 +258,117 @@ export interface LandingPage {
   updatedAt: string;
 }
 
+export interface NavigationPage {
+  id: string;
+  slug: string;
+  titleEn: string;
+  titleBn?: string | null;
+  bodyEn: string;
+  bodyBn: string;
+  draftLayout?: PageLayout | null;
+  publishedLayout?: PageLayout | null;
+  publishedAt?: string | null;
+}
+
+export type PageBlock =
+  | { id: string; type: 'heading'; textEn: string; textBn: string; level: 2 | 3 }
+  | { id: string; type: 'eyebrow'; textEn: string; textBn: string }
+  | { id: string; type: 'text'; bodyEn: string; bodyBn: string }
+  | { id: string; type: 'feature-card'; icon: string; titleEn: string; titleBn: string; bodyEn: string; bodyBn: string }
+  | { id: string; type: 'site-facts'; facts: PageSiteFact[] }
+  | {
+      id: string;
+      type: 'image';
+      src: string;
+      altEn: string;
+      altBn: string;
+      captionEn: string;
+      captionBn: string;
+    }
+  | { id: string; type: 'button'; labelEn: string; labelBn: string; href: string }
+  | {
+      id: string;
+      type: 'file';
+      labelEn: string;
+      labelBn: string;
+      href: string;
+      mimeType: string;
+    }
+  | { id: string; type: 'video'; titleEn: string; titleBn: string; src: string }
+  | {
+      id: string;
+      type: 'form';
+      headingEn: string;
+      headingBn: string;
+      bodyEn: string;
+      bodyBn: string;
+      submitLabelEn: string;
+      submitLabelBn: string;
+      actionId: 'submission.store';
+      fields: PageFormField[];
+    };
+
+export type PageFactKey = 'founded' | 'registration' | 'chairman';
+
+export interface PageSiteFact {
+  key: PageFactKey;
+  labelEn: string;
+  labelBn: string;
+}
+
+export interface PageSiteFacts {
+  founded?: number | string | null;
+  registration?: string | null;
+  chairman?: string | null;
+}
+
+export interface PageFormField {
+  key: string;
+  labelEn: string;
+  labelBn: string;
+  type: 'text' | 'email' | 'tel' | 'textarea' | 'select';
+  required: boolean;
+  maxLength: number;
+  options?: string[];
+}
+
+export interface PageColumn {
+  id: string;
+  span: 3 | 4 | 6 | 8 | 9 | 12;
+  blocks: PageBlock[];
+}
+
+export interface PageRow {
+  id: string;
+  columns: PageColumn[];
+  gap?: 'normal' | 'wide';
+}
+
+export interface PageLayout {
+  version: 1;
+  rows: PageRow[];
+  hero?: {
+    variant: 'brand' | 'light';
+    subtitleEn: string;
+    subtitleBn: string;
+  };
+}
+
+export interface NavigationMenuItem {
+  id: string;
+  labelEn: string;
+  labelBn?: string | null;
+  descriptionEn?: string | null;
+  descriptionBn?: string | null;
+  href?: string | null;
+  order: number;
+  enabled: boolean;
+  parentId?: string | null;
+  isGroup?: boolean;
+  page: Pick<NavigationPage, 'slug'> | null;
+  children: NavigationMenuItem[];
+}
+
 export interface GalleryImage {
   id: string;
   titleEn?: string | null;

@@ -1,21 +1,16 @@
-import { Clock, Landmark, Mail, MapPin, Phone, Smartphone } from 'lucide-react';
+import { Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { PageHero } from '@/components/page-hero';
 import { ContactForm } from '@/components/contact-form';
 import { getSiteBag } from '@/lib/get-site';
 import { getServerLang } from '@/lib/server-lang';
-import type { PaymentAccountConfig, SiteSettings } from '@/types';
+import type { SiteSettings } from '@/types';
 
 export default async function ContactPage() {
   const lang = await getServerLang();
   const bn = lang === 'bn';
   const bag = await getSiteBag();
   const settings = (bag.settings?.site as SiteSettings | undefined) ?? {};
-  const contact = (bag.settings?.contact as { officeHours?: string; hotline?: string; paymentNote?: string } | undefined) ?? {};
-  const paymentAccounts = Array.isArray(bag.settings?.paymentAccounts)
-    ? (bag.settings.paymentAccounts as PaymentAccountConfig[]).filter((a) => a.enabled !== false)
-    : [];
-
-  const fullAddress = [settings.addressLine1, settings.addressLine2].filter(Boolean).join(', ');
+  const contact = (bag.settings?.contact as { officeHours?: string; hotline?: string } | undefined) ?? {};
 
   return (
     <>
@@ -58,50 +53,34 @@ export default async function ContactPage() {
                       </>
                     ) : null}
                   </p>
-                  {fullAddress ? (
-                    <a
-                      href={`https://maps.google.com/?q=${encodeURIComponent(fullAddress)}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-1.5 inline-block text-xs font-bold text-[var(--color-royal)] underline"
-                    >
-                      {bn ? 'গুগল ম্যাপে অবস্থান দেখুন →' : 'View on Google Maps →'}
-                    </a>
-                  ) : null}
                 </div>
               </div>
             </div>
 
-            {paymentAccounts.length > 0 ? (
-              <div className="rounded-2xl border border-black/5 bg-white p-6 shadow-[var(--shadow-card)]">
-                <h3 className="text-base font-bold">
-                  {bn ? 'সরাসরি মোবাইল ও ব্যাংক পেমেন্ট মাধ্যম' : 'Direct Mobile Banking & Bank Accounts'}
-                </h3>
-                <div className="mt-3 space-y-2.5 text-xs">
-                  {paymentAccounts.slice(0, 5).map((acc) => (
-                    <div key={acc.id} className="flex items-start justify-between gap-2 rounded-xl bg-[var(--color-mist)]/60 p-3">
-                      <div className="flex items-start gap-2">
-                        {acc.category === 'BANK_TRANSFER' ? (
-                          <Landmark size={14} className="mt-0.5 shrink-0 text-[var(--color-royal)]" />
-                        ) : (
-                          <Smartphone size={14} className="mt-0.5 shrink-0 text-[var(--color-primary)]" />
-                        )}
-                        <div>
-                          <p className="font-bold text-[var(--color-ink)]">{acc.provider}</p>
-                          <p className="text-[11px] text-[var(--color-ink-muted)]">
-                            {acc.transferRails || acc.accountType || acc.accountTitle}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="font-mono font-bold text-[var(--color-royal)]">{acc.accountNumber}</span>
-                    </div>
-                  ))}
-                </div>
-                {contact.paymentNote ? (
-                  <p className="mt-3 text-[11px] text-[var(--color-ink-muted)]">{contact.paymentNote}</p>
-                ) : null}
+            <div className="overflow-hidden rounded-2xl border border-black/5 bg-white shadow-[var(--shadow-card)]">
+              <h2 className="px-6 pt-5 text-base font-bold">
+                {bn ? 'আমাদের অবস্থান' : 'Our Location'}
+              </h2>
+              <iframe
+                title={bn ? 'গুগল ম্যাপে আমাদের অবস্থান' : 'Our location on Google Maps'}
+                src="https://www.google.com/maps?q=23.8647461%2C90.3993149&z=17&output=embed"
+                className="mt-4 h-56 w-full border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
+              <div className="px-6 py-4">
+                <a
+                  href="https://www.google.com/maps/search/H+M+Plaza+air+cloud/@23.8647461,90.3993149,17z?hl=en&entry=ttu&g_ep=EgoyMDI2MTIxNC4wIKXMDSoASAFQAw%3D%3D"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-sm font-bold text-[var(--color-royal)] underline"
+                >
+                  {bn ? 'গুগল ম্যাপে খুলুন →' : 'Open in Google Maps →'}
+                </a>
               </div>
-            ) : null}
+            </div>
+
           </div>
 
           <div className="rounded-2xl border border-black/5 bg-white p-7 shadow-[var(--shadow-card)]">

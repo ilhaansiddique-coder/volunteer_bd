@@ -8,53 +8,31 @@ import { useI18n } from "@/lib/i18n";
 import { assetUrl } from "@/lib/api";
 import { useModalFocus } from "@/lib/use-modal-focus";
 
-export interface NavChildItem {
-  label: string;
-  href: string;
-  desc?: string;
-}
-
 export interface NavItem {
+  id: string;
   label: string;
   href?: string;
-  children?: NavChildItem[];
+  desc?: string;
+  isGroup?: boolean;
+  children?: NavItem[];
 }
 
 function LangSegment() {
   const { lang, setLang } = useI18n();
   const isEn = lang === "en";
+  const nextLanguage = isEn ? "Bangla" : "English";
 
   return (
-    <div className="inline-flex h-9 items-center rounded-lg bg-[var(--color-mist)] p-0.5 text-xs font-bold text-[var(--color-ink-soft)]">
-      <button
-        type="button"
-        onClick={() => {
-          if (!isEn) setLang("en");
-        }}
-        className={`flex h-8 items-center rounded-md px-3 font-semibold transition-all ${
-          isEn
-            ? "bg-white text-[var(--color-primary)] shadow-sm"
-            : "text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
-        }`}
-        aria-label="Switch to English"
-      >
-        EN
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          if (isEn) setLang("bn");
-        }}
-        className={`flex h-8 items-center rounded-md px-3 font-semibold transition-all ${
-          !isEn
-            ? "bg-white text-[var(--color-primary)] shadow-sm"
-            : "text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
-        }`}
-        aria-label="Switch to Bangla"
-      >
-        বাংলা
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={() => setLang(isEn ? "bn" : "en")}
+      className="inline-flex h-8 min-w-9 items-center justify-center rounded-lg border border-black/10 bg-white px-2 text-[11px] font-bold text-[var(--color-primary)] shadow-sm transition-colors hover:bg-[var(--color-mist)]"
+      aria-label={`Switch to ${nextLanguage}`}
+      aria-pressed={!isEn}
+      title={`Switch to ${nextLanguage}`}
+    >
+      {isEn ? "EN" : "বাং"}
+    </button>
   );
 }
 
@@ -74,8 +52,8 @@ export function NavBarClient({
   menuLabel: string;
 }) {
   const [open, setOpen] = useState(false);
-  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-  const [openMobileGroup, setOpenMobileGroup] = useState<string | null>(null);
+  const [openDropdowns, setOpenDropdowns] = useState<Set<string>>(new Set());
+  const [openMobileGroups, setOpenMobileGroups] = useState<Set<string>>(new Set());
   const [visible, setVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const navRef = useRef<HTMLElement>(null);
@@ -83,15 +61,16 @@ export function NavBarClient({
   const closeDrawer = useCallback(() => setOpen(false), []);
   useModalFocus(open, drawerRef, closeDrawer);
   const pathname = usePathname();
+  const { lang } = useI18n();
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
-        setOpenDropdown(null);
+        setOpenDropdowns(new Set());
       }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenDropdown(null);
+      if (e.key === "Escape") setOpenDropdowns(new Set());
     };
     document.addEventListener("mousedown", onDocClick);
     document.addEventListener("keydown", onKey);
@@ -108,7 +87,7 @@ export function NavBarClient({
         setVisible(true);
       } else if (currentScrollY > lastScrollY) {
         setVisible(false);
-        setOpenDropdown(null);
+        setOpenDropdowns(new Set());
       } else {
         setVisible(true);
       }
@@ -132,8 +111,189 @@ export function NavBarClient({
     return pathname === path || (path !== "/" && pathname?.startsWith(`${path}/`));
   };
 
-  const isChildActive = (item: NavItem) =>
-    Boolean(item.children?.some((child) => isHrefActive(child.href)));
+  const isItemActive = (item: NavItem): boolean =>
+    Boolean(
+      (item.href && isHrefActive(item.href)) ||
+        item.children?.some((child) => isItemActive(child)),
+    );
+
+  const descendants = (item: NavItem): string[] => [
+    item.id,
+    ...(item.children ?? []).flatMap(descendants),
+  ];
+
+  const toggleDropdown = (item: NavItem) => {
+    const ids = descendants(item);
+    setOpenDropdowns((current) => {
+      const next = new Set(current);
+      if (next.has(item.id)) ids.forEach((id) => next.delete(id));
+      else next.add(item.id);
+      return next;
+    });
+  };
+
+  const closeDropdown = (item: NavItem) => {
+    const ids = descendants(item);
+    setOpenDropdowns((current) => {
+      const next = new Set(current);
+      ids.forEach((id) => next.delete(id));
+      return next;
+    });
+  };
+
+  const toggleMobileGroup = (id: string) => {
+    setOpenMobileGroups((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const renderDesktopItem = (item: NavItem, depth = 0): React.ReactNode => {
+    const children = item.children ?? [];
+    if (children.length === 0 && !item.isGroup) {
+      const active = Boolean(item.href && isHrefActive(item.href));
+      return (
+        <Link
+          key={item.id}
+          href={item.href || "/"}
+          onClick={() => setOpenDropdowns(new Set())}
+          className={
+            depth === 0
+              ? `group relative whitespace-nowrap py-2 text-[13px] font-semibold transition-colors 2xl:text-sm ${
+                  active
+                    ? "font-bold text-[var(--color-primary)]"
+                    : "text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
+                }`
+              : `block rounded-xl px-3.5 py-2.5 transition-colors ${
+                  active
+                    ? "bg-[var(--color-primary-lighter)] text-[var(--color-primary-dark)]"
+                    : "hover:bg-[var(--color-mist)]"
+                }`
+          }
+        >
+          <span className={depth === 0 ? undefined : "text-sm font-bold leading-snug text-[var(--color-ink)]"}>
+            {item.label}
+          </span>
+          {depth > 0 && item.desc ? (
+            <p className="mt-0.5 text-[11px] leading-snug text-[var(--color-ink-muted)]">
+              {item.desc}
+            </p>
+          ) : null}
+          {depth === 0 ? (
+            <span
+              className={`absolute inset-x-0 bottom-0 h-[2px] rounded-full transition-all duration-200 ${
+                active
+                  ? "scale-x-100 bg-[var(--color-primary)] opacity-100"
+                  : "scale-x-0 bg-[var(--color-primary)] opacity-0 group-hover:scale-x-100 group-hover:opacity-100"
+              }`}
+            />
+          ) : null}
+        </Link>
+      );
+    }
+
+    const isOpen = openDropdowns.has(item.id);
+    const active = isItemActive(item);
+    return (
+      <div
+        key={item.id}
+        className="relative"
+        onMouseEnter={() =>
+          setOpenDropdowns((current) => new Set(current).add(item.id))
+        }
+        onMouseLeave={() => closeDropdown(item)}
+      >
+        <button
+          type="button"
+          onClick={() => toggleDropdown(item)}
+          aria-expanded={isOpen}
+          className={
+            depth === 0
+              ? `group relative inline-flex cursor-pointer items-center gap-1 whitespace-nowrap py-2 text-[13px] font-semibold transition-colors 2xl:text-sm ${
+                  active || isOpen
+                    ? "font-bold text-[var(--color-primary)]"
+                    : "text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
+                }`
+              : `flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-bold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-mist)]`
+          }
+        >
+          <span>{item.label}</span>
+          <ChevronDown
+            size={14}
+            className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+          />
+          {depth === 0 ? (
+            <span
+              className={`absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[var(--color-primary)] transition-all duration-200 ${
+                active || isOpen ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
+              }`}
+            />
+          ) : null}
+        </button>
+
+        {isOpen ? (
+          <div
+            className={`absolute z-30 ${
+              depth === 0 ? "left-0 top-full pt-2" : "left-full top-0 pl-2"
+            }`}
+          >
+            <div className="w-72 rounded-2xl border border-black/10 bg-white p-2 shadow-[0_14px_34px_rgba(0,0,0,0.12)]">
+              {children.map((child) => renderDesktopItem(child, depth + 1))}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    );
+  };
+
+  const renderMobileItem = (item: NavItem, depth = 0): React.ReactNode => {
+    const children = item.children ?? [];
+    if (children.length === 0 && !item.isGroup) {
+      const active = Boolean(item.href && isHrefActive(item.href));
+      return (
+        <Link
+          key={item.id}
+          href={item.href || "/"}
+          onClick={() => setOpen(false)}
+          className={`rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
+            active
+              ? "bg-[var(--color-primary-lighter)] font-bold text-[var(--color-primary)]"
+              : "text-[var(--color-ink)] hover:bg-[var(--color-mist)]"
+          }`}
+        >
+          {item.label}
+        </Link>
+      );
+    }
+
+    const expanded = openMobileGroups.has(item.id);
+    return (
+      <div
+        key={item.id}
+        className={`rounded-xl bg-[var(--color-mist)]/50 ${depth > 0 ? "ml-3" : ""}`}
+      >
+        <button
+          type="button"
+          onClick={() => toggleMobileGroup(item.id)}
+          aria-expanded={expanded}
+          className="flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-bold text-[var(--color-ink)]"
+        >
+          <span>{item.label}</span>
+          <ChevronDown
+            size={16}
+            className={`transition-transform ${expanded ? "rotate-180" : ""}`}
+          />
+        </button>
+        {expanded ? (
+          <div className="flex flex-col gap-1 pb-2 pl-3 pr-2">
+            {children.map((child) => renderMobileItem(child, depth + 1))}
+          </div>
+        ) : null}
+      </div>
+    );
+  };
 
   return (
     <>
@@ -143,18 +303,15 @@ export function NavBarClient({
         }`}
       >
         <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-2 rounded-xl border border-black/10 bg-white/95 px-3 shadow-[0_8px_24px_rgba(0,0,0,0.08)] backdrop-blur-md md:h-[70px] md:gap-3 md:px-6">
-          {/* Left: Brand Logo & Title */}
-          <Link href="/" className="flex shrink-0 items-center gap-2.5">
+          <Link
+            href="/"
+            className="flex shrink-0 items-center justify-center"
+          >
             <img
               src={assetUrl(logo)}
               alt={siteName}
-              className="h-10 w-10 rounded-xl object-cover"
+              className="h-8 w-8 rounded-xl object-cover md:h-10 md:w-10"
             />
-            <div className="hidden leading-tight sm:block">
-              <div className="text-sm font-bold text-[var(--color-ink)] xl:text-base">
-                {siteName}
-              </div>
-            </div>
           </Link>
 
           {/* Center: Desktop Navigation Links + Dropdowns */}
@@ -162,105 +319,7 @@ export function NavBarClient({
             ref={navRef}
             className="hidden items-center gap-5 xl:flex 2xl:gap-7"
           >
-            {items.map((item) => {
-              if (item.children && item.children.length > 0) {
-                const isOpen = openDropdown === item.label;
-                const active = isChildActive(item);
-                return (
-                  <div
-                    key={item.label}
-                    className="relative"
-                    onMouseEnter={() => setOpenDropdown(item.label)}
-                    onMouseLeave={() =>
-                      setOpenDropdown((cur) =>
-                        cur === item.label ? null : cur,
-                      )
-                    }
-                  >
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setOpenDropdown((cur) =>
-                          cur === item.label ? null : item.label,
-                        )
-                      }
-                      aria-expanded={isOpen}
-                      className={`group relative inline-flex cursor-pointer items-center gap-1 whitespace-nowrap py-2 text-[13px] font-semibold transition-colors 2xl:text-sm ${
-                        active || isOpen
-                          ? "font-bold text-[var(--color-primary)]"
-                          : "text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
-                      }`}
-                    >
-                      <span>{item.label}</span>
-                      <ChevronDown
-                        size={14}
-                        className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-                      />
-                      <span
-                        className={`absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[var(--color-primary)] transition-all duration-200 ${
-                          active || isOpen
-                            ? "scale-x-100 opacity-100"
-                            : "scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-100"
-                        }`}
-                      />
-                    </button>
-
-                    {isOpen ? (
-                      <div className="absolute left-0 top-full pt-2">
-                        <div className="w-72 rounded-2xl border border-black/10 bg-white p-2 shadow-[0_14px_34px_rgba(0,0,0,0.12)]">
-                          {item.children.map((child) => {
-                            const childActive = isHrefActive(child.href);
-                            return (
-                              <Link
-                                key={child.href}
-                                href={child.href}
-                                onClick={() => setOpenDropdown(null)}
-                                className={`block rounded-xl px-3.5 py-2.5 transition-colors ${
-                                  childActive
-                                    ? "bg-[var(--color-primary-lighter)] text-[var(--color-primary-dark)]"
-                                    : "hover:bg-[var(--color-mist)]"
-                                }`}
-                              >
-                                <p className="text-sm font-bold leading-snug text-[var(--color-ink)]">
-                                  {child.label}
-                                </p>
-                                {child.desc ? (
-                                  <p className="mt-0.5 text-[11px] leading-snug text-[var(--color-ink-muted)]">
-                                    {child.desc}
-                                  </p>
-                                ) : null}
-                              </Link>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ) : null}
-                  </div>
-                );
-              }
-
-              const active = pathname === item.href;
-              return (
-                <Link
-                  key={item.href || item.label}
-                  href={item.href || "/"}
-                  className={`group relative whitespace-nowrap py-2 text-[13px] font-semibold transition-colors 2xl:text-sm ${
-                    active
-                      ? "font-bold text-[var(--color-primary)]"
-                      : "text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
-                  }`}
-                >
-                  {item.label}
-                  <span
-                    className={`absolute inset-x-0 bottom-0 h-[2px] rounded-full transition-all duration-200 ${
-                      active
-                        ? "scale-x-100 bg-[var(--color-primary)] opacity-100"
-                        : "scale-x-0 bg-[var(--color-primary)] opacity-0 group-hover:scale-x-100 group-hover:opacity-100"
-                    }`}
-                  />
-                </Link>
-              );
-            })}
+            {items.map((item) => renderDesktopItem(item))}
           </nav>
 
           {/* Right: Actions */}
@@ -317,15 +376,12 @@ export function NavBarClient({
             className="fixed inset-y-0 right-0 flex w-[320px] max-w-[85vw] flex-col bg-white shadow-2xl"
           >
             <div className="flex h-16 items-center justify-between border-b border-black/5 px-5">
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center">
                 <img
                   src={assetUrl(logo)}
                   alt={siteName}
-                  className="h-8 w-8 rounded-lg object-cover"
+                  className="h-7 w-7 rounded-lg object-cover"
                 />
-                <span className="text-sm font-bold text-[var(--color-ink)]">
-                  {siteName}
-                </span>
               </div>
               <button
                 type="button"
@@ -339,71 +395,7 @@ export function NavBarClient({
 
             <div className="flex-1 overflow-y-auto px-4 py-4">
               <nav className="flex flex-col gap-1">
-                {items.map((item) => {
-                  if (item.children && item.children.length > 0) {
-                    const expanded = openMobileGroup === item.label;
-                    return (
-                      <div
-                        key={item.label}
-                        className="rounded-xl bg-[var(--color-mist)]/50"
-                      >
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setOpenMobileGroup((cur) =>
-                              cur === item.label ? null : item.label,
-                            )
-                          }
-                          aria-expanded={expanded}
-                          className="flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-bold text-[var(--color-ink)]"
-                        >
-                          <span>{item.label}</span>
-                          <ChevronDown
-                            size={16}
-                            className={`transition-transform ${expanded ? "rotate-180" : ""}`}
-                          />
-                        </button>
-                        {expanded ? (
-                          <div className="flex flex-col gap-1 pb-2 pl-3 pr-2">
-                            {item.children.map((child) => {
-                              const childActive = isHrefActive(child.href);
-                              return (
-                                <Link
-                                  key={child.href}
-                                  href={child.href}
-                                  onClick={() => setOpen(false)}
-                                  className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
-                                    childActive
-                                      ? "bg-[var(--color-primary-lighter)] font-bold text-[var(--color-primary)]"
-                                      : "text-[var(--color-ink-soft)] hover:bg-white"
-                                  }`}
-                                >
-                                  {child.label}
-                                </Link>
-                              );
-                            })}
-                          </div>
-                        ) : null}
-                      </div>
-                    );
-                  }
-
-                  const active = pathname === item.href;
-                  return (
-                    <Link
-                      key={item.href || item.label}
-                      href={item.href || "/"}
-                      onClick={() => setOpen(false)}
-                      className={`rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
-                        active
-                          ? "bg-[var(--color-primary-lighter)] font-bold text-[var(--color-primary)]"
-                          : "text-[var(--color-ink)] hover:bg-[var(--color-mist)]"
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  );
-                })}
+                {items.map((item) => renderMobileItem(item))}
               </nav>
 
               <div className="mt-4 border-t border-black/5 pt-4">

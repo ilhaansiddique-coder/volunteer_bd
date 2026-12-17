@@ -55,6 +55,32 @@ local SVG assets and can be replaced with actual field photography through CMS.
 Demonstration events should remain unpublished (draft) in each environment's CMS;
 publication state is database content and does not transfer with a Git push.
 
+### Admin navigation and page builder
+
+Open **Admin → Navigation** to create and arrange navigation items. Leave the
+parent field empty for a top-level item; select a parent to create a dropdown
+item. English and Bengali labels must be unique. A menu with children is a
+group only: its own page is retained in the database but hidden from public
+navigation. Leaf menus have their own page.
+
+Use **Design page layout** on a leaf menu to add rows and choose one to four
+responsive columns per row. Add and edit content blocks in each column, save a
+draft, preview it, then publish it to make it public. Forms can be added as
+blocks with bilingual labels and text, email, phone, long-text, or dropdown
+fields. Their submissions are rate-limited and are available to admins under
+**Form submissions**, where status and internal notes can be updated.
+
+Opening the builder for an existing legacy page starts with its current content
+in the design preview and editable blocks. The About Us page is populated from
+its current CMS introduction, image, feature cards, and live organization
+settings. These imported layouts begin as drafts; the public design changes
+only after publishing. New pages with no content open as clean layouts.
+
+Page actions are selected from approved backend operations; the builder does
+not execute admin-entered code or SQL. Images, videos, and attachments use
+site paths or HTTPS URLs. A media upload/library, database autocomplete, and
+admin-defined collections are not part of the current builder.
+
 The donation form accepts an optional member ID without requiring login. It stores
 that ID as an unverified reference and does not look up or reveal member details.
 In Admin → Payments, inspect the donation, verify the payment and member records,

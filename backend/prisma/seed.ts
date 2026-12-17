@@ -3,6 +3,16 @@ import * as bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
+type SeedNavigationItem = {
+  labelEn: string;
+  labelBn: string;
+  slug: string;
+  href?: string;
+  descriptionEn?: string;
+  descriptionBn?: string;
+  children?: SeedNavigationItem[];
+};
+
 async function upsertSetting(key: string, value: Prisma.InputJsonValue) {
   await prisma.siteSetting.upsert({
     where: { key },
@@ -979,6 +989,143 @@ async function main() {
       update: { ...p, order: i },
       create: { ...p, id: `product-${i + 1}`, order: i },
     });
+  }
+
+  if ((await prisma.navigationMenu.count()) === 0) {
+    const navigation: SeedNavigationItem[] = [
+      {
+        labelEn: 'Home',
+        labelBn: 'হোম',
+        slug: 'home',
+        href: '/',
+        descriptionEn: 'Find the latest updates, programmes, and ways to support our work.',
+        descriptionBn: 'সর্বশেষ খবর, কার্যক্রম এবং আমাদের কাজে সহায়তার উপায় জানুন।',
+      },
+      {
+        labelEn: 'About Us',
+        labelBn: 'আমাদের সম্পর্কে',
+        slug: 'about-us',
+        href: '/about',
+        descriptionEn: 'Learn about our organization, mission, leadership, and registration.',
+        descriptionBn: 'আমাদের সংগঠন, লক্ষ্য, নেতৃত্ব ও নিবন্ধন সম্পর্কে জানুন।',
+      },
+      {
+        labelEn: 'Our Work',
+        labelBn: 'আমাদের কার্যক্রম',
+        slug: 'our-work',
+        descriptionEn: 'Explore our projects, programmes, events, and achievements.',
+        descriptionBn: 'আমাদের প্রকল্প, কার্যক্রম, ইভেন্ট ও সাফল্য সম্পর্কে জানুন।',
+        children: [
+          {
+            labelEn: 'Campaigns',
+            labelBn: 'ক্যাম্পেইনসমূহ',
+            slug: 'campaigns',
+            href: '/l',
+            descriptionEn: 'Special drives & active landing pages',
+            descriptionBn: 'বিশেষ ক্যাম্পেইন ও ড্রাইভসমূহ',
+          },
+          {
+            labelEn: 'Gallery',
+            labelBn: 'গ্যালারি',
+            slug: 'gallery',
+            href: '/gallery',
+            descriptionEn: 'Field photos & programme highlights',
+            descriptionBn: 'মাঠ পর্যায়ের ছবি ও গ্যালারি',
+          },
+        ],
+      },
+      {
+        labelEn: 'Event',
+        labelBn: 'ইভেন্ট',
+        slug: 'event',
+        href: '/activities',
+        descriptionEn: 'Discover our upcoming events and community programmes.',
+        descriptionBn: 'আমাদের আসন্ন ইভেন্ট ও কমিউনিটি কার্যক্রম সম্পর্কে জানুন।',
+      },
+      {
+        labelEn: 'Join Us',
+        labelBn: 'যুক্ত হোন',
+        slug: 'join-us',
+        descriptionEn: 'Find ways to join as a member, volunteer, or community partner.',
+        descriptionBn: 'সদস্য, স্বেচ্ছাসেবক বা সহযোগী হিসেবে যুক্ত হওয়ার উপায় জানুন।',
+        children: [
+          {
+            labelEn: 'Membership',
+            labelBn: 'সদস্যপদ',
+            slug: 'membership',
+            href: '/membership',
+            descriptionEn: 'Become a General, Donor, Lifetime Member or Volunteer',
+            descriptionBn: 'দাতা, আজীবন বা সাধারণ সদস্য হোন',
+          },
+          {
+            labelEn: 'Connect With Us',
+            labelBn: 'আমাদের সাথে যুক্ত হোন',
+            slug: 'connect-with-us',
+            href: '/get-involved',
+            descriptionEn: 'Volunteer chapters & career opportunities',
+            descriptionBn: 'স্বেচ্ছাসেবক ও ক্যারিয়ার আবেদন',
+          },
+        ],
+      },
+      {
+        labelEn: 'Blogs',
+        labelBn: 'ব্লগ',
+        slug: 'blogs',
+        href: '/blog',
+        descriptionEn: 'Read stories, updates, and articles from our team.',
+        descriptionBn: 'আমাদের দলের গল্প, খবর ও নিবন্ধ পড়ুন।',
+      },
+      {
+        labelEn: 'Notice',
+        labelBn: 'নোটিশ',
+        slug: 'notice',
+        href: '/notice',
+        descriptionEn: 'View the latest announcements and official notices.',
+        descriptionBn: 'সর্বশেষ ঘোষণা ও অফিসিয়াল নোটিশ দেখুন।',
+      },
+      {
+        labelEn: 'Contact',
+        labelBn: 'যোগাযোগ',
+        slug: 'contact',
+        href: '/contact',
+        descriptionEn: 'Find our contact details and get in touch with our team.',
+        descriptionBn: 'যোগাযোগের তথ্য দেখুন এবং আমাদের দলের সঙ্গে যোগাযোগ করুন।',
+      },
+    ];
+
+    const createNavigationItem = async (
+      item: SeedNavigationItem,
+      parentId: string | null = null,
+      order = 0,
+    ) => {
+      const menu = await prisma.navigationMenu.create({
+        data: {
+          labelEn: item.labelEn,
+          labelEnKey: item.labelEn.trim().toLowerCase(),
+          labelBn: item.labelBn,
+          labelBnKey: item.labelBn.trim().toLowerCase() || null,
+          descriptionEn: item.descriptionEn,
+          descriptionBn: item.descriptionBn,
+          href: item.href,
+          parentId,
+          order,
+          page: {
+            create: {
+              slug: item.slug,
+              titleEn: item.labelEn,
+              titleBn: item.labelBn,
+            },
+          },
+        },
+      });
+      for (let index = 0; index < (item.children?.length ?? 0); index++) {
+        await createNavigationItem(item.children![index], menu.id, index);
+      }
+    };
+
+    for (let index = 0; index < navigation.length; index++) {
+      await createNavigationItem(navigation[index], null, index);
+    }
   }
 
   console.log('==> VBT seed complete');
