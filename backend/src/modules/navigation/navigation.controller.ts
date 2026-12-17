@@ -122,4 +122,14 @@ export class NavigationController {
   ) {
     return this.navigationService.updateFormSubmission(id, dto, req.admin);
   }
+
+  @Delete('admin/navigation/form-submissions/:id')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  removeFormSubmission(
+    @Param('id') id: string,
+    @Req() req: { admin: AdminTokenPayload },
+  ) {
+    return this.navigationService.removeFormSubmission(id, req.admin);
+  }
 }

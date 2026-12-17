@@ -445,7 +445,13 @@ function PageBlockEditor({
                       updateFormField(index, {
                         type,
                         ...(type === 'select' && !field.options?.length
-                          ? { options: ['Option 1'] }
+                          ? {
+                              options: [{
+                                value: createId(),
+                                labelEn: 'Option 1',
+                                labelBn: 'বিকল্প ১',
+                              }],
+                            }
                           : {}),
                       });
                     }}
@@ -467,17 +473,78 @@ function PageBlockEditor({
                   <input value={field.labelBn} onChange={(event) => updateFormField(index, { labelBn: event.target.value })} maxLength={200} className="mt-1 w-full rounded-lg border border-black/10 px-2.5 py-2 text-sm font-normal" />
                 </label>
                 {field.type === 'select' ? (
-                  <label className="text-xs font-semibold sm:col-span-2">
-                    Dropdown options (one per line)
-                    <textarea
-                      value={(field.options ?? []).join('\n')}
-                      onChange={(event) => updateFormField(index, {
-                        options: event.target.value.split('\n').map((option) => option.trim()).filter(Boolean),
-                      })}
-                      rows={3}
-                      className="mt-1 w-full rounded-lg border border-black/10 px-2.5 py-2 text-sm font-normal"
-                    />
-                  </label>
+                  <div className="space-y-2 sm:col-span-2">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold">Dropdown options (English and Bangla)</p>
+                      <button
+                        type="button"
+                        disabled={(field.options ?? []).length >= 50}
+                        onClick={() => updateFormField(index, {
+                          options: [
+                            ...(field.options ?? []),
+                            { value: createId(), labelEn: 'New option', labelBn: 'নতুন বিকল্প' },
+                          ],
+                        })}
+                        className="rounded-lg border border-black/10 px-2 py-1 text-xs font-semibold disabled:opacity-40"
+                      >
+                        Add option
+                      </button>
+                    </div>
+                    {(field.options ?? []).map((option, optionIndex) => {
+                      const normalizedOption = typeof option === 'string'
+                        ? { value: option, labelEn: option, labelBn: option }
+                        : option;
+                      return (
+                        <div key={`${field.key}-${optionIndex}`} className="grid gap-2 rounded-lg border border-black/5 bg-white p-2 sm:grid-cols-[1fr_1fr_auto]">
+                          <label className="text-[11px] font-semibold">
+                            English
+                            <input
+                              value={normalizedOption.labelEn}
+                              onChange={(event) => updateFormField(index, {
+                                options: (field.options ?? []).map((current, currentIndex) =>
+                                  currentIndex === optionIndex
+                                    ? { ...normalizedOption, labelEn: event.target.value }
+                                    : typeof current === 'string'
+                                      ? { value: current, labelEn: current, labelBn: current }
+                                      : current,
+                                ),
+                              })}
+                              maxLength={200}
+                              className="mt-1 w-full rounded-lg border border-black/10 px-2 py-1.5 text-sm font-normal"
+                            />
+                          </label>
+                          <label className="text-[11px] font-semibold">
+                            Bangla
+                            <input
+                              value={normalizedOption.labelBn}
+                              onChange={(event) => updateFormField(index, {
+                                options: (field.options ?? []).map((current, currentIndex) =>
+                                  currentIndex === optionIndex
+                                    ? { ...normalizedOption, labelBn: event.target.value }
+                                    : typeof current === 'string'
+                                      ? { value: current, labelEn: current, labelBn: current }
+                                      : current,
+                                ),
+                              })}
+                              maxLength={200}
+                              className="mt-1 w-full rounded-lg border border-black/10 px-2 py-1.5 text-sm font-normal"
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            disabled={(field.options ?? []).length <= 1}
+                            onClick={() => updateFormField(index, {
+                              options: (field.options ?? []).filter((_, currentIndex) => currentIndex !== optionIndex),
+                            })}
+                            aria-label="Remove dropdown option"
+                            className="self-end rounded-lg p-2 text-[var(--color-crimson)] disabled:opacity-30"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
                 ) : null}
                 <div className="flex items-center justify-between sm:col-span-2">
                   <label className="inline-flex items-center gap-2 text-xs font-semibold">

@@ -329,7 +329,13 @@ export interface PageFormField {
   type: 'text' | 'email' | 'tel' | 'textarea' | 'select';
   required: boolean;
   maxLength: number;
-  options?: string[];
+  options?: Array<string | PageFormOption>;
+}
+
+export interface PageFormOption {
+  value: string;
+  labelEn: string;
+  labelBn: string;
 }
 
 export interface PageColumn {

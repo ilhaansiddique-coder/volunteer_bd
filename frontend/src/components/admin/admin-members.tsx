@@ -53,6 +53,10 @@ interface MemberDetail extends MemberRow {
   volunteerExperience?: string | null;
   photo?: string | null;
   adminNote?: string | null;
+  clubApplicationStatus?: 'PENDING' | 'APPROVED' | 'REJECTED' | null;
+  clubApplicationDetails?: string | null;
+  clubAppliedAt?: string | null;
+  clubAdminNote?: string | null;
   approvedAt?: string | null;
   user?: { id: string; email: string; name: string } | null;
 }
@@ -211,6 +215,26 @@ export function AdminMembers() {
       if (status && status !== '' && status !== next) {
         // row left the current filter; refresh screen state
       }
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const setClubApplicationStatus = async (
+    id: string,
+    status: 'PENDING' | 'APPROVED' | 'REJECTED',
+  ) => {
+    setBusyId(id);
+    setError('');
+    try {
+      await adminFetch(`/admin/members/${id}/club-application`, {
+        method: 'PUT',
+        body: JSON.stringify({ status, note: detail?.clubAdminNote || '' }),
+      });
+      setDetail(await adminFetch<MemberDetail>(`/admin/members/${id}`));
+      load();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -847,6 +871,60 @@ export function AdminMembers() {
               <DetailRow label="Admin note" value={detail.adminNote || '—'} />
               <DetailRow label="Applied" value={new Date(detail.createdAt).toLocaleString()} />
             </div>
+
+            <section className="mt-6 rounded-xl border border-black/5 bg-[var(--color-mist)] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-bold">CLUB application</h3>
+                  <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
+                    {detail.clubApplicationStatus || 'Not applied'}
+                    {detail.clubAppliedAt ? ` • ${new Date(detail.clubAppliedAt).toLocaleString()}` : ''}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {(['PENDING', 'APPROVED', 'REJECTED'] as const).map((status) => (
+                    <button
+                      key={status}
+                      type="button"
+                      onClick={() => void setClubApplicationStatus(detail.id, status)}
+                      disabled={!detail.clubApplicationStatus || busyId === detail.id || detail.clubApplicationStatus === status}
+                      className="rounded-lg border border-black/10 bg-white px-3 py-1.5 text-xs font-bold disabled:opacity-40"
+                    >
+                      {status}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {detail.clubApplicationDetails ? (
+                <p className="mt-3 whitespace-pre-wrap text-sm">{detail.clubApplicationDetails}</p>
+              ) : null}
+              {detail.clubApplicationStatus ? (
+                <>
+                  <label className="mt-3 block text-xs font-semibold">
+                    Club application admin note
+                    <textarea
+                      value={detail.clubAdminNote || ''}
+                      onChange={(event) => setDetail({ ...detail, clubAdminNote: event.target.value })}
+                      rows={2}
+                      maxLength={2000}
+                      className="mt-1.5 w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm font-normal"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (detail.clubApplicationStatus) {
+                        void setClubApplicationStatus(detail.id, detail.clubApplicationStatus);
+                      }
+                    }}
+                    disabled={busyId === detail.id}
+                    className="mt-2 rounded-lg bg-[var(--color-royal)] px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
+                  >
+                    Save note
+                  </button>
+                </>
+              ) : null}
+            </section>
 
             {photoHref ? (
               <div className="mt-5">

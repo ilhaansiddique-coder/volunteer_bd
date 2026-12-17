@@ -1,12 +1,13 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
-import { MemberStatus, Prisma } from '@prisma/client';
+import { ClubApplicationStatus, MemberStatus, Prisma } from '@prisma/client';
 import { AuditService } from '../../database/audit.service';
 import { PrismaService } from '../../database/prisma.service';
 import { memberPhoneVariants } from '../../common/member-contact';
@@ -472,6 +473,10 @@ export class MembersService {
         fee: true,
         billingCycle: true,
         status: true,
+        clubApplicationStatus: true,
+        clubApplicationDetails: true,
+        clubAppliedAt: true,
+        clubAdminNote: true,
         verificationStatus: true,
         verificationNote: true,
         paymentChannel: true,
@@ -516,6 +521,234 @@ export class MembersService {
         },
       },
     });
+  }
+
+  async submitClubApplication(userId: string, memberId: string, details: string) {
+    const member = await this.prisma.member.findFirst({
+      where: { memberId, userId },
+      select: { id: true, memberId: true, fullName: true, status: true, clubApplicationStatus: true },
+    });
+    if (!member) throw new NotFoundException('Member profile not found');
+    if (member.status !== 'APPROVED') {
+      throw new ForbiddenException('Only approved members can apply to join the club');
+    }
+    if (member.clubApplicationStatus === 'APPROVED') {
+      throw new ConflictException('This member is already approved as a club member');
+    }
+    if (member.clubApplicationStatus === 'PENDING') {
+      throw new ConflictException('A club application is already awaiting review');
+    }
+    const cleanDetails = details.trim();
+    if (!cleanDetails || cleanDetails.length > 2000) {
+      throw new BadRequestException('Application details must be between 1 and 2000 characters');
+    }
+
+    const application = await this.prisma.member.update({
+      where: { id: member.id },
+      data: {
+        clubApplicationStatus: 'PENDING',
+        clubApplicationDetails: cleanDetails,
+        clubAppliedAt: new Date(),
+        clubAdminNote: null,
+      },
+      select: {
+        memberId: true,
+        clubApplicationStatus: true,
+        clubAppliedAt: true,
+      },
+    });
+    return { success: true, ...application };
+  }
+
+  async adminSetClubApplication(
+    id: string,
+    status: ClubApplicationStatus,
+    note?: string,
+    actor?: AdminTokenPayload,
+  ) {
+    const member = await this.prisma.member.findUnique({
+      where: { id },
+      select: { id: true, memberId: true, fullName: true, clubApplicationStatus: true },
+    });
+    if (!member) throw new NotFoundException('Member not found');
+    if (!member.clubApplicationStatus) {
+      throw new BadRequestException('This member has no club application to review');
+    }
+    const updated = await this.prisma.member.update({
+      where: { id },
+      data: {
+        clubApplicationStatus: status,
+        clubAdminNote: note?.trim() || null,
+      },
+      select: {
+        memberId: true,
+        clubApplicationStatus: true,
+        clubAdminNote: true,
+        clubAppliedAt: true,
+      },
+    });
+    await this.auditService.log(actor, {
+      action: 'CLUB_APPLICATION_STATUS',
+      targetType: 'Member',
+      targetId: member.memberId,
+      summary: `Set club application for ${member.fullName} (${member.memberId}) to ${status}`,
+    });
+    return { success: true, ...updated };
+  }
+
+  async getMyChatCategories(userId: string) {
+    const memberships = await this.prisma.member.findMany({
+      where: { userId, status: 'APPROVED' },
+      orderBy: [{ categoryLabelEn: 'asc' }, { category: 'asc' }],
+      select: {
+        category: true,
+        categoryLabelEn: true,
+        categoryLabelBn: true,
+      },
+      distinct: ['category'],
+    });
+    return memberships;
+  }
+
+  async getAdminChatCategories() {
+    return (await this.getCategories()).map(({ key, labelEn, labelBn }) => ({
+      category: key,
+      labelEn,
+      labelBn: labelBn ?? null,
+    }));
+  }
+
+  private async assertChatAccess(userId: string, category: string) {
+    const cleanCategory = category.trim();
+    const categories = await this.getCategories();
+    if (!categories.some((item) => item.key === cleanCategory)) {
+      throw new NotFoundException('Member category not found');
+    }
+    const membership = await this.prisma.member.findFirst({
+      where: { userId, category: cleanCategory, status: 'APPROVED' },
+      select: { id: true },
+    });
+    if (!membership) throw new ForbiddenException('Approved membership in this category is required');
+    return cleanCategory;
+  }
+
+  async listMemberChatMessages(userId: string, category: string) {
+    const authorizedCategory = await this.assertChatAccess(userId, category);
+    const messages = await this.prisma.memberChatMessage.findMany({
+      where: { category: authorizedCategory },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      select: {
+        id: true,
+        category: true,
+        body: true,
+        userId: true,
+        createdAt: true,
+        updatedAt: true,
+        user: { select: { name: true } },
+      },
+    });
+    return messages.reverse();
+  }
+
+  async createMemberChatMessage(userId: string, category: string, body: string) {
+    const authorizedCategory = await this.assertChatAccess(userId, category);
+    const cleanBody = body.trim();
+    if (!cleanBody || cleanBody.length > 2000) {
+      throw new BadRequestException('Message must be between 1 and 2000 characters');
+    }
+    return this.prisma.memberChatMessage.create({
+      data: { category: authorizedCategory, userId, body: cleanBody },
+      select: {
+        id: true,
+        category: true,
+        body: true,
+        userId: true,
+        createdAt: true,
+        updatedAt: true,
+        user: { select: { name: true } },
+      },
+    });
+  }
+
+  async updateMemberChatMessage(userId: string, id: string, body: string) {
+    const message = await this.prisma.memberChatMessage.findUnique({
+      where: { id },
+      select: { id: true, userId: true, category: true },
+    });
+    if (!message) throw new NotFoundException('Chat message not found');
+    if (message.userId !== userId) throw new ForbiddenException('You can only edit your own messages');
+    await this.assertChatAccess(userId, message.category);
+    const cleanBody = body.trim();
+    if (!cleanBody || cleanBody.length > 2000) {
+      throw new BadRequestException('Message must be between 1 and 2000 characters');
+    }
+    return this.prisma.memberChatMessage.update({
+      where: { id },
+      data: { body: cleanBody },
+      select: {
+        id: true,
+        category: true,
+        body: true,
+        userId: true,
+        createdAt: true,
+        updatedAt: true,
+        user: { select: { name: true } },
+      },
+    });
+  }
+
+  async removeMemberChatMessage(userId: string, id: string) {
+    const message = await this.prisma.memberChatMessage.findUnique({
+      where: { id },
+      select: { id: true, userId: true, category: true },
+    });
+    if (!message) throw new NotFoundException('Chat message not found');
+    if (message.userId !== userId) throw new ForbiddenException('You can only delete your own messages');
+    await this.assertChatAccess(userId, message.category);
+    await this.prisma.memberChatMessage.delete({ where: { id } });
+    return { success: true };
+  }
+
+  async adminListMemberChatMessages(category?: string) {
+    const where: Prisma.MemberChatMessageWhereInput = {};
+    if (category?.trim()) {
+      const cleanCategory = category.trim();
+      if (!(await this.getCategories()).some((item) => item.key === cleanCategory)) {
+        throw new NotFoundException('Member category not found');
+      }
+      where.category = cleanCategory;
+    }
+    return this.prisma.memberChatMessage.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+      select: {
+        id: true,
+        category: true,
+        body: true,
+        userId: true,
+        createdAt: true,
+        updatedAt: true,
+        user: { select: { name: true } },
+      },
+    });
+  }
+
+  async adminRemoveMemberChatMessage(id: string, actor?: AdminTokenPayload) {
+    const message = await this.prisma.memberChatMessage.findUnique({
+      where: { id },
+      select: { id: true, category: true, user: { select: { name: true } } },
+    });
+    if (!message) throw new NotFoundException('Chat message not found');
+    await this.prisma.memberChatMessage.delete({ where: { id } });
+    await this.auditService.log(actor, {
+      action: 'MEMBER_CHAT_MESSAGE_DELETE',
+      targetType: 'MemberChatMessage',
+      targetId: id,
+      summary: `Deleted a ${message.category} category chat message from ${message.user.name}`,
+    });
+    return { success: true };
   }
 
   async adminList(options: {

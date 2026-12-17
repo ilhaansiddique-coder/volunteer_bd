@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Loader2, Save } from 'lucide-react';
+import { Loader2, Save, Trash2 } from 'lucide-react';
 import { adminFetch } from '@/lib/admin-api';
 
 interface FormSubmission {
@@ -64,6 +64,24 @@ export function NavigationFormSubmissions() {
     }
   };
 
+  const remove = async (item: FormSubmission) => {
+    if (!window.confirm('Delete this form submission? This cannot be undone.')) return;
+    setSavingId(item.id);
+    setError('');
+    setNotice('');
+    try {
+      await adminFetch(`/admin/navigation/form-submissions/${item.id}`, {
+        method: 'DELETE',
+      });
+      setItems((current) => current.filter((entry) => entry.id !== item.id));
+      setNotice('Submission deleted.');
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not delete the form submission.');
+    } finally {
+      setSavingId(null);
+    }
+  };
+
   return (
     <div>
       <header className="mb-5">
@@ -112,9 +130,14 @@ export function NavigationFormSubmissions() {
                   Admin note
                   <textarea value={item.adminNote ?? ''} onChange={(event) => updateItem(item.id, 'adminNote', event.target.value)} rows={2} maxLength={2000} className="mt-1.5 w-full rounded-xl border border-black/10 px-3 py-2 text-sm font-normal" />
                 </label>
-                <button type="button" onClick={() => void save(item)} disabled={savingId === item.id} className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
-                  {savingId === item.id ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save
-                </button>
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => void save(item)} disabled={savingId === item.id} className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                    {savingId === item.id ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save
+                  </button>
+                  <button type="button" onClick={() => void remove(item)} disabled={savingId === item.id} aria-label="Delete submission" className="rounded-xl border border-[var(--color-crimson)]/20 p-2.5 text-[var(--color-crimson)] disabled:opacity-50">
+                    <Trash2 size={15} />
+                  </button>
+                </div>
               </div>
             </article>
           ))}

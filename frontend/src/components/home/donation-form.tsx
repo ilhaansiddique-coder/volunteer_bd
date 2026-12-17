@@ -46,12 +46,14 @@ export function DonationForm({
   expandedPayment = false,
   overlapHero = true,
   initialMembership = false,
+  initialMemberId = '',
 }: {
   products: Product[];
   settings: Record<string, unknown> | null;
   expandedPayment?: boolean;
   overlapHero?: boolean;
   initialMembership?: boolean;
+  initialMemberId?: string;
 }) {
   const { t, lang } = useI18n();
   const formId = useId();
@@ -59,7 +61,7 @@ export function DonationForm({
   const [amount, setAmount] = useState<string>("100");
   const [contact, setContact] = useState("");
   const [donorName, setDonorName] = useState("");
-  const [memberId, setMemberId] = useState("");
+  const [memberId, setMemberId] = useState(initialMemberId.toUpperCase());
   const [billingCycle, setBillingCycle] = useState<"ANNUAL" | "MONTHLY">(
     "ANNUAL",
   );
@@ -518,7 +520,7 @@ export function DonationForm({
               </div>
             )}
 
-            <details className="rounded-xl bg-white/70 px-4 py-3 text-sm text-[#0f2920]">
+            <details open={Boolean(initialMemberId)} className="rounded-xl bg-white/70 px-4 py-3 text-sm text-[#0f2920]">
               <summary className="cursor-pointer font-semibold">
                 {bn
                   ? "সদস্য আইডি আছে? (ঐচ্ছিক)"

@@ -3,8 +3,8 @@ import { DonationForm } from '@/components/home/donation-form';
 import { getSiteBag } from '@/lib/get-site';
 import { getServerLang } from '@/lib/server-lang';
 
-export default async function DonatePage({ searchParams }: { searchParams: Promise<{ fund?: string }> }) {
-  const { fund } = await searchParams;
+export default async function DonatePage({ searchParams }: { searchParams: Promise<{ fund?: string; memberId?: string }> }) {
+  const { fund, memberId } = await searchParams;
   const lang = await getServerLang();
   const bag = await getSiteBag();
 
@@ -19,7 +19,7 @@ export default async function DonatePage({ searchParams }: { searchParams: Promi
         }
       />
       <section className="section-pad">
-        <DonationForm products={bag.products} settings={bag.settings} expandedPayment overlapHero={false} initialMembership={fund === 'membership'} />
+        <DonationForm products={bag.products} settings={bag.settings} expandedPayment overlapHero={false} initialMembership={fund === 'membership'} initialMemberId={memberId} />
       </section>
     </>
   );

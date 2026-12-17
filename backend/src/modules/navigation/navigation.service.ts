@@ -10,8 +10,9 @@ import { AuditService } from '../../database/audit.service';
 import { PrismaService } from '../../database/prisma.service';
 import type { AdminTokenPayload } from '../admin/admin.guard';
 import type { NavigationMenuUpsertDto } from './navigation.dto';
-import type { PageFormBlock, PageFormField } from './page-layout';
+import type { PageFormBlock } from './page-layout';
 import { findPageFormBlock, validatePageLayout } from './page-layout';
+import { buildPartnerApplicationLayout } from './partner-application-layout';
 import type { PageFormSubmissionUpdateDto } from './page-layout.dto';
 
 type TreeItem = {
@@ -83,7 +84,10 @@ function validateFormAnswers(
     if (field.type === 'email' && cleanValue && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanValue)) {
       throw new BadRequestException(`"${field.labelEn}" must be a valid email address`);
     }
-    if (field.type === 'select' && cleanValue && !field.options?.includes(cleanValue)) {
+    const allowedOptions = field.options?.map((option) =>
+      typeof option === 'string' ? option : option.value,
+    );
+    if (field.type === 'select' && cleanValue && !allowedOptions?.includes(cleanValue)) {
       throw new BadRequestException(`"${field.labelEn}" has an invalid selection`);
     }
     cleanAnswers[field.key] = cleanValue;
@@ -320,7 +324,9 @@ export class NavigationService {
       orderBy: { createdAt: 'desc' },
       take: 200,
       include: {
-        navigationPage: { select: { slug: true, titleEn: true, titleBn: true } },
+        navigationPage: {
+          select: { slug: true, titleEn: true, titleBn: true, publishedLayout: true },
+        },
       },
     });
   }
@@ -347,6 +353,22 @@ export class NavigationService {
       summary: `Updated page form submission status to "${updated.status}"`,
     });
     return updated;
+  }
+
+  async removeFormSubmission(id: string, actor?: AdminTokenPayload) {
+    const existing = await this.prisma.navigationFormSubmission.findUnique({
+      where: { id },
+      include: { navigationPage: { select: { titleEn: true, slug: true } } },
+    });
+    if (!existing) throw new NotFoundException('Form submission not found');
+    await this.prisma.navigationFormSubmission.delete({ where: { id } });
+    await this.auditService.log(actor, {
+      action: 'NAVIGATION_FORM_SUBMISSION_DELETE',
+      targetType: 'NavigationFormSubmission',
+      targetId: id,
+      summary: `Deleted form submission for page "${existing.navigationPage.titleEn}" (${existing.navigationPage.slug})`,
+    });
+    return { success: true };
   }
 
   private async isVisible(menu: { enabled: boolean; parentId: string | null }) {
@@ -382,6 +404,8 @@ export class NavigationService {
           select: { order: true },
         });
         const order = dto.order ?? (sibling ? sibling.order + 1 : 0);
+        const partnerLayout =
+          slug === 'become-a-partner' ? buildPartnerApplicationLayout() : undefined;
         return tx.navigationMenu.create({
           data: {
             labelEn,
@@ -401,6 +425,13 @@ export class NavigationService {
                 titleBn: dto.labelBn?.trim() || null,
                 bodyEn: dto.bodyEn ?? '',
                 bodyBn: dto.bodyBn ?? '',
+                ...(partnerLayout
+                  ? {
+                      draftLayout: toPrismaJsonValue(partnerLayout),
+                      publishedLayout: toPrismaJsonValue(partnerLayout),
+                      publishedAt: new Date(),
+                    }
+                  : {}),
               },
             },
           },

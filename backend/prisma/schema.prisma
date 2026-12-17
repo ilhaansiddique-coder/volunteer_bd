@@ -41,20 +41,20 @@ model NavigationMenu {
 }
 
 model NavigationPage {
-  id               String         @id @default(cuid())
-  slug             String         @unique
+  id               String                     @id @default(cuid())
+  slug             String                     @unique
   titleEn          String
   titleBn          String?
-  bodyEn           String         @default("") @db.Text
-  bodyBn           String         @default("") @db.Text
+  bodyEn           String                     @default("") @db.Text
+  bodyBn           String                     @default("") @db.Text
   draftLayout      Json?
   publishedLayout  Json?
   publishedAt      DateTime?
   formSubmissions  NavigationFormSubmission[]
-  navigationMenuId String         @unique
-  navigationMenu   NavigationMenu @relation(fields: [navigationMenuId], references: [id], onDelete: Cascade)
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
+  navigationMenuId String                     @unique
+  navigationMenu   NavigationMenu             @relation(fields: [navigationMenuId], references: [id], onDelete: Cascade)
+  createdAt        DateTime                   @default(now())
+  updatedAt        DateTime                   @updatedAt
 }
 
 model NavigationFormSubmission {
@@ -72,24 +72,24 @@ model NavigationFormSubmission {
 }
 
 model Hero {
-  id                 String   @id @default(cuid())
-  enabled            Boolean  @default(true)
-  titleEn            String
-  titleBn            String?
-  descriptionEn      String
-  descriptionBn      String?
-  taglineEn          String?
-  taglineBn          String?
-  highlightEn        String?
-  highlightBn        String?
-  ctaPrimaryText     String   @default("Know More")
-  ctaPrimaryLink     String   @default("/about")
-  ctaSecondaryText   String   @default("All Projects")
-  ctaSecondaryLink   String   @default("/activities")
-  backgroundImage    String   @default("/images/home/hero-bg.svg")
-  style              Json?
-  updatedAt          DateTime @updatedAt
-  createdAt          DateTime @default(now())
+  id               String   @id @default(cuid())
+  enabled          Boolean  @default(true)
+  titleEn          String
+  titleBn          String?
+  descriptionEn    String
+  descriptionBn    String?
+  taglineEn        String?
+  taglineBn        String?
+  highlightEn      String?
+  highlightBn      String?
+  ctaPrimaryText   String   @default("Know More")
+  ctaPrimaryLink   String   @default("/about")
+  ctaSecondaryText String   @default("All Projects")
+  ctaSecondaryLink String   @default("/activities")
+  backgroundImage  String   @default("/images/home/hero-bg.svg")
+  style            Json?
+  updatedAt        DateTime @updatedAt
+  createdAt        DateTime @default(now())
 }
 
 model AboutSection {
@@ -163,22 +163,22 @@ model Activity {
 }
 
 model Fund {
-  id                String     @id @default(cuid())
-  titleEn           String
-  titleBn           String?
-  descriptionEn     String?
-  descriptionBn     String?
-  target            Decimal?   @db.Decimal(14, 2)
-  raised            Decimal?   @db.Decimal(14, 2)
-  image             String?
-  order             Int        @default(0)
-  enabled           Boolean    @default(true)
-  countdownEnabled  Boolean    @default(false)
-  endAt             DateTime?
-  style             Json?
-  donations         Donation[]
-  createdAt         DateTime   @default(now())
-  updatedAt         DateTime   @updatedAt
+  id               String     @id @default(cuid())
+  titleEn          String
+  titleBn          String?
+  descriptionEn    String?
+  descriptionBn    String?
+  target           Decimal?   @db.Decimal(14, 2)
+  raised           Decimal?   @db.Decimal(14, 2)
+  image            String?
+  order            Int        @default(0)
+  enabled          Boolean    @default(true)
+  countdownEnabled Boolean    @default(false)
+  endAt            DateTime?
+  style            Json?
+  donations        Donation[]
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
 }
 
 model HomeVideo {
@@ -371,57 +371,67 @@ enum MemberStatus {
   REJECTED
 }
 
+enum ClubApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model Member {
-  id                  String       @id @default(cuid())
-  memberId            String       @unique
-  category            String
-  categoryLabelEn     String?
-  categoryLabelBn     String?
-  fee                 Decimal?     @db.Decimal(14, 2)
-  fullName            String
-  fatherName          String?
-  motherName          String?
-  nidNo               String?
-  birthDate           String?
-  gender              String?
-  bloodGroup          String?
-  mobile              String
-  email               String?
-  presentAddress      String?
-  permanentAddress    String?
-  education           String?
-  profession          String?
-  institution         String?
-  emergencyContact    String?
-  emergencyMobile     String?
-  volunteerExperience String?
-  reference           String?
-  fbLink              String?
-  photo               String?
-  paymentCategory     String?
-  paymentChannel      String?
-  accountPaidTo       String?
-  senderAccount       String?
-  trxId               String?
-  receipt             String?
-  verificationStatus  String          @default("NOT_REQUIRED")
-  verificationNote    String?
-  verifiedAt          DateTime?
-  verifiedByEmail     String?
-  billingCycle        String          @default("ANNUAL")
-  lastPaidAt          DateTime?
-  validUntil          DateTime?
-  consent             Boolean         @default(false)
-  status              MemberStatus    @default(PENDING)
-  adminNote           String?
-  approvedById        String?
-  approvedAt          DateTime?
-  userId              String?
-  user                User?           @relation(fields: [userId], references: [id])
-  payments            MemberPayment[]
-  donations           Donation[]
-  createdAt           DateTime        @default(now())
-  updatedAt           DateTime        @updatedAt
+  id                     String                 @id @default(cuid())
+  memberId               String                 @unique
+  category               String
+  categoryLabelEn        String?
+  categoryLabelBn        String?
+  fee                    Decimal?               @db.Decimal(14, 2)
+  fullName               String
+  fatherName             String?
+  motherName             String?
+  nidNo                  String?
+  birthDate              String?
+  gender                 String?
+  bloodGroup             String?
+  mobile                 String
+  email                  String?
+  presentAddress         String?
+  permanentAddress       String?
+  education              String?
+  profession             String?
+  institution            String?
+  emergencyContact       String?
+  emergencyMobile        String?
+  volunteerExperience    String?
+  reference              String?
+  fbLink                 String?
+  photo                  String?
+  paymentCategory        String?
+  paymentChannel         String?
+  accountPaidTo          String?
+  senderAccount          String?
+  trxId                  String?
+  receipt                String?
+  verificationStatus     String                 @default("NOT_REQUIRED")
+  verificationNote       String?
+  verifiedAt             DateTime?
+  verifiedByEmail        String?
+  billingCycle           String                 @default("ANNUAL")
+  lastPaidAt             DateTime?
+  validUntil             DateTime?
+  consent                Boolean                @default(false)
+  status                 MemberStatus           @default(PENDING)
+  clubApplicationStatus  ClubApplicationStatus?
+  clubApplicationDetails String?                @db.Text
+  clubAppliedAt          DateTime?
+  clubAdminNote          String?                @db.Text
+  adminNote              String?
+  approvedById           String?
+  approvedAt             DateTime?
+  userId                 String?
+  user                   User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  payments               MemberPayment[]
+  donations              Donation[]
+  createdAt              DateTime               @default(now())
+  updatedAt              DateTime               @updatedAt
 
   @@index([status])
   @@index([email])
@@ -465,12 +475,12 @@ model MemberPayment {
 // ============================================================================
 
 model User {
-  id                  String    @id @default(cuid())
-  email               String?   @unique
+  id                  String              @id @default(cuid())
+  email               String?             @unique
   name                String
-  phone               String    @unique
+  phone               String              @unique
   passwordHash        String
-  role                String    @default("USER")
+  role                String              @default("USER")
   fatherName          String?
   motherName          String?
   nidNo               String?
@@ -489,8 +499,22 @@ model User {
   reference           String?
   fbLink              String?
   members             Member[]
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
+  memberChatMessages  MemberChatMessage[]
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+}
+
+model MemberChatMessage {
+  id        String   @id @default(cuid())
+  category  String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body      String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category, createdAt])
+  @@index([userId, category])
 }
 
 model PasswordResetToken {
@@ -524,49 +548,49 @@ model LandingPage {
 }
 
 model Registration {
-  id              String    @id @default(cuid())
-  slug            String    @default("saint-martin-trip-2026")
-  tag             String    @default("saintmartin")
-  activityId      String?
-  name            String
-  mobile          String
-  email           String?
-  emergency       String?
-  organization    String?
-  bloodGroup      String?
-  address         String?
-  reference       String?
-  fbProfile       String?
-  photo           String?
-  paymentType     String?
-  tierId          String?
-  tierName        String?
-  ticketAmount    Decimal?  @db.Decimal(14, 2)
-  donationAmount  Decimal?  @db.Decimal(14, 2)
-  feeCovered          Boolean   @default(false)
-  totalAmount         Decimal?  @db.Decimal(14, 2)
-  paymentCategory     String?
-  paymentChannel      String?
-  accountPaidTo       String?
-  senderAccount       String?
-  bkashTrxId          String?
-  receipt             String?
-  verificationStatus  String    @default("NOT_REQUIRED")
-  verificationNote    String?
-  verifiedAt          DateTime?
-  verifiedByEmail     String?
-  answers             Json?
-  tributeName         String?
-  newsletterOptIn     Boolean   @default(false)
-  isWaitlisted        Boolean   @default(false)
-  checkInCode         String?   @unique
-  checkedInAt         DateTime?
-  adminNote           String?
-  approvedAt          DateTime?
-  consent             Boolean   @default(true)
-  status              String    @default("NEW")
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
+  id                 String    @id @default(cuid())
+  slug               String    @default("saint-martin-trip-2026")
+  tag                String    @default("saintmartin")
+  activityId         String?
+  name               String
+  mobile             String
+  email              String?
+  emergency          String?
+  organization       String?
+  bloodGroup         String?
+  address            String?
+  reference          String?
+  fbProfile          String?
+  photo              String?
+  paymentType        String?
+  tierId             String?
+  tierName           String?
+  ticketAmount       Decimal?  @db.Decimal(14, 2)
+  donationAmount     Decimal?  @db.Decimal(14, 2)
+  feeCovered         Boolean   @default(false)
+  totalAmount        Decimal?  @db.Decimal(14, 2)
+  paymentCategory    String?
+  paymentChannel     String?
+  accountPaidTo      String?
+  senderAccount      String?
+  bkashTrxId         String?
+  receipt            String?
+  verificationStatus String    @default("NOT_REQUIRED")
+  verificationNote   String?
+  verifiedAt         DateTime?
+  verifiedByEmail    String?
+  answers            Json?
+  tributeName        String?
+  newsletterOptIn    Boolean   @default(false)
+  isWaitlisted       Boolean   @default(false)
+  checkInCode        String?   @unique
+  checkedInAt        DateTime?
+  adminNote          String?
+  approvedAt         DateTime?
+  consent            Boolean   @default(true)
+  status             String    @default("NEW")
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   @@unique([slug, mobile])
   @@unique([slug, email])

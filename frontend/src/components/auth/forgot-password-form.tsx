@@ -47,8 +47,8 @@ export function ForgotPasswordForm() {
       <h1 className="text-2xl font-bold">{bn ? 'পাসওয়ার্ড ভুলে গেছেন?' : 'Reset your password'}</h1>
       <p className="mt-2 text-sm text-[var(--color-ink-soft)]">
         {bn
-          ? 'আপনার ইমেইল দিন — আমরা একটি রিসেট টোকেন তৈরি করব।'
-          : 'Enter your email and we will generate a reset token for you.'}
+          ? 'আপনার ইমেইল দিন — অ্যাকাউন্ট থাকলে রিসেট লিংক পাঠানো হবে।'
+          : 'Enter your email. If an account exists, we will send a password reset link.'}
       </p>
 
       {state === 'done' && resetToken ? (
@@ -91,7 +91,7 @@ export function ForgotPasswordForm() {
             className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-6 py-3 text-sm font-bold text-white hover:bg-[var(--color-primary-dark)] disabled:opacity-70"
           >
             {state === 'loading' ? <Loader2 size={16} className="animate-spin" /> : null}
-            {state === 'loading' ? (bn ? 'পাঠানো হচ্ছে…' : 'Sending…') : bn ? 'রিসেট লিংক তৈরি করুন' : 'Generate reset token'}
+            {state === 'loading' ? (bn ? 'পাঠানো হচ্ছে…' : 'Sending…') : bn ? 'রিসেট লিংক পাঠান' : 'Send reset link'}
           </button>
           {state === 'error' ? <p className="mt-4 text-sm text-[var(--color-crimson)]">{message}</p> : null}
         </form>

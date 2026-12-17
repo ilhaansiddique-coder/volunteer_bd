@@ -13,13 +13,16 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { MemberStatus } from '@prisma/client';
+import { ClubApplicationStatus, MemberStatus } from '@prisma/client';
 import { AdminGuard, AdminTokenPayload } from '../admin/admin.guard';
 import { UserGuard, UserTokenPayload } from '../auth/user.guard';
 import {
   AdminMemberCreateDto,
   AdminMemberPaymentDto,
+  ClubApplicationDto,
+  ClubApplicationStatusDto,
   MemberCreateDto,
+  MemberChatMessageDto,
   MemberPayFeeDto,
   MembershipDonationQuoteDto,
   MembershipDonationPaymentDto,
@@ -79,6 +82,108 @@ export class MembersController {
   @UseGuards(UserGuard)
   my(@Req() req: { user: UserTokenPayload }) {
     return this.membersService.getMyMemberships(req.user.sub);
+  }
+
+  @Post('members/:memberId/club-application')
+  @ApiBearerAuth()
+  @UseGuards(UserGuard)
+  submitClubApplication(
+    @Param('memberId') memberId: string,
+    @Body() dto: ClubApplicationDto,
+    @Req() req: { user: UserTokenPayload },
+  ) {
+    return this.membersService.submitClubApplication(req.user.sub, memberId, dto.details);
+  }
+
+  @Get('members/chat/categories')
+  @ApiBearerAuth()
+  @UseGuards(UserGuard)
+  myChatCategories(@Req() req: { user: UserTokenPayload }) {
+    return this.membersService.getMyChatCategories(req.user.sub);
+  }
+
+  @Get('members/chat/:category/messages')
+  @ApiBearerAuth()
+  @UseGuards(UserGuard)
+  listChatMessages(
+    @Param('category') category: string,
+    @Req() req: { user: UserTokenPayload },
+  ) {
+    return this.membersService.listMemberChatMessages(req.user.sub, category);
+  }
+
+  @Post('members/chat/:category/messages')
+  @ApiBearerAuth()
+  @UseGuards(UserGuard)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  createChatMessage(
+    @Param('category') category: string,
+    @Body() dto: MemberChatMessageDto,
+    @Req() req: { user: UserTokenPayload },
+  ) {
+    return this.membersService.createMemberChatMessage(req.user.sub, category, dto.body);
+  }
+
+  @Put('members/chat/messages/:id')
+  @ApiBearerAuth()
+  @UseGuards(UserGuard)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  updateChatMessage(
+    @Param('id') id: string,
+    @Body() dto: MemberChatMessageDto,
+    @Req() req: { user: UserTokenPayload },
+  ) {
+    return this.membersService.updateMemberChatMessage(req.user.sub, id, dto.body);
+  }
+
+  @Delete('members/chat/messages/:id')
+  @ApiBearerAuth()
+  @UseGuards(UserGuard)
+  removeChatMessage(
+    @Param('id') id: string,
+    @Req() req: { user: UserTokenPayload },
+  ) {
+    return this.membersService.removeMemberChatMessage(req.user.sub, id);
+  }
+
+  @Put('admin/members/:id/club-application')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  setClubApplicationStatus(
+    @Param('id') id: string,
+    @Body() dto: ClubApplicationStatusDto,
+    @Req() req: { admin: AdminTokenPayload },
+  ) {
+    return this.membersService.adminSetClubApplication(
+      id,
+      dto.status as ClubApplicationStatus,
+      dto.note,
+      req.admin,
+    );
+  }
+
+  @Get('admin/member-chat/categories')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  adminChatCategories() {
+    return this.membersService.getAdminChatCategories();
+  }
+
+  @Get('admin/member-chat/messages')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  adminChatMessages(@Query('category') category?: string) {
+    return this.membersService.adminListMemberChatMessages(category);
+  }
+
+  @Delete('admin/member-chat/messages/:id')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  adminRemoveChatMessage(
+    @Param('id') id: string,
+    @Req() req: { admin: AdminTokenPayload },
+  ) {
+    return this.membersService.adminRemoveMemberChatMessage(id, req.admin);
   }
 
   @Get('admin/members/stats')

@@ -68,6 +68,31 @@ export class MembershipDonationPaymentDto extends MembershipDonationQuoteDto {
   receipt?: string;
 }
 
+export class ClubApplicationDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(2000)
+  details!: string;
+}
+
+export class ClubApplicationStatusDto {
+  @IsString()
+  @IsIn(['PENDING', 'APPROVED', 'REJECTED'])
+  status!: 'PENDING' | 'APPROVED' | 'REJECTED';
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  note?: string;
+}
+
+export class MemberChatMessageDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(2000)
+  body!: string;
+}
+
 export class MemberCreateDto {
   @IsString()
   @IsNotEmpty()

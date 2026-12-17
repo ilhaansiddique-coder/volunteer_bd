@@ -4,10 +4,12 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { createHash, randomBytes } from 'crypto';
+import { createTransport } from 'nodemailer';
 import { ConfigService } from '../../config/config.service';
 import { AuditService } from '../../database/audit.service';
 import { PrismaService } from '../../database/prisma.service';
@@ -156,27 +158,74 @@ export class AuthService {
   }
 
   async forgotPassword(emailAddress: string): Promise<ResetResult> {
+    const smtpHost = this.configService.getOrNull('SMTP_HOST')?.trim() || '';
+    const smtpUser = this.configService.getOrNull('SMTP_USER')?.trim() || '';
+    const smtpPass = this.configService.getOrNull('SMTP_PASS') || '';
+    const smtpConfigured = Boolean(smtpHost || smtpUser || smtpPass);
+    if (this.configService.isProduction && !smtpConfigured) {
+      throw new ServiceUnavailableException(
+        'Password reset email is not configured. Please contact support.',
+      );
+    }
+    if (smtpConfigured && (!smtpHost || !smtpUser || !smtpPass)) {
+      throw new ServiceUnavailableException('Password reset email configuration is incomplete.');
+    }
+    const smtpPort = Number.parseInt(this.configService.getOrNull('SMTP_PORT') || '587', 10);
+    if (smtpConfigured && (!Number.isInteger(smtpPort) || smtpPort < 1 || smtpPort > 65535)) {
+      throw new ServiceUnavailableException('Password reset email port is invalid.');
+    }
+    const secure =
+      this.configService.getOrNull('SMTP_SECURE')?.toLowerCase() === 'true' ||
+      smtpPort === 465;
+    const resetUrl = smtpConfigured
+      ? new URL(
+          'reset-password',
+          `${(this.configService.getOrNull('FRONTEND_URL') || 'http://localhost:3000').replace(/\/+$/, '')}/`,
+        )
+      : null;
+
     const email = emailAddress.toLowerCase();
     const user = await this.prisma.user.findUnique({ where: { email } });
     const result: ResetResult = { success: true };
     if (!user) {
       result.message =
-        'If an account exists for that email, a reset link has been generated.';
+        'If an account exists for that email, a password reset link will be sent.';
       return result;
     }
     const resetToken = randomBytes(32).toString('hex');
     const tokenHash = createHash('sha256').update(resetToken).digest('hex');
     const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
-    await this.prisma.passwordResetToken.create({
-      data: { email, tokenHash, expiresAt },
-    });
-    const smtpConfigured = Boolean(
-      this.configService.getOrNull('SMTP_HOST') && this.configService.getOrNull('SMTP_USER'),
-    );
+    await this.prisma.$transaction([
+      this.prisma.passwordResetToken.updateMany({
+        where: { email, usedAt: null },
+        data: { usedAt: new Date() },
+      }),
+      this.prisma.passwordResetToken.create({
+        data: { email, tokenHash, expiresAt },
+      }),
+    ]);
     if (smtpConfigured) {
-      // TODO: send the reset link via the configured SMTP transport.
+      if (!resetUrl) throw new ServiceUnavailableException('Password reset URL could not be created.');
+      resetUrl.searchParams.set('email', email);
+      resetUrl.searchParams.set('token', resetToken);
+      const transporter = createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure,
+        auth: { user: smtpUser, pass: smtpPass },
+        connectionTimeout: 10_000,
+        greetingTimeout: 10_000,
+        socketTimeout: 15_000,
+      });
+      await transporter.sendMail({
+        from: this.configService.getOrNull('SMTP_FROM') || smtpUser,
+        to: email,
+        subject: 'Reset your Volunteer Bangladesh Trust password',
+        text: `Use this link to reset your password. The link expires in 30 minutes:\n\n${resetUrl.toString()}`,
+        html: `<p>Use the link below to reset your password. It expires in 30 minutes.</p><p><a href="${resetUrl.toString().replace(/&/g, '&amp;')}">Reset password</a></p>`,
+      });
       result.delivery = 'email';
-      result.message = 'Password reset link sent to your email.';
+      result.message = 'If an account exists for that email, a password reset link will be sent.';
     } else {
       // No mail transport configured — return the token so the flow stays testable.
       result.delivery = 'dev';
@@ -201,13 +250,22 @@ export class AuthService {
     if (record.expiresAt < new Date()) {
       throw new BadRequestException('Reset token has expired');
     }
+    const passwordHash = await bcrypt.hash(input.newPassword, 10);
     await this.prisma.$transaction([
       this.prisma.user.update({
         where: { id: user.id },
-        data: { passwordHash: await bcrypt.hash(input.newPassword, 10) },
+        data: { passwordHash },
+      }),
+      this.prisma.admin.updateMany({
+        where: { email },
+        data: { passwordHash },
       }),
       this.prisma.passwordResetToken.update({
         where: { id: record.id },
+        data: { usedAt: new Date() },
+      }),
+      this.prisma.passwordResetToken.updateMany({
+        where: { email, usedAt: null },
         data: { usedAt: new Date() },
       }),
     ]);
@@ -321,6 +379,9 @@ export class AuthService {
     if (!isSuperAdmin && requestedRole !== 'USER') {
       throw new ForbiddenException('Only Super Admin can create Admin or Super Admin accounts');
     }
+    if (input.password.length < 6 || input.password.length > 128) {
+      throw new BadRequestException('Password must be between 6 and 128 characters');
+    }
 
     const phone = input.phone.trim();
     const email = input.email?.trim().toLowerCase() || null;
@@ -334,25 +395,31 @@ export class AuthService {
       const byEmail = await this.prisma.user.findUnique({ where: { email } });
       if (byEmail) throw new ConflictException('A user with this email already exists');
     }
+    if ((requestedRole === 'ADMIN' || requestedRole === 'SUPER_ADMIN') && email) {
+      const byAdminEmail = await this.prisma.admin.findUnique({ where: { email } });
+      if (byAdminEmail) throw new ConflictException('An admin account with this email already exists');
+    }
 
     const passwordHash = await bcrypt.hash(input.password, 10);
-    const user = await this.prisma.user.create({
-      data: {
-        name: input.name,
-        email,
-        phone,
-        role: requestedRole,
-        passwordHash,
-      },
-    });
-
-    if ((requestedRole === 'ADMIN' || requestedRole === 'SUPER_ADMIN') && email) {
-      await this.prisma.admin.upsert({
-        where: { email },
-        update: { name: input.name, role: requestedRole, passwordHash },
-        create: { email, name: input.name, role: requestedRole, passwordHash },
+    const user = await this.prisma.$transaction(async (tx) => {
+      const created = await tx.user.create({
+        data: {
+          name: input.name.trim(),
+          email,
+          phone,
+          role: requestedRole,
+          passwordHash,
+        },
       });
-    }
+      if ((requestedRole === 'ADMIN' || requestedRole === 'SUPER_ADMIN') && email) {
+        await tx.admin.upsert({
+          where: { email },
+          update: { name: input.name.trim(), role: requestedRole, passwordHash },
+          create: { email, name: input.name.trim(), role: requestedRole, passwordHash },
+        });
+      }
+      return created;
+    });
 
     await this.auditService.log(actor, {
       action: 'USER_CREATE',
@@ -366,7 +433,7 @@ export class AuthService {
 
   async adminUpdateUser(
     id: string,
-    input: { name?: string; phone?: string; role?: string; password?: string },
+    input: { name?: string; email?: string | null; phone?: string; role?: string; password?: string },
     actor?: AdminTokenPayload,
   ) {
     const existing = await this.prisma.user.findUnique({ where: { id } });
@@ -387,39 +454,66 @@ export class AuthService {
     }
 
     const nextRole = input.role ?? existing.role;
+    const nextEmail =
+      input.email === undefined ? existing.email : input.email?.trim().toLowerCase() || null;
+    const nextPhone = input.phone?.trim() || existing.phone;
+    if ((nextRole === 'ADMIN' || nextRole === 'SUPER_ADMIN') && !nextEmail) {
+      throw new BadRequestException('Email is required for Admin and Super Admin accounts');
+    }
+    if (nextEmail && nextEmail !== existing.email) {
+      const taken = await this.prisma.user.findUnique({ where: { email: nextEmail } });
+      if (taken && taken.id !== existing.id) {
+        throw new ConflictException('An account with this email already exists');
+      }
+    }
+    if (nextEmail && (nextRole === 'ADMIN' || nextRole === 'SUPER_ADMIN')) {
+      const adminWithEmail = await this.prisma.admin.findUnique({ where: { email: nextEmail } });
+      if (adminWithEmail && adminWithEmail.id !== existingAdmin?.id) {
+        throw new ConflictException('An admin account with this email already exists');
+      }
+    }
+    if (input.password && (input.password.length < 6 || input.password.length > 128)) {
+      throw new BadRequestException('Password must be between 6 and 128 characters');
+    }
     const nextPasswordHash = input.password ? await bcrypt.hash(input.password, 10) : undefined;
 
-    const user = await this.prisma.user.update({
-      where: { id },
-      data: {
-        name: input.name,
-        phone: input.phone,
-        role: nextRole,
-        ...(nextPasswordHash ? { passwordHash: nextPasswordHash } : {}),
-      },
-    });
+    const user = await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.user.update({
+        where: { id },
+        data: {
+          name: input.name?.trim(),
+          email: nextEmail,
+          phone: nextPhone,
+          role: nextRole,
+          ...(nextPasswordHash ? { passwordHash: nextPasswordHash } : {}),
+        },
+      });
 
-    if (user.email) {
-      const lowerEmail = user.email.toLowerCase();
       if (nextRole === 'ADMIN' || nextRole === 'SUPER_ADMIN') {
-        await this.prisma.admin.upsert({
-          where: { email: lowerEmail },
+        if (!nextEmail) throw new BadRequestException('Email is required for Admin and Super Admin accounts');
+        await tx.admin.upsert({
+          where: { email: nextEmail },
           update: {
-            name: user.name,
+            name: updated.name,
             role: nextRole,
             ...(nextPasswordHash ? { passwordHash: nextPasswordHash } : {}),
           },
           create: {
-            email: lowerEmail,
-            name: user.name,
+            email: nextEmail,
+            name: updated.name,
             role: nextRole,
-            passwordHash: nextPasswordHash ?? user.passwordHash,
+            passwordHash: nextPasswordHash ?? updated.passwordHash,
           },
         });
-      } else if (existingAdmin && existingAdmin.role !== 'SUPER_ADMIN') {
-        await this.prisma.admin.delete({ where: { id: existingAdmin.id } });
       }
-    }
+      if (
+        existingAdmin &&
+        (nextRole === 'USER' || (existing.email && existing.email.toLowerCase() !== nextEmail?.toLowerCase()))
+      ) {
+        await tx.admin.delete({ where: { id: existingAdmin.id } });
+      }
+      return updated;
+    });
 
     await this.auditService.log(actor, {
       action: 'USER_UPDATE',
@@ -465,10 +559,10 @@ export class AuthService {
       }
     }
 
-    await this.prisma.user.delete({ where: { id } });
-    if (existingAdmin) {
-      await this.prisma.admin.delete({ where: { id: existingAdmin.id } });
-    }
+    await this.prisma.$transaction(async (tx) => {
+      if (existingAdmin) await tx.admin.delete({ where: { id: existingAdmin.id } });
+      await tx.user.delete({ where: { id } });
+    });
 
     await this.auditService.log(actor, {
       action: 'USER_DELETE',

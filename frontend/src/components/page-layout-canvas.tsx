@@ -4,6 +4,7 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import Link from 'next/link';
 import { Icon } from '@/components/icon';
 import { PageHero } from '@/components/page-hero';
+import { CustomSelect } from '@/components/ui/custom-select';
 import { assetUrl, BASE_PATH } from '@/lib/api';
 import type { PageBlock, PageFactKey, PageLayout, PageSiteFacts } from '@/types';
 
@@ -39,6 +40,18 @@ function PageFormRenderer({
     if (!pageSlug) {
       setFailed(true);
       setMessage(lang === 'bn' ? 'প্রিভিউ থেকে ফর্ম জমা দেওয়া যাবে না।' : 'Forms cannot be submitted from preview.');
+      return;
+    }
+    const missingField = block.fields.find(
+      (field) => field.required && !answers[field.key]?.trim(),
+    );
+    if (missingField) {
+      setFailed(true);
+      setMessage(
+        lang === 'bn'
+          ? `${localized(missingField.labelEn, missingField.labelBn, lang)} পূরণ করুন।`
+          : `${missingField.labelEn} is required.`,
+      );
       return;
     }
     setBusy(true);
@@ -102,10 +115,24 @@ function PageFormRenderer({
               {field.type === 'textarea' ? (
                 <textarea {...common} maxLength={field.maxLength} rows={4} />
               ) : field.type === 'select' ? (
-                <select {...common}>
-                  <option value="">{lang === 'bn' ? 'নির্বাচন করুন' : 'Select an option'}</option>
-                  {(field.options ?? []).map((option) => <option key={option} value={option}>{option}</option>)}
-                </select>
+                <CustomSelect
+                  id={`${block.id}-${field.key}`}
+                  value={answers[field.key] ?? ''}
+                  onChange={(value) =>
+                    setAnswers((current) => ({ ...current, [field.key]: value }))
+                  }
+                  disabled={busy || !pageSlug}
+                  placeholder={lang === 'bn' ? 'নির্বাচন করুন' : 'Select an option'}
+                  options={(field.options ?? []).map((option) =>
+                    typeof option === 'string'
+                      ? { value: option, label: option }
+                      : {
+                          value: option.value,
+                          label: lang === 'bn' ? option.labelBn : option.labelEn,
+                        },
+                  )}
+                  className="mt-1.5"
+                />
               ) : (
                 <input {...common} maxLength={field.maxLength} type={field.type === 'email' ? 'email' : field.type === 'tel' ? 'tel' : 'text'} />
               )}

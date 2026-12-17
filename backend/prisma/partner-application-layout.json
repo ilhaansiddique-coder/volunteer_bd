@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "hero": {
+    "variant": "light",
+    "subtitleEn": "Apply to partner with Volunteer Bangladesh Trust.",
+    "subtitleBn": "ভলান্টিয়ার বাংলাদেশ ট্রাস্টের সঙ্গে পার্টনার হতে আবেদন করুন।"
+  },
+  "rows": [
+    {
+      "id": "partner-application-row",
+      "gap": "wide",
+      "columns": [
+        {
+          "id": "partner-application-column",
+          "span": 12,
+          "blocks": [
+            {
+              "id": "partner-application-form",
+              "type": "form",
+              "headingEn": "Become a Partner",
+              "headingBn": "পার্টনার হিসেবে যুক্ত হোন",
+              "bodyEn": "Tell us about your organization and the support you would like to provide.",
+              "bodyBn": "আপনার প্রতিষ্ঠান এবং কীভাবে সহযোগিতা করতে চান সে সম্পর্কে জানান।",
+              "submitLabelEn": "Submit application",
+              "submitLabelBn": "আবেদন জমা দিন",
+              "actionId": "submission.store",
+              "fields": [
+                {
+                  "key": "organization_name",
+                  "labelEn": "Organization name",
+                  "labelBn": "প্রতিষ্ঠানের নাম",
+                  "type": "text",
+                  "required": true,
+                  "maxLength": 200
+                },
+                {
+                  "key": "applicant_name",
+                  "labelEn": "Applicant name",
+                  "labelBn": "আবেদনকারীর নাম",
+                  "type": "text",
+                  "required": true,
+                  "maxLength": 200
+                },
+                {
+                  "key": "applicant_designation",
+                  "labelEn": "Applicant designation",
+                  "labelBn": "আবেদনকারীর পদবী",
+                  "type": "text",
+                  "required": true,
+                  "maxLength": 200
+                },
+                {
+                  "key": "mobile",
+                  "labelEn": "Mobile number",
+                  "labelBn": "মোবাইল নম্বর",
+                  "type": "tel",
+                  "required": true,
+                  "maxLength": 30
+                },
+                {
+                  "key": "email",
+                  "labelEn": "Email",
+                  "labelBn": "ইমেইল",
+                  "type": "email",
+                  "required": true,
+                  "maxLength": 254
+                },
+                {
+                  "key": "partner_type",
+                  "labelEn": "Partner type",
+                  "labelBn": "পার্টনারের ধরন",
+                  "type": "select",
+                  "required": true,
+                  "maxLength": 80,
+                  "options": [
+                    { "value": "financial", "labelEn": "Financial Support", "labelBn": "আর্থিক সহযোগিতা" },
+                    { "value": "corporate", "labelEn": "Corporate Support", "labelBn": "প্রাতিষ্ঠানিক সহযোগিতা" },
+                    { "value": "medical", "labelEn": "Medical Support", "labelBn": "চিকিৎসা সহযোগিতা" },
+                    { "value": "logistics", "labelEn": "Logistics Support", "labelBn": "পরিবহন ও লজিস্টিকস" },
+                    { "value": "food", "labelEn": "Food Support", "labelBn": "খাদ্য সহযোগিতা" },
+                    { "value": "media", "labelEn": "Media Support", "labelBn": "প্রচার ও মিডিয়া সহযোগিতা" },
+                    { "value": "technology", "labelEn": "Technology Support", "labelBn": "প্রযুক্তিগত সহযোগিতা" },
+                    { "value": "equipment", "labelEn": "Equipment Support", "labelBn": "সরঞ্জাম সহযোগিতা" },
+                    { "value": "education", "labelEn": "Education Support", "labelBn": "শিক্ষা ও প্রশিক্ষণ সহযোগিতা" },
+                    { "value": "hospitality", "labelEn": "Hospitality Support", "labelBn": "আবাসন সহযোগিতা" },
+                    { "value": "environmental", "labelEn": "Environmental Support", "labelBn": "পরিবেশ বিষয়ক সহযোগিতা" },
+                    { "value": "legal", "labelEn": "Legal Support", "labelBn": "আইনগত সহযোগিতা" },
+                    { "value": "volunteer", "labelEn": "Volunteer Support", "labelBn": "স্বেচ্ছাসেবক ও জনবল সহযোগিতা" }
+                  ]
+                },
+                {
+                  "key": "organization_description",
+                  "labelEn": "Organization details",
+                  "labelBn": "প্রতিষ্ঠানের বিস্তারিত বর্ণনা",
+                  "type": "textarea",
+                  "required": true,
+                  "maxLength": 5000
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

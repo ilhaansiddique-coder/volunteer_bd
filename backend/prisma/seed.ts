@@ -1,5 +1,6 @@
 import { PrismaClient, Prisma, ProductType } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
+import partnerApplicationLayout from './partner-application-layout.json';
 
 const prisma = new PrismaClient();
 
@@ -1298,6 +1299,10 @@ async function main() {
       parentId: string | null = null,
       order = 0,
     ) => {
+      const partnerLayout =
+        item.slug === 'become-a-partner'
+          ? (partnerApplicationLayout as Prisma.InputJsonValue)
+          : undefined;
       const menu = await prisma.navigationMenu.create({
         data: {
           labelEn: item.labelEn,
@@ -1314,6 +1319,13 @@ async function main() {
               slug: item.slug,
               titleEn: item.labelEn,
               titleBn: item.labelBn,
+              ...(partnerLayout
+                ? {
+                    draftLayout: partnerLayout,
+                    publishedLayout: partnerLayout,
+                    publishedAt: new Date(),
+                  }
+                : {}),
             },
           },
         },

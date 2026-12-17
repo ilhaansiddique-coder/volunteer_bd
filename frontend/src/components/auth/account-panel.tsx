@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { CheckCircle2, Loader2, LogOut, Upload, UserRound } from 'lucide-react';
 import { clientApi } from '@/lib/api';
 import { CustomSelect } from '@/components/ui/custom-select';
+import { MemberChatbox } from '@/components/auth/member-chatbox';
 import { authHeaders, clearSession, getToken, setSession, type SessionUser } from '@/lib/session';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -19,6 +20,10 @@ interface MembershipRow {
   categoryLabelBn?: string;
   fee?: string | number | null;
   status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  clubApplicationStatus: 'PENDING' | 'APPROVED' | 'REJECTED' | null;
+  clubApplicationDetails: string | null;
+  clubAppliedAt: string | null;
+  clubAdminNote: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -34,6 +39,121 @@ const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
 function profileInputClass() {
   return 'mt-1.5 w-full rounded-xl border border-black/10 bg-white px-4 py-2.5 text-sm font-normal text-[var(--color-ink)] outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]';
+}
+
+function ClubMemberActions({
+  member,
+  bn,
+  onUpdated,
+}: {
+  member: MembershipRow;
+  bn: boolean;
+  onUpdated: () => Promise<void>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [details, setDetails] = useState(member.clubApplicationDetails ?? '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const statusText = member.clubApplicationStatus === 'APPROVED'
+    ? bn ? 'অনুমোদিত ক্লাব সদস্য' : 'Approved club member'
+    : member.clubApplicationStatus === 'REJECTED'
+      ? bn ? 'আবেদন গৃহীত হয়নি' : 'Application declined'
+      : member.clubApplicationStatus === 'PENDING'
+        ? bn ? 'আবেদন পর্যালোচনাধীন' : 'Application under review'
+        : '';
+
+  const apply = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      await clientApi(`/members/${encodeURIComponent(member.memberId)}/club-application`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ details }),
+      });
+      setNotice(bn ? 'ক্লাব আবেদন জমা হয়েছে।' : 'Club application submitted.');
+      try {
+        await onUpdated();
+      } catch {
+        setError(bn
+          ? 'আবেদন জমা হয়েছে, তবে প্রোফাইল রিফ্রেশ করা যায়নি।'
+          : 'Application submitted, but the profile could not be refreshed.');
+      }
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : bn ? 'আবেদন জমা দেওয়া যায়নি।' : 'Could not submit application.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="mt-3 border-t border-black/5 pt-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setOpen((current) => !current)}
+          className="rounded-lg border border-[var(--color-royal)] px-3 py-1.5 text-xs font-bold text-[var(--color-royal)] hover:bg-[var(--color-royal-light)]"
+        >
+          CLUB
+        </button>
+        {statusText ? <span className="text-xs font-semibold text-[var(--color-ink-soft)]">{statusText}</span> : null}
+        {member.clubApplicationStatus === 'APPROVED' ? (
+          <Link
+            href={`/donate?memberId=${encodeURIComponent(member.memberId)}`}
+            className="rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs font-bold text-white hover:bg-[var(--color-primary-dark)]"
+          >
+            {bn ? 'এই সদস্যকে দান করুন' : 'Donate to this member'}
+          </Link>
+        ) : null}
+      </div>
+      {open ? (
+        <form onSubmit={apply} className="mt-3 rounded-xl bg-white p-3">
+          <p className="text-xs text-[var(--color-ink-soft)]">
+            {bn
+              ? 'ক্লাব সদস্যপদের জন্য আবেদন জমা দিন। অনুমোদিত সদস্যরা আবেদন করতে পারবেন; অ্যাডমিন পর্যালোচনা করবেন।'
+              : 'Submit your application to join the club. Only approved members may apply; an admin will review it.'}
+          </p>
+          {member.clubApplicationStatus === 'APPROVED' ? (
+            <p className="mt-2 text-sm font-semibold text-[var(--color-primary-dark)]">
+              {bn ? 'আপনি ইতিমধ্যে ক্লাব সদস্য।' : 'You are already an approved club member.'}
+            </p>
+          ) : member.clubApplicationStatus === 'PENDING' ? (
+            <p className="mt-2 text-sm font-semibold text-[#9a6300]">
+              {bn ? 'আপনার আবেদন পর্যালোচনাধীন।' : 'Your application is awaiting review.'}
+            </p>
+          ) : (
+            <>
+              <textarea
+                value={details}
+                onChange={(event) => setDetails(event.target.value)}
+                required
+                maxLength={2000}
+                rows={3}
+                disabled={member.status !== 'APPROVED'}
+                placeholder={bn ? 'কেন ক্লাব সদস্য হতে চান তা লিখুন' : 'Tell us why you would like to join the club'}
+                className="mt-2 w-full rounded-xl border border-black/10 px-3 py-2 text-sm disabled:bg-[var(--color-mist)]"
+              />
+              {member.status !== 'APPROVED' ? (
+                <p className="mt-1 text-xs text-[var(--color-gold-deep)]">
+                  {bn ? 'ক্লাব আবেদন করতে আগে আপনার সদস্যপদ অনুমোদিত হতে হবে।' : 'Your membership must be approved before you can apply.'}
+                </p>
+              ) : (
+                <button type="submit" disabled={busy} className="mt-2 rounded-lg bg-[var(--color-royal)] px-4 py-2 text-xs font-bold text-white disabled:opacity-50">
+                  {busy ? (bn ? 'জমা হচ্ছে…' : 'Submitting…') : (bn ? 'ক্লাব আবেদন জমা দিন' : 'Submit CLUB application')}
+                </button>
+              )}
+            </>
+          )}
+          {member.clubAdminNote ? <p className="mt-2 text-xs text-[var(--color-ink-muted)]">{bn ? 'অ্যাডমিন নোট:' : 'Admin note:'} {member.clubAdminNote}</p> : null}
+          {error ? <p role="alert" className="mt-2 text-xs text-[var(--color-crimson)]">{error}</p> : null}
+          {notice ? <p role="status" className="mt-2 text-xs text-[var(--color-primary-dark)]">{notice}</p> : null}
+        </form>
+      ) : null}
+    </div>
+  );
 }
 
 export function AccountPanel() {
@@ -132,6 +252,13 @@ export function AccountPanel() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const refreshMemberships = async () => {
+    const updated = await clientApi<MembershipRow[]>('/public/members/my', {
+      headers: authHeaders(),
+    });
+    setMembers(updated);
   };
 
   const logout = () => {
@@ -398,26 +525,31 @@ export function AccountPanel() {
             {members.map((m) => {
               const s = STATUS_TEXT[m.status];
               return (
-                <div key={m.memberId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/5 bg-[var(--color-mist)] p-4">
-                  <div>
-                    <p className="font-mono text-base font-bold text-[var(--color-royal)]">{m.memberId}</p>
-                    <p className="text-sm text-[var(--color-ink-soft)]">
-                      {bn ? m.categoryLabelBn || m.category : m.categoryLabelEn || m.category}
-                      {typeof m.fee === 'number' || typeof m.fee === 'string' ? ` • ৳${Number(m.fee).toLocaleString()}` : ''}
-                    </p>
-                    <p className="mt-0.5 text-xs text-[var(--color-ink-muted)]">
-                      {new Date(m.createdAt).toLocaleDateString()}
-                    </p>
+                <div key={m.memberId} className="rounded-xl border border-black/5 bg-[var(--color-mist)] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="font-mono text-base font-bold text-[var(--color-royal)]">{m.memberId}</p>
+                      <p className="text-sm text-[var(--color-ink-soft)]">
+                        {bn ? m.categoryLabelBn || m.category : m.categoryLabelEn || m.category}
+                        {typeof m.fee === 'number' || typeof m.fee === 'string' ? ` • ৳${Number(m.fee).toLocaleString()}` : ''}
+                      </p>
+                      <p className="mt-0.5 text-xs text-[var(--color-ink-muted)]">
+                        {new Date(m.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <span className={cn('rounded-full px-3 py-1 text-xs font-bold', s.cls)}>
+                      {bn ? s.bn : s.en}
+                    </span>
                   </div>
-                  <span className={cn('rounded-full px-3 py-1 text-xs font-bold', s.cls)}>
-                    {bn ? s.bn : s.en}
-                  </span>
+                  <ClubMemberActions member={m} bn={bn} onUpdated={refreshMemberships} />
                 </div>
               );
             })}
           </div>
         )}
       </div>
+
+      {user ? <MemberChatbox userId={user.id} /> : null}
 
       <section className="rounded-2xl border border-black/5 bg-white p-6 shadow-[var(--shadow-card)]">
         <h2 className="text-lg font-bold">{bn ? 'সদস্যপদে যুক্ত যাচাইকৃত দান' : 'Verified member donations'}</h2>

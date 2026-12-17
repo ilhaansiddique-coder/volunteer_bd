@@ -83,7 +83,13 @@ export interface PageFormField {
   type: 'text' | 'email' | 'tel' | 'textarea' | 'select';
   required: boolean;
   maxLength: number;
-  options?: string[];
+  options?: Array<string | PageFormOption>;
+}
+
+export interface PageFormOption {
+  value: string;
+  labelEn: string;
+  labelBn: string;
 }
 
 export type PageFactKey = 'founded' | 'registration' | 'chairman';
@@ -310,19 +316,30 @@ function validateBlock(value: unknown, path: string): asserts value is PageBlock
           throw new Error(`${fieldPath}.maxLength must be between 1 and 5000`);
         }
         if (field.type === 'select') {
-          if (
-            !Array.isArray(field.options) ||
-            field.options.length < 1 ||
-            field.options.length > 50 ||
-            field.options.some(
-              (option) =>
-                typeof option !== 'string' ||
-                !option.trim() ||
-                option.length > 200,
-            ) ||
-            new Set(field.options).size !== field.options.length
-          ) {
+          if (!Array.isArray(field.options) || field.options.length < 1 || field.options.length > 50) {
             throw new Error(`${fieldPath}.options must contain 1 to 50 unique, non-empty options`);
+          }
+          const optionValues = field.options.map((option, optionIndex) => {
+            const optionPath = `${fieldPath}.options[${optionIndex}]`;
+            if (typeof option === 'string') {
+              if (!option.trim() || option.length > 200) {
+                throw new Error(`${optionPath} must be a non-empty option no longer than 200 characters`);
+              }
+              return option;
+            }
+            if (!isRecord(option)) {
+              throw new Error(`${optionPath} must be a text option or bilingual option`);
+            }
+            requireText(option.value, `${optionPath}.value`, 200);
+            requireText(option.labelEn, `${optionPath}.labelEn`, 200);
+            requireText(option.labelBn, `${optionPath}.labelBn`, 200);
+            if (!option.value.trim() || !option.labelEn.trim() || !option.labelBn.trim()) {
+              throw new Error(`${optionPath} must contain a value and both language labels`);
+            }
+            return option.value;
+          });
+          if (new Set(optionValues).size !== optionValues.length) {
+            throw new Error(`${fieldPath}.options must contain unique values`);
           }
         }
       });

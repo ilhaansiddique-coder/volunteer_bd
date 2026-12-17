@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 
 interface UserRow {
   id: string;
-  email: string;
+  email: string | null;
   name: string;
   phone: string | null;
   role: string;
@@ -69,7 +69,7 @@ export function AdminUsers() {
 
   const filtered = search
     ? list.items.filter((u) =>
-        [u.name, u.email, u.phone || '', u.role].some((s) =>
+        [u.name, u.email || '', u.phone || '', u.role].some((s) =>
           s.toLowerCase().includes(search.toLowerCase()),
         ),
       )
@@ -81,7 +81,7 @@ export function AdminUsers() {
   };
 
   const startEdit = (u: UserRow) => {
-    setEditing({ name: u.name, email: u.email, phone: u.phone || '', role: u.role, password: '' });
+    setEditing({ name: u.name, email: u.email || '', phone: u.phone || '', role: u.role, password: '' });
     setEditId(u.id);
   };
 

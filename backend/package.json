@@ -6,7 +6,7 @@
   "scripts": {
     "postinstall": "prisma generate",
     "build": "prisma generate && nest build && npm run build:seed",
-    "build:seed": "tsc prisma/seed.ts --outDir prisma-build --module commonjs --target ES2022 --moduleResolution node --esModuleInterop --skipLibCheck && node -e \"const fs=require('node:fs'); fs.copyFileSync('prisma-build/seed.js','prisma/seed.js'); fs.rmSync('prisma-build',{recursive:true,force:true});\"",
+    "build:seed": "tsc prisma/seed.ts --outDir prisma-build --module commonjs --target ES2022 --moduleResolution node --esModuleInterop --resolveJsonModule --skipLibCheck && node -e \"const fs=require('node:fs'); fs.copyFileSync('prisma-build/seed.js','prisma/seed.js'); fs.rmSync('prisma-build',{recursive:true,force:true});\"",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
@@ -37,6 +37,7 @@
     "class-validator": "^0.14.1",
     "cookie-parser": "^1.4.6",
     "helmet": "^8.0.0",
+    "nodemailer": "^6.10.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
   },
@@ -48,6 +49,7 @@
     "@types/cookie-parser": "^1.4.7",
     "@types/express": "^5.0.0",
     "@types/jest": "^29.5.0",
+    "@types/nodemailer": "^6.4.17",
     "@types/node": "^22.0.0",
     "@typescript-eslint/eslint-plugin": "^8.0.0",
     "@typescript-eslint/parser": "^8.0.0",
