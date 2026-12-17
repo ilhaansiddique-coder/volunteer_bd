@@ -9,7 +9,7 @@ COPY prisma ./prisma
 RUN npm install --include=dev --no-audit --no-fund && npm run db:generate
 
 COPY . .
-RUN npm run build
+RUN npm run build && node -e "require('node:fs').accessSync('dist/src/main.js')"
 
 FROM node:22-alpine AS runner
 

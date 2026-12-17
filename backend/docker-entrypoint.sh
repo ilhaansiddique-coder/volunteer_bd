@@ -19,4 +19,4 @@ else
 fi
 
 echo "==> Starting VBT backend..."
-exec node dist/main
+exec node dist/src/main

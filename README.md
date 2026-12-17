@@ -137,7 +137,7 @@ available in this shell:
 4. Frontend env: `BACKEND_URL=http://backend:4000` (internal), `NEXT_PUBLIC_SITE_URL=https://volunteerbd.org`, `NEXT_PUBLIC_VBT_USE_BASEPATH=false`.
 5. Attach `https://volunteerbd.org` to the frontend service in Coolify and route the domain root to frontend `:3000`.
 6. Migration + seed run automatically on backend start (`docker-entrypoint.sh`):
-   `prisma migrate deploy` → `node prisma/seed.js` → `node dist/main`. A migration
+   `prisma migrate deploy` → `node prisma/seed.js` → `node dist/src/main`. A migration
    failure stops backend startup so deployment health checks expose the problem.
    The navigation sync migration converts the legacy seeded tree to the current
    bilingual structure on the next deploy. To migrate the Coolify DB from outside,
