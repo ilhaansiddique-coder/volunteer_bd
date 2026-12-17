@@ -17,7 +17,7 @@ export async function Footer() {
     { href: '/about', label: bn ? 'আমাদের সম্পর্কে' : 'About Us' },
     { href: '/activities', label: bn ? 'ইভেন্ট ও প্রোগ্রাম' : 'Event & Program' },
     { href: '/l', label: bn ? 'ক্যাম্পেইনসমূহ' : 'Campaigns' },
-    { href: '/blog', label: bn ? 'ব্লগ' : 'Blog' },
+    { href: '/pages/blog-articles', label: bn ? 'ব্লগ' : 'Blog' },
     { href: '/gallery', label: bn ? 'গ্যালারি' : 'Gallery' },
   ];
   const connect = [

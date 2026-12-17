@@ -1,6 +1,5 @@
-import { ChevronRight } from "lucide-react";
 import { Icon } from "@/components/icon";
-import { Button, SectionHeader } from "@/components/ui/button";
+import { SectionHeader } from "@/components/ui/button";
 import { getCmsStyles } from "@/lib/cms-style";
 import { pickField } from "@/lib/lang";
 import { getServerLang } from "@/lib/server-lang";
@@ -10,9 +9,7 @@ export async function HomeAbout({ about }: { about: AboutSection | null }) {
   const lang = await getServerLang();
   if (!about) return null;
 
-  const { containerStyle, titleStyle, bodyStyle, accentBgStyle } = getCmsStyles(
-    about.style,
-  );
+  const { containerStyle, titleStyle, bodyStyle } = getCmsStyles(about.style);
 
   const tagline = pickField(lang, about.taglineEn, about.taglineBn);
   const title = pickField(lang, about.titleEn, about.titleBn);
@@ -71,18 +68,6 @@ export async function HomeAbout({ about }: { about: AboutSection | null }) {
           })}
         </div>
 
-        <div className="mt-7 flex justify-center">
-          <Button
-            href="/about"
-            size="sm"
-            variant="primary"
-            className="rounded-lg bg-[#087f42] px-5 py-2.5 text-sm font-bold hover:bg-[#007a3e]"
-            style={accentBgStyle}
-          >
-            <span>{lang === "bn" ? "আরও দেখুন" : "See More"}</span>
-            <ChevronRight size={16} />
-          </Button>
-        </div>
       </div>
     </section>
   );

@@ -319,8 +319,9 @@ export class NavigationService {
     return { success: true };
   }
 
-  adminFormSubmissions() {
+  adminFormSubmissions(slug?: string) {
     return this.prisma.navigationFormSubmission.findMany({
+      where: slug ? { navigationPage: { is: { slug } } } : undefined,
       orderBy: { createdAt: 'desc' },
       take: 200,
       include: {

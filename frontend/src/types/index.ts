@@ -89,6 +89,21 @@ export interface AboutSection {
   style?: CmsTextStyle | null;
 }
 
+export type LeadershipRole = 'CHAIRMAN' | 'SECRETARY';
+
+export interface LeadershipMessage {
+  id: string;
+  role: LeadershipRole;
+  nameEn: string;
+  nameBn?: string | null;
+  messageEn: string;
+  messageBn?: string | null;
+  image: string;
+  enabled: boolean;
+  order: number;
+  style?: CmsTextStyle | null;
+}
+
 export interface Institution {
   id: string;
   name: string;
@@ -470,6 +485,7 @@ export interface SiteBag {
   settings: Record<string, unknown> & { site?: SiteSettings };
   hero: Hero | null;
   about: AboutSection | null;
+  leadershipMessages: LeadershipMessage[];
   funds: Fund[];
   videos: HomeVideo[];
   sliders?: HomeSlider[];

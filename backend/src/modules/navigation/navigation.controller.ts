@@ -6,6 +6,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -108,8 +109,8 @@ export class NavigationController {
   @Get('admin/navigation/form-submissions')
   @ApiBearerAuth()
   @UseGuards(AdminGuard)
-  adminFormSubmissions() {
-    return this.navigationService.adminFormSubmissions();
+  adminFormSubmissions(@Query('slug') slug?: string) {
+    return this.navigationService.adminFormSubmissions(slug);
   }
 
   @Put('admin/navigation/form-submissions/:id')

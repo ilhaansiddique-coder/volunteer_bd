@@ -12,7 +12,7 @@ export class PageFormSubmissionDto {
 
 export class PageFormSubmissionUpdateDto {
   @IsOptional()
-  @IsIn(['NEW', 'REVIEWED', 'RESOLVED', 'SPAM'])
+  @IsIn(['NEW', 'REVIEWED', 'RESOLVED', 'SPAM', 'APPROVED', 'REJECTED'])
   status?: string;
 
   @IsOptional()

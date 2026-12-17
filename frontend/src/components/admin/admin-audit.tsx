@@ -67,7 +67,7 @@ interface AuditOverview {
 type Tab = 'live' | 'historical' | 'admins' | 'submissions' | 'cms';
 
 const SUBMISSION_MODELS = ['Donation', 'ContactMessage', 'Subscriber', 'Application'] as const;
-const CMS_MODELS = ['Hero', 'AboutSection', 'Activity', 'Fund', 'HomeVideo', 'GalleryImage', 'BlogPost', 'Notice', 'Faq', 'Product', 'Institution'] as const;
+const CMS_MODELS = ['Hero', 'AboutSection', 'LeadershipMessage', 'Activity', 'Fund', 'HomeVideo', 'GalleryImage', 'BlogPost', 'Notice', 'Faq', 'Product', 'Institution'] as const;
 
 export function AdminAudit() {
   const [tab, setTab] = useState<Tab>('live');

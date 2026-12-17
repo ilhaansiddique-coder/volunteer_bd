@@ -30,6 +30,13 @@ export class SiteService {
     return this.prisma.aboutSection.findFirst({ where: { enabled: true } });
   }
 
+  async getLeadershipMessages() {
+    return this.prisma.leadershipMessage.findMany({
+      where: { enabled: true },
+      orderBy: [{ order: 'asc' }, { role: 'asc' }, { createdAt: 'asc' }],
+    });
+  }
+
   async getFunds() {
     return this.prisma.fund.findMany({
       where: { enabled: true },
@@ -79,18 +86,40 @@ export class SiteService {
   }
 
   async getSiteBag() {
-    const [settings, hero, about, funds, videos, sliders, institutions, products, faqs] =
-      await Promise.all([
-        this.getSettingsMap(),
-        this.getHero(),
-        this.getAbout(),
-        this.getFunds(),
-        this.getVideos(),
-        this.getSliders(),
-        this.getInstitutions(),
-        this.getProducts(),
-        this.getFaqs(),
-      ]);
-    return { settings, hero, about, funds, videos, sliders, institutions, products, faqs };
+    const [
+      settings,
+      hero,
+      about,
+      leadershipMessages,
+      funds,
+      videos,
+      sliders,
+      institutions,
+      products,
+      faqs,
+    ] = await Promise.all([
+      this.getSettingsMap(),
+      this.getHero(),
+      this.getAbout(),
+      this.getLeadershipMessages(),
+      this.getFunds(),
+      this.getVideos(),
+      this.getSliders(),
+      this.getInstitutions(),
+      this.getProducts(),
+      this.getFaqs(),
+    ]);
+    return {
+      settings,
+      hero,
+      about,
+      leadershipMessages,
+      funds,
+      videos,
+      sliders,
+      institutions,
+      products,
+      faqs,
+    };
   }
 }

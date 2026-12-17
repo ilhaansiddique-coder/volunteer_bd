@@ -1,12 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, KeyRound, Loader2, Save } from 'lucide-react';
+import { CheckCircle2, KeyRound, Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import { PaymentAccountsEditor } from '@/components/admin/payment-accounts-editor';
+import { IconPicker } from '@/components/admin/icon-picker';
 import { PasswordInput } from '@/components/password-input';
 import { adminFetch } from '@/lib/admin-api';
 import { cn } from '@/lib/utils';
-import type { PaymentAccountConfig } from '@/types';
+import type { ConnectSection, PaymentAccountConfig } from '@/types';
 
 interface SettingRow {
   id: string;
@@ -118,10 +119,18 @@ export function AdminSettings() {
   const socials = ((site.socials as Record<string, string> | undefined) ?? {});
   const footer = ((site.footer as Record<string, string> | undefined) ?? {});
   const zakat = (settingsMap.zakatNisab ?? {}) as Record<string, unknown>;
+  const connect = (settingsMap.connect ?? {}) as ConnectSection;
+  const connectItems = connect.items ?? [];
 
   const updateSiteField = (field: string, val: unknown) => {
     const next = { ...site, [field]: val };
     setSettingsMap((prev) => ({ ...prev, site: next }));
+    setJsonDraft(JSON.stringify(next, null, 2));
+  };
+
+  const updateConnect = (patch: Partial<ConnectSection>) => {
+    const next = { ...connect, ...patch };
+    setSettingsMap((prev) => ({ ...prev, connect: next }));
     setJsonDraft(JSON.stringify(next, null, 2));
   };
 
@@ -333,6 +342,166 @@ export function AdminSettings() {
           >
             {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Save Zakat Nisab
           </button>
+        </div>
+      ) : tab === 'connect' ? (
+        <div className="space-y-5 rounded-2xl border border-black/5 bg-white p-6 shadow-[var(--shadow-card)]">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input
+              label="Section Title (EN)"
+              value={connect.titleEn ?? ''}
+              onChange={(value) => updateConnect({ titleEn: value })}
+            />
+            <Input
+              label="Section Title (BN)"
+              value={connect.titleBn ?? ''}
+              onChange={(value) => updateConnect({ titleBn: value })}
+            />
+            <Input
+              label="Section Subtitle (EN)"
+              value={connect.subtitleEn ?? ''}
+              onChange={(value) => updateConnect({ subtitleEn: value })}
+            />
+            <Input
+              label="Section Subtitle (BN)"
+              value={connect.subtitleBn ?? ''}
+              onChange={(value) => updateConnect({ subtitleBn: value })}
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-3 border-t border-black/5 pt-4">
+            <div>
+              <h2 className="font-bold">Connect cards</h2>
+              <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
+                Choose an icon from the shared Lucide library for each card.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                updateConnect({
+                  items: [
+                    ...connectItems,
+                    {
+                      icon: 'heart',
+                      titleEn: '',
+                      titleBn: '',
+                      link: '',
+                      buttonEn: '',
+                      buttonBn: '',
+                    },
+                  ],
+                })
+              }
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[var(--color-primary-lighter)] px-3 py-2 text-xs font-bold text-[var(--color-primary-dark)]"
+            >
+              <Plus size={13} /> Add card
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {connectItems.map((item, index) => (
+              <div key={`${item.link}-${index}`} className="rounded-xl bg-[var(--color-mist)] p-4">
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="text-xs font-bold">Card {index + 1}</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateConnect({
+                        items: connectItems.filter((_, itemIndex) => itemIndex !== index),
+                      })
+                    }
+                    aria-label={`Remove connect card ${index + 1}`}
+                    className="rounded-lg p-1.5 text-[var(--color-crimson)] hover:bg-[var(--color-crimson-light)]"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <IconPicker
+                    label="Card icon"
+                    value={item.icon || 'heart'}
+                    onChange={(icon) =>
+                      updateConnect({
+                        items: connectItems.map((current, itemIndex) =>
+                          itemIndex === index ? { ...current, icon } : current,
+                        ),
+                      })
+                    }
+                  />
+                  <Input
+                    label="Destination URL"
+                    value={item.link ?? ''}
+                    onChange={(link) =>
+                      updateConnect({
+                        items: connectItems.map((current, itemIndex) =>
+                          itemIndex === index ? { ...current, link } : current,
+                        ),
+                      })
+                    }
+                  />
+                  <Input
+                    label="Card Title (EN)"
+                    value={item.titleEn ?? ''}
+                    onChange={(titleEn) =>
+                      updateConnect({
+                        items: connectItems.map((current, itemIndex) =>
+                          itemIndex === index ? { ...current, titleEn } : current,
+                        ),
+                      })
+                    }
+                  />
+                  <Input
+                    label="Card Title (BN)"
+                    value={item.titleBn ?? ''}
+                    onChange={(titleBn) =>
+                      updateConnect({
+                        items: connectItems.map((current, itemIndex) =>
+                          itemIndex === index ? { ...current, titleBn } : current,
+                        ),
+                      })
+                    }
+                  />
+                  <Input
+                    label="Button Text (EN)"
+                    value={item.buttonEn ?? ''}
+                    onChange={(buttonEn) =>
+                      updateConnect({
+                        items: connectItems.map((current, itemIndex) =>
+                          itemIndex === index ? { ...current, buttonEn } : current,
+                        ),
+                      })
+                    }
+                  />
+                  <Input
+                    label="Button Text (BN)"
+                    value={item.buttonBn ?? ''}
+                    onChange={(buttonBn) =>
+                      updateConnect({
+                        items: connectItems.map((current, itemIndex) =>
+                          itemIndex === index ? { ...current, buttonBn } : current,
+                        ),
+                      })
+                    }
+                  />
+                </div>
+              </div>
+            ))}
+            {connectItems.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-black/15 p-8 text-center text-sm text-[var(--color-ink-muted)]">
+                No connect cards yet. Add one to show it on the homepage.
+              </p>
+            ) : null}
+          </div>
+          <div className="flex justify-end border-t border-black/5 pt-4">
+            <button
+              onClick={() => saveSetting('connect', connect)}
+              disabled={saving}
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-bold text-white hover:bg-[var(--color-primary-dark)] disabled:opacity-60"
+            >
+              {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
+              Save Connect Cards
+            </button>
+          </div>
         </div>
       ) : (
         <div className="space-y-4 rounded-2xl border border-black/5 bg-white p-6 shadow-[var(--shadow-card)]">

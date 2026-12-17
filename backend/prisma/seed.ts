@@ -11,6 +11,8 @@ type SeedNavigationItem = {
   href?: string;
   descriptionEn?: string;
   descriptionBn?: string;
+  bodyEn?: string;
+  bodyBn?: string;
   children?: SeedNavigationItem[];
 };
 
@@ -433,30 +435,24 @@ async function main() {
   const aboutItems: Prisma.InputJsonValue = [
     {
       icon: 'book-open',
-      titleEn: 'Education & Youth Skills',
-      titleBn: 'শিক্ষা ও দক্ষতা উন্নয়ন',
-      descEn:
-        'Scholarships, technical vocational labs, and youth leadership programmes turning ambition into sustainable careers.',
-      descBn:
-        'মেধাবী শিক্ষার্থীদের বৃত্তি, কারিগরি প্রশিক্ষণ ও যুব নেতৃত্ব উন্নয়নের মাধ্যমে টেকসই কর্মসংস্থান সৃষ্টি।',
+      titleEn: 'Education & Human Welfare',
+      titleBn: 'শিক্ষা ও মানবকল্যাণ',
+      descEn: 'Family and social values development.',
+      descBn: 'পরিবার ও সামাজিক মূল্যবোধ উন্নয়ন',
     },
     {
       icon: 'hand-heart',
-      titleEn: 'Humanitarian Relief',
-      titleBn: 'মানবিক ও দুর্যোগ ত্রাণ',
-      descEn:
-        'Rapid flood response, seasonal winter drives, safe drinking water tubewells, Ramadan food packs, and Qurbani outreach.',
-      descBn:
-        'জরুরি বন্যা ত্রাণ, শীতবস্ত্র বিতরণ, বিশুদ্ধ পানির নলকূপ, ইফতার ও কুরবানী সহায়তাসহ দেশব্যাপী সেবা।',
+      titleEn: 'Elderly Welfare & Skills Development',
+      titleBn: 'প্রবীণ কল্যাণ ও দক্ষতা উন্নয়ন',
+      descEn: 'Environmental conservation and climate awareness.',
+      descBn: 'পরিবেশ সংরক্ষণ ও জলবায়ু সচেতনতা',
     },
     {
-      icon: 'users',
-      titleEn: 'Civic Drives & Health Camps',
-      titleBn: 'স্বেচ্ছাসেবা ও স্বাস্থ্য ক্যাম্প',
-      descEn:
-        'Coastal cleanliness drives, tree plantation, free medical camps, and voluntary blood grouping led by chapter volunteers.',
-      descBn:
-        'পরিচ্ছন্নতা অভিযান, বৃক্ষরোপণ, ফ্রি মেডিকেল ক্যাম্প ও ব্লাড গ্রুপিংসহ স্বেচ্ছাসেবীদের সম্মিলিত উদ্যোগ।',
+      icon: 'briefcase',
+      titleEn: 'Youth Empowerment & Entrepreneurship Development',
+      titleBn: 'যুব ক্ষমতায়ন ও উদ্যোক্তা উন্নয়ন',
+      descEn: 'Humanitarian assistance and social justice.',
+      descBn: 'মানবিক সহায়তা ও সামাজিক ন্যায়বিচার',
     },
   ];
   await prisma.aboutSection.upsert({
@@ -1193,6 +1189,8 @@ async function main() {
             slug: 'blog-articles',
             descriptionEn: 'Read articles, stories, and updates from our team.',
             descriptionBn: 'আমাদের দলের নিবন্ধ, গল্প ও সাম্প্রতিক খবর পড়ুন।',
+            bodyEn: 'Read our latest reports, articles, and activity updates.',
+            bodyBn: 'আমাদের সাম্প্রতিক প্রতিবেদন, প্রবন্ধ ও কার্যক্রমের বিবরণ পড়ুন',
           },
           {
             labelEn: 'Annual Reports',
@@ -1319,6 +1317,8 @@ async function main() {
               slug: item.slug,
               titleEn: item.labelEn,
               titleBn: item.labelBn,
+              bodyEn: item.bodyEn ?? '',
+              bodyBn: item.bodyBn ?? '',
               ...(partnerLayout
                 ? {
                     draftLayout: partnerLayout,

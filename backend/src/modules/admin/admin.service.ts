@@ -29,6 +29,7 @@ type ModelName = Prisma.ModelName;
 const CONTENT_MODELS: ModelName[] = [
   'Hero',
   'AboutSection',
+  'LeadershipMessage',
   'Institution',
   'Activity',
   'Fund',
@@ -52,6 +53,7 @@ const SUBMISSION_MODELS: ModelName[] = [
 const ORDERED_MODELS = new Set<ModelName>([
   'Institution',
   'Activity',
+  'LeadershipMessage',
   'Fund',
   'HomeVideo',
   'HomeSlider',
@@ -106,6 +108,17 @@ const MODEL_ALLOWED_FIELDS: Record<string, string[]> = {
     'contentBn',
     'image',
     'items',
+    'style',
+  ],
+  LeadershipMessage: [
+    'role',
+    'nameEn',
+    'nameBn',
+    'messageEn',
+    'messageBn',
+    'image',
+    'enabled',
+    'order',
     'style',
   ],
   Institution: ['name', 'website', 'description', 'logo', 'order', 'enabled', 'style'],
@@ -192,6 +205,7 @@ const NULLABLE_INT_FIELDS = new Set(['capacity']);
 const SEARCH_FIELDS: Partial<Record<ModelName, string[]>> = {
   Hero: ['titleEn', 'titleBn'],
   AboutSection: ['titleEn', 'taglineEn'],
+  LeadershipMessage: ['nameEn', 'nameBn', 'messageEn', 'messageBn'],
   Institution: ['name', 'website'],
   Activity: ['titleEn', 'titleBn', 'slug', 'tagEn', 'venueName'],
   EventFormTemplate: ['name', 'description'],
@@ -329,6 +343,17 @@ function sanitizeCmsPayload(model: ModelName, raw: unknown): Record<string, unkn
     }
 
     clean[key] = value;
+  }
+
+  if (model === 'LeadershipMessage') {
+    if ('role' in input && !['CHAIRMAN', 'SECRETARY'].includes(String(input.role))) {
+      throw new BadRequestException('role must be CHAIRMAN or SECRETARY');
+    }
+    for (const key of ['nameEn', 'messageEn', 'image']) {
+      if (key in input && (typeof input[key] !== 'string' || !input[key].trim())) {
+        throw new BadRequestException(`${key} is required`);
+      }
+    }
   }
 
   return clean;

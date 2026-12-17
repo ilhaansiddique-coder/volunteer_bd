@@ -30,10 +30,12 @@ npm run dev
 - Admin: `admin@vbt.world` / `admin123`
 
 Run `npm run dev` from the `VBT` directory and keep that terminal open: it starts
-both services. VBT uses ports 3005/4005 so it can run alongside the parent FlynGo
-app on 3000/4000. The frontend reads `BACKEND_URL` from `frontend/.env.local`;
-the root scripts do not override it. Docker keeps its internal 3000/4000 ports.
-Opening http://localhost:3005 serves the site at the domain root.
+the backend and waits for its health check before launching the frontend, avoiding
+failed API proxy requests during startup. VBT uses ports 3005/4005 so it can run
+alongside the parent FlynGo app on 3000/4000. The frontend reads `BACKEND_URL`
+from `frontend/.env.local`; the root scripts do not override it. Docker keeps its
+internal 3000/4000 ports. Opening http://localhost:3005 serves the site at the
+domain root.
 
 ### Guest donations with a member reference
 
@@ -69,12 +71,31 @@ legacy seeded menu tree to the current bilingual menu structure during deploy;
 future admin edits still need an explicit data export/import to move between
 environments.
 
+Edit the homepage's bilingual About & Pillars content under **Admin → CMS
+Content → About & Pillars**. Pillar cards, Connect cards, and page-builder feature
+cards share a searchable Lucide icon picker.
+
+Create or update the Chairman and Secretary entries under **Admin → CMS Content
+→ Leadership Messages**. Each role can have one bilingual message and portrait;
+enabled messages appear in two columns after **Ongoing Activities** on the
+homepage.
+
 Use **Design page layout** on a leaf menu to add rows and choose one to four
 responsive columns per row. Add and edit content blocks in each column, save a
 draft, preview it, then publish it to make it public. Forms can be added as
 blocks with bilingual labels and text, email, phone, long-text, or dropdown
 fields. Their submissions are rate-limited and are available to admins under
 **Form submissions**, where status and internal notes can be updated.
+
+The same live page tree is available under **Admin → CMS Content → Navigation
+pages**. Use it to find and preview any top-level or nested page, then open its
+page builder. Create, rename, nest, hide, or remove menu items under
+**Admin → Navigation**; CMS page listings update from the database automatically.
+
+The bilingual **Blog & Articles** page at `/pages/blog-articles` lists all
+published Blog Posts from the CMS. The homepage shows the three newest posts,
+and each card opens its article page. `/blog` redirects to the CMS-managed
+listing; existing `/blog/<slug>` article links remain available.
 
 Opening the builder for an existing legacy page starts with its current content
 in the design preview and editable blocks. The About Us page is populated from

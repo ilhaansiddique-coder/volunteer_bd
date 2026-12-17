@@ -26,6 +26,7 @@ describe("validatePageLayout", () => {
       labelEn: "Financial Support",
       labelBn: "আর্থিক সহযোগিতা",
     });
+
   });
 
   it("accepts responsive rows whose column widths fill the 12-column grid", () => {
@@ -859,5 +860,25 @@ describe("NavigationService", () => {
       service.update("current", { labelEn: "Current", parentId: "child" }),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(update).not.toHaveBeenCalled();
+  });
+});
+
+describe("adminFormSubmissions", () => {
+  it("can restrict the submissions list to a specific navigation page", async () => {
+    const findMany = jest.fn().mockResolvedValue([]);
+    const service = new NavigationService(
+      {
+        navigationFormSubmission: { findMany },
+      } as unknown as PrismaService,
+      { log: jest.fn() } as unknown as AuditService,
+    );
+
+    await service.adminFormSubmissions("become-a-partner");
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { navigationPage: { is: { slug: "become-a-partner" } } },
+      }),
+    );
   });
 });

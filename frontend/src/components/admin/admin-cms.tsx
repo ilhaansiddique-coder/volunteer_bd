@@ -18,6 +18,8 @@ import { assetUrl } from '@/lib/api';
 import { BODY_SIZE_OPTIONS, FONT_OPTIONS, TITLE_SIZE_OPTIONS } from '@/lib/cms-style';
 import { cn } from '@/lib/utils';
 import type { CmsTextStyle } from '@/types';
+import { IconPicker } from './icon-picker';
+import { AdminCmsNavigation } from './admin-cms-navigation';
 
 type FieldType =
   | 'text'
@@ -88,7 +90,7 @@ const MODELS: ModelConfig[] = [
   {
     model: 'AboutSection',
     label: 'About & Pillars',
-    description: 'Homepage about heading and the 3 pillar items.',
+    description: 'Homepage about heading, bilingual text, and editable pillar cards.',
     titleKey: 'taglineEn',
     subtitleKey: 'titleEn',
     statusKey: 'enabled',
@@ -100,8 +102,32 @@ const MODELS: ModelConfig[] = [
       { key: 'contentEn', label: 'Description (EN)', type: 'textarea' },
       { key: 'contentBn', label: 'Description (BN)', type: 'textarea' },
       { key: 'image', label: 'Team Image (About Page)', type: 'image' },
-      { key: 'items', label: 'Pillars (Knowledge / Service / Dawah)', type: 'pillars' },
+      { key: 'items', label: 'Pillars (bilingual cards)', type: 'pillars' },
       { key: 'enabled', label: 'Enabled', type: 'boolean' },
+    ],
+  },
+  {
+    model: 'LeadershipMessage',
+    label: 'Leadership Messages',
+    description: 'Bilingual Chairman and Secretary messages with portraits.',
+    titleKey: 'nameEn',
+    subtitleKey: 'role',
+    statusKey: 'enabled',
+    fields: [
+      {
+        key: 'role',
+        label: 'Message type',
+        type: 'select',
+        options: ['CHAIRMAN', 'SECRETARY'],
+        required: true,
+      },
+      { key: 'nameEn', label: 'Name (EN)', type: 'text', required: true },
+      { key: 'nameBn', label: 'Name (BN)', type: 'text' },
+      { key: 'messageEn', label: 'Message (EN)', type: 'textarea', required: true },
+      { key: 'messageBn', label: 'Message (BN)', type: 'textarea' },
+      { key: 'image', label: 'Portrait Image', type: 'image', required: true },
+      { key: 'order', label: 'Display Order', type: 'number' },
+      { key: 'enabled', label: 'Show on Homepage', type: 'boolean' },
     ],
   },
   {
@@ -316,9 +342,11 @@ export function AdminCms() {
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
 
+  const isNavigationPages = activeModel === 'NavigationPages';
   const cfg = MODELS.find((m) => m.model === activeModel) || MODELS[0];
 
   const load = useCallback(() => {
+    if (activeModel === 'NavigationPages') return;
     setLoading(true);
     setError('');
     const params = new URLSearchParams({ pageSize: '100' });
@@ -369,12 +397,24 @@ export function AdminCms() {
 
   const save = async () => {
     if (!editing) return;
-    setSaving(true);
     setError('');
     setNotice('');
     const payload: Record<string, unknown> = { ...editing };
     if ('slug' in payload && !payload.slug && typeof payload.titleEn === 'string') {
       payload.slug = slugify(payload.titleEn);
+    }
+    const missingField = cfg.fields.find((field) => {
+      if (!field.required) return false;
+      const value = payload[field.key];
+      return (
+        value === null ||
+        value === undefined ||
+        (typeof value === 'string' && !value.trim())
+      );
+    });
+    if (missingField) {
+      setError(`${missingField.label} is required.`);
+      return;
     }
     for (const f of cfg.fields) {
       if (f.type === 'number') {
@@ -385,6 +425,7 @@ export function AdminCms() {
         }
       }
     }
+    setSaving(true);
     try {
       if (editId) {
         await adminFetch(`/admin/${activeModel}/${editId}`, {
@@ -448,12 +489,14 @@ export function AdminCms() {
             Create, edit, publish, and organize all website content across every section.
           </p>
         </div>
-        <button
-          onClick={startCreate}
-          className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-bold text-white hover:bg-[var(--color-primary-dark)]"
-        >
-          <Plus size={16} /> New {cfg.label}
-        </button>
+        {!isNavigationPages ? (
+          <button
+            onClick={startCreate}
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-bold text-white hover:bg-[var(--color-primary-dark)]"
+          >
+            <Plus size={16} /> New {cfg.label}
+          </button>
+        ) : null}
       </div>
 
       {/* Model switcher tabs */}
@@ -477,8 +520,27 @@ export function AdminCms() {
             {m.label}
           </button>
         ))}
+        <button
+          onClick={() => {
+            setActiveModel('NavigationPages');
+            setNotice('');
+            setError('');
+          }}
+          className={cn(
+            'rounded-xl px-3.5 py-2 text-xs font-bold transition-colors sm:text-sm',
+            isNavigationPages
+              ? 'bg-[var(--color-primary)] text-white shadow-xs'
+              : 'bg-white text-[var(--color-ink-soft)] hover:bg-[var(--color-primary-lighter)]',
+          )}
+        >
+          Navigation pages
+        </button>
       </div>
 
+      {isNavigationPages ? (
+        <AdminCmsNavigation />
+      ) : (
+        <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-[var(--color-ink-soft)]">{cfg.description}</p>
         <div className="relative w-full max-w-xs">
@@ -778,12 +840,13 @@ export function AdminCms() {
                             </button>
                           </div>
                           <div className="grid gap-2 sm:grid-cols-3">
-                            <input
-                              value={p.icon}
-                              onChange={(e) => updatePillar(idx, { icon: e.target.value })}
-                              placeholder="Icon (book-open, hand-heart, mosque)"
-                              className="rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-xs"
-                            />
+                            <div className="sm:col-span-3">
+                              <IconPicker
+                                label="Pillar icon"
+                                value={p.icon}
+                                onChange={(icon) => updatePillar(idx, { icon })}
+                              />
+                            </div>
                             <input
                               value={p.titleEn}
                               onChange={(e) => updatePillar(idx, { titleEn: e.target.value })}
@@ -878,6 +941,8 @@ export function AdminCms() {
           </div>
         </div>
       ) : null}
+        </>
+      )}
     </div>
   );
 }

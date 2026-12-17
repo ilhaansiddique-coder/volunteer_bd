@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, Eye, FilePlus2, Loader2, Plus, Save, Send, Trash2 }
 import { adminFetch } from '@/lib/admin-api';
 import { clientApi } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
+import { IconPicker } from '@/components/admin/icon-picker';
 import { PageLayoutCanvas } from '@/components/page-layout-canvas';
 import type {
   NavigationPage,
@@ -360,46 +361,56 @@ function PageBlockEditor({
         </button>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        {fields.map((field) => (
-          <label key={field.key} className="block text-xs font-semibold text-[var(--color-ink-soft)]">
-            {field.label}
-            {field.multiline ? (
-              <textarea
+        {fields.map((field) =>
+          field.key === 'icon' ? (
+            <div key={field.key} className="sm:col-span-2">
+              <IconPicker
+                label={field.label}
                 value={fieldValue(block, field.key)}
-                onChange={(event) => onChange({ [field.key]: event.target.value })}
-                rows={4}
-                maxLength={20_000}
-                className="mt-1 w-full rounded-lg border border-black/10 px-3 py-2 text-sm font-normal"
+                onChange={(icon) => onChange({ icon })}
               />
-            ) : field.key === 'level' ? (
-              <select
-                value={block.type === 'heading' ? block.level : 2}
-                onChange={(event) => onChange({ level: Number(event.target.value) as 2 | 3 })}
-                className="mt-1 w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm font-normal"
-              >
-                <option value={2}>Heading 2</option>
-                <option value={3}>Heading 3</option>
-              </select>
-            ) : field.key === 'mimeType' ? (
-              <select
-                value={fieldValue(block, field.key) || 'application/pdf'}
-                onChange={(event) => onChange({ mimeType: event.target.value })}
-                className="mt-1 w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm font-normal"
-              >
-                {filePreviewTypes.map((option) => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
-                ))}
-              </select>
-            ) : (
-              <input
-                value={fieldValue(block, field.key)}
-                onChange={(event) => onChange({ [field.key]: event.target.value })}
-                maxLength={field.key === 'href' || field.key === 'src' ? 2048 : 500}
-                className="mt-1 w-full rounded-lg border border-black/10 px-3 py-2 text-sm font-normal"
-              />
-            )}
-          </label>
-        ))}
+            </div>
+          ) : (
+            <label key={field.key} className="block text-xs font-semibold text-[var(--color-ink-soft)]">
+              {field.label}
+              {field.multiline ? (
+                <textarea
+                  value={fieldValue(block, field.key)}
+                  onChange={(event) => onChange({ [field.key]: event.target.value })}
+                  rows={4}
+                  maxLength={20_000}
+                  className="mt-1 w-full rounded-lg border border-black/10 px-3 py-2 text-sm font-normal"
+                />
+              ) : field.key === 'level' ? (
+                <select
+                  value={block.type === 'heading' ? block.level : 2}
+                  onChange={(event) => onChange({ level: Number(event.target.value) as 2 | 3 })}
+                  className="mt-1 w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm font-normal"
+                >
+                  <option value={2}>Heading 2</option>
+                  <option value={3}>Heading 3</option>
+                </select>
+              ) : field.key === 'mimeType' ? (
+                <select
+                  value={fieldValue(block, field.key) || 'application/pdf'}
+                  onChange={(event) => onChange({ mimeType: event.target.value })}
+                  className="mt-1 w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm font-normal"
+                >
+                  {filePreviewTypes.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  value={fieldValue(block, field.key)}
+                  onChange={(event) => onChange({ [field.key]: event.target.value })}
+                  maxLength={field.key === 'href' || field.key === 'src' ? 2048 : 500}
+                  className="mt-1 w-full rounded-lg border border-black/10 px-3 py-2 text-sm font-normal"
+                />
+              )}
+            </label>
+          ),
+        )}
       </div>
       {block.type === 'form' ? (
         <div className="mt-4 border-t border-black/5 pt-3">

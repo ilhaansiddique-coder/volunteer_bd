@@ -66,6 +66,16 @@ const iconMap: Record<string, LucideIcon> = {
   'mic-2': Mic2,
 };
 
+export const ICON_OPTIONS = Object.keys(iconMap)
+  .sort()
+  .map((name) => ({
+    name,
+    label: name
+      .split('-')
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' '),
+  }));
+
 export function Icon({
   name,
   className,

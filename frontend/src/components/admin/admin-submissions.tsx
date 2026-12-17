@@ -14,7 +14,7 @@ import {
 import { adminFetch } from '@/lib/admin-api';
 import { cn } from '@/lib/utils';
 
-type Tab = 'donations' | 'applications' | 'messages' | 'subscribers';
+type Tab = 'donations' | 'applications' | 'messages' | 'subscribers' | 'partners';
 
 interface FundOption {
   id: string;
@@ -69,6 +69,14 @@ interface SubscriberRow {
   createdAt: string;
 }
 
+interface PartnerApplicationRow {
+  id: string;
+  answers: Record<string, unknown>;
+  status: string;
+  createdAt: string;
+  navigationPage: { slug: string; titleEn: string; titleBn: string | null };
+}
+
 export function AdminSubmissions() {
   const [tab, setTab] = useState<Tab>('donations');
   const [search, setSearch] = useState('');
@@ -82,14 +90,24 @@ export function AdminSubmissions() {
   const [applications, setApplications] = useState<ApplicationRow[]>([]);
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [subscribers, setSubscribers] = useState<SubscriberRow[]>([]);
+  const [partnerApplications, setPartnerApplications] = useState<PartnerApplicationRow[]>([]);
 
   const [selectedFundById, setSelectedFundById] = useState<Record<string, string>>({});
   const [detailMsg, setDetailMsg] = useState<MessageRow | null>(null);
   const [detailApp, setDetailApp] = useState<ApplicationRow | null>(null);
+  const [detailPartner, setDetailPartner] = useState<PartnerApplicationRow | null>(null);
 
   const load = useCallback(() => {
     setLoading(true);
     setError('');
+    if (tab === 'partners') {
+      adminFetch<PartnerApplicationRow[]>('/admin/navigation/form-submissions?slug=become-a-partner')
+        .then(setPartnerApplications)
+        .catch((e) => setError((e as Error).message))
+        .finally(() => setLoading(false));
+      return;
+    }
+
     const q = search.trim() ? `&search=${encodeURIComponent(search.trim())}` : '';
     const model =
       tab === 'donations'
@@ -192,6 +210,25 @@ export function AdminSubmissions() {
     }
   };
 
+  const setPartnerStatus = async (id: string, status: 'APPROVED' | 'REJECTED') => {
+    setBusyId(id);
+    setError('');
+    setNotice('');
+    try {
+      await adminFetch(`/admin/navigation/form-submissions/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ status }),
+      });
+      setNotice(`Partner application ${status.toLowerCase()}.`);
+      setDetailPartner(null);
+      load();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const deleteRow = async (endpoint: string, label: string, id: string) => {
     if (!window.confirm(`Delete ${label}?`)) return;
     setBusyId(id);
@@ -218,13 +255,22 @@ export function AdminSubmissions() {
     URL.revokeObjectURL(url);
   };
 
+  const partnerQuery = search.trim().toLowerCase();
+  const filteredPartnerApplications = partnerApplications.filter((application) =>
+    !partnerQuery ||
+    Object.values(application.answers).some((value) =>
+      String(value ?? '').toLowerCase().includes(partnerQuery),
+    ) ||
+    application.status.toLowerCase().includes(partnerQuery),
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Submissions &amp; Donations</h1>
           <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
-            Confirm donations (auto-updates fund raised totals), review volunteer/career applications, contact messages, and newsletter subscribers.
+            Confirm donations, review volunteer/career and partner applications, contact messages, and newsletter subscribers.
           </p>
         </div>
         {tab === 'subscribers' && subscribers.length > 0 ? (
@@ -244,6 +290,7 @@ export function AdminSubmissions() {
             { key: 'applications', label: 'Applications' },
             { key: 'messages', label: 'Contact Messages' },
             { key: 'subscribers', label: 'Subscribers' },
+            { key: 'partners', label: 'Partners' },
           ].map((item) => (
             <button
               key={item.key}
@@ -451,6 +498,83 @@ export function AdminSubmissions() {
             </table>
           </div>
         </div>
+      ) : tab === 'partners' ? (
+        <div className="overflow-hidden rounded-2xl border border-black/5 bg-white shadow-[var(--shadow-card)]">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-black/5 text-xs font-bold uppercase tracking-wide text-[var(--color-ink-muted)]">
+                  <th className="px-4 py-3">Organization / Applicant</th>
+                  <th className="px-4 py-3">Partner Type</th>
+                  <th className="px-4 py-3">Contact</th>
+                  <th className="px-4 py-3">Submitted</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredPartnerApplications.map((application) => {
+                  const answers = application.answers;
+                  const answer = (key: string) => String(answers[key] ?? '—');
+                  return (
+                    <tr key={application.id} className="border-b border-black/5 last:border-0 hover:bg-[var(--color-mist)]/60">
+                      <td className="px-4 py-3">
+                        <p className="font-semibold">{answer('organization_name')}</p>
+                        <p className="text-xs text-[var(--color-ink-muted)]">{answer('applicant_name')}</p>
+                      </td>
+                      <td className="px-4 py-3 text-xs font-semibold">{answer('partner_type').replace(/_/g, ' ')}</td>
+                      <td className="px-4 py-3 text-xs text-[var(--color-ink-soft)]">
+                        <p>{answer('email')}</p>
+                        <p>{answer('mobile')}</p>
+                      </td>
+                      <td className="px-4 py-3 text-xs text-[var(--color-ink-soft)]">
+                        {new Date(application.createdAt).toLocaleString()}
+                      </td>
+                      <td className="px-4 py-3"><StatusBadge status={application.status} /></td>
+                      <td className="px-4 py-3">
+                        <div className="flex justify-end gap-1.5">
+                          <button
+                            onClick={() => setDetailPartner(application)}
+                            className="rounded-lg bg-[var(--color-mist)] px-2.5 py-1.5 text-xs font-semibold hover:text-[var(--color-royal)]"
+                          >
+                            View
+                          </button>
+                          {application.status !== 'APPROVED' ? (
+                            <button
+                              onClick={() => setPartnerStatus(application.id, 'APPROVED')}
+                              disabled={busyId === application.id}
+                              className="rounded-lg bg-[var(--color-primary-light)] p-2 text-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] hover:text-white disabled:opacity-50"
+                              title="Approve partner application"
+                            >
+                              <CheckCircle2 size={15} />
+                            </button>
+                          ) : null}
+                          {application.status !== 'REJECTED' ? (
+                            <button
+                              onClick={() => setPartnerStatus(application.id, 'REJECTED')}
+                              disabled={busyId === application.id}
+                              className="rounded-lg bg-[var(--color-crimson-light)] p-2 text-[var(--color-crimson)] hover:bg-[var(--color-crimson)] hover:text-white disabled:opacity-50"
+                              title="Reject partner application"
+                            >
+                              <XCircle size={15} />
+                            </button>
+                          ) : null}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+                {filteredPartnerApplications.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-12 text-center text-sm text-[var(--color-ink-muted)]">
+                      {partnerApplications.length ? 'No partner applications match your search.' : 'No partner applications yet.'}
+                    </td>
+                  </tr>
+                ) : null}
+              </tbody>
+            </table>
+          </div>
+        </div>
       ) : tab === 'messages' ? (
         <div className="overflow-hidden rounded-2xl border border-black/5 bg-white shadow-[var(--shadow-card)]">
           <div className="overflow-x-auto">
@@ -625,6 +749,48 @@ export function AdminSubmissions() {
               <button
                 onClick={() => setAppStatus(detailApp.id, 'APPROVED')}
                 className="rounded-xl bg-[var(--color-primary)] px-4 py-2 text-sm font-bold text-white"
+              >
+                Approve
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {detailPartner ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-auto rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold">{String(detailPartner.answers.organization_name ?? 'Partner application')}</h2>
+                <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
+                  Submitted {new Date(detailPartner.createdAt).toLocaleString()}
+                </p>
+              </div>
+              <button onClick={() => setDetailPartner(null)} className="rounded-lg bg-[var(--color-mist)] p-2" aria-label="Close partner application">
+                <X size={16} />
+              </button>
+            </div>
+            <dl className="mt-5 grid gap-3 sm:grid-cols-2">
+              {Object.entries(detailPartner.answers).map(([key, value]) => (
+                <div key={key} className="rounded-xl bg-[var(--color-mist)] p-3">
+                  <dt className="text-xs font-semibold capitalize text-[var(--color-ink-muted)]">{key.replace(/_/g, ' ')}</dt>
+                  <dd className="mt-1 whitespace-pre-wrap break-words text-sm">{String(value ?? '—')}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                onClick={() => setPartnerStatus(detailPartner.id, 'REJECTED')}
+                disabled={busyId === detailPartner.id || detailPartner.status === 'REJECTED'}
+                className="rounded-xl bg-[var(--color-crimson-light)] px-4 py-2 text-sm font-bold text-[var(--color-crimson)] disabled:opacity-50"
+              >
+                Reject
+              </button>
+              <button
+                onClick={() => setPartnerStatus(detailPartner.id, 'APPROVED')}
+                disabled={busyId === detailPartner.id || detailPartner.status === 'APPROVED'}
+                className="rounded-xl bg-[var(--color-primary)] px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
               >
                 Approve
               </button>
