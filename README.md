@@ -45,6 +45,12 @@ or an uploaded receipt is sufficient on the donation form; submissions remain
 pending until admin verification. The compact homepage form opens payment details
 before submitting anything.
 
+The website's payment return page is available at `/payment/return` (or
+`/VBT/payment/return` when the configured base path is `/VBT`). Configure the
+gateway's Return URL with the matching absolute website URL. This route displays
+the gateway return outcome but does not verify or authorize transactions; the
+current donation flow remains manual and donations require admin verification.
+
 Membership applications collect the required contact details first and keep
 optional sections expandable. Apply first, wait for approval, then pay through
 `/VBT/donate?fund=membership`; this link preselects **Membership Donation**. The
