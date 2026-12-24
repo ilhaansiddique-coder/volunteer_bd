@@ -3,23 +3,16 @@ import { Icon } from '@/components/icon';
 import { assetUrl } from '@/lib/api';
 import { pickField } from '@/lib/lang';
 import { getServerLang } from '@/lib/server-lang';
-import { getSiteBag, getSiteSettings } from '@/lib/get-site';
+import { getSiteBag } from '@/lib/get-site';
 
 export async function AboutPageContent() {
   const lang = await getServerLang();
   const about = (await getSiteBag()).about;
-  const settings = await getSiteSettings();
 
   const tagline = pickField(lang, about?.taglineEn, about?.taglineBn);
   const title = pickField(lang, about?.titleEn, about?.titleBn);
   const content = pickField(lang, about?.contentEn, about?.contentBn);
   const items = about?.items ?? [];
-
-  const facts = [
-    { label: lang === 'bn' ? 'প্রতিষ্ঠিত' : 'Founded', value: String(settings.founded || 2017) },
-    { label: lang === 'bn' ? 'নিবন্ধন নং' : 'Registration', value: settings.registration || 'S-13111/2019' },
-    { label: lang === 'bn' ? 'সভাপতি / বোর্ড' : 'Leadership', value: settings.chairman || 'Board of Trustees, VBT' },
-  ];
 
   return (
     <>
@@ -40,16 +33,6 @@ export async function AboutPageContent() {
               <p className="mt-5 whitespace-pre-line text-base leading-relaxed text-[var(--color-ink-soft)]">
                 {content}
               </p>
-              <div className="mt-8 grid gap-4 sm:grid-cols-3">
-                {facts.map((fact) => (
-                  <div key={fact.label} className="rounded-2xl bg-[var(--color-mist)] p-5 text-center">
-                    <div className="text-2xl font-bold text-[var(--color-primary)]">{fact.value}</div>
-                    <div className="mt-1 text-xs font-semibold uppercase tracking-wide text-[var(--color-ink-soft)]">
-                      {fact.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
             </div>
             {about?.image ? (
               <div className="overflow-hidden rounded-2xl shadow-[var(--shadow-card)]">

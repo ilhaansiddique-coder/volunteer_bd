@@ -8,7 +8,6 @@ import { VideoSection } from "@/components/home/video-section";
 import { ConnectSection } from "@/components/home/connect-section";
 import { GallerySection } from "@/components/home/gallery-section";
 import { BlogSection } from "@/components/home/blog-section";
-import { NewsletterSection } from "@/components/home/newsletter-section";
 import {
   getActivities,
   getBlogs,
@@ -41,7 +40,6 @@ export default async function HomePage() {
       <ConnectSection connect={connect ?? null} />
       <GallerySection images={gallery.images} />
       <BlogSection posts={blogs} />
-      <NewsletterSection />
     </>
   );
 }

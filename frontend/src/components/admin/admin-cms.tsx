@@ -286,13 +286,13 @@ const MODELS: ModelConfig[] = [
   },
   {
     model: 'Institution',
-    label: 'Institutions',
-    description: 'Partner and sister institutions.',
+    label: 'Partners',
+    description: 'Partner logos shown in the carousel above the website footer.',
     titleKey: 'name',
     subtitleKey: 'website',
     statusKey: 'enabled',
     fields: [
-      { key: 'name', label: 'Institution Name', type: 'text', required: true },
+      { key: 'name', label: 'Partner Name', type: 'text', required: true },
       { key: 'website', label: 'Website URL', type: 'text', required: true },
       { key: 'description', label: 'Description', type: 'textarea' },
       { key: 'logo', label: 'Logo', type: 'image' },

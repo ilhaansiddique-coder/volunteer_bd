@@ -31,7 +31,7 @@ export async function FundsSection({ funds }: { funds: Fund[] }) {
     >
       <div className="container-site relative z-10">
         <SectionHeader
-          title={bn ? "অনুদান তহবিলসমূহ" : "Donation Funds"}
+          title={bn ? "অর্জন ও সাফল্য" : "Achievements & Success Stories"}
           subtitle={
             bn
               ? "সর্বসাধারণের কল্যাণে পরিচালিত আমাদের অনুদান তহবিলসমূহে অংশগ্রহণ করুন"

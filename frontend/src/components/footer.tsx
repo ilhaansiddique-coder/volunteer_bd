@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import { Facebook, Linkedin, Mail, MapPin, Phone, Youtube } from 'lucide-react';
-import { getSiteSettings } from '@/lib/get-site';
+import { getSiteBag } from '@/lib/get-site';
 import { getServerLang } from '@/lib/server-lang';
 import { assetUrl } from '@/lib/api';
+import { PartnerCarousel } from '@/components/partner-carousel';
 
 export async function Footer() {
-  const settings = await getSiteSettings();
-  const lang = await getServerLang();
+  const [bag, lang] = await Promise.all([getSiteBag(), getServerLang()]);
+  const settings = bag.settings?.site ?? {};
   const bn = lang === 'bn';
 
   const siteName = bn
@@ -35,7 +36,9 @@ export async function Footer() {
   ];
 
   return (
-    <footer className="relative overflow-hidden bg-[#062b1a] text-white">
+    <>
+      <PartnerCarousel partners={bag.institutions} lang={lang} />
+      <footer className="relative overflow-hidden bg-[#062b1a] text-white">
       {/* Subtle architectural silhouette along bottom edge */}
       <svg
         aria-hidden="true"
@@ -186,6 +189,7 @@ export async function Footer() {
           </div>
         </div>
       </div>
-    </footer>
+      </footer>
+    </>
   );
 }
