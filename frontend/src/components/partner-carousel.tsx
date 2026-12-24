@@ -25,7 +25,11 @@ export function PartnerCarousel({
 }) {
   const [visibleCount, setVisibleCount] = useState(2);
   const [activeIndex, setActiveIndex] = useState(0);
-  const maxIndex = Math.max(0, partners.length - visibleCount);
+  const maxIndex = Math.max(0, partners.length - 1);
+  const slidePartners =
+    partners.length > 1
+      ? [...partners, ...partners.slice(0, visibleCount)]
+      : partners;
 
   useEffect(() => {
     const tablet = window.matchMedia('(min-width: 640px)');
@@ -103,7 +107,7 @@ export function PartnerCarousel({
                 transform: `translateX(-${activeIndex * (100 / visibleCount)}%)`,
               }}
             >
-              {partners.map((partner) => {
+              {slidePartners.map((partner, index) => {
                 const href = getWebsiteUrl(partner.website);
                 const content = (
                   <div className="flex h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-black/5 bg-white px-3 py-4 text-center shadow-[var(--shadow-card)] transition-shadow hover:shadow-md sm:h-32 sm:gap-3 sm:px-5">
@@ -122,7 +126,7 @@ export function PartnerCarousel({
 
                 return (
                   <div
-                    key={partner.id}
+                    key={`${partner.id}-${index}`}
                     className="min-w-0 flex-[0_0_50%] px-2 sm:flex-[0_0_33.333%] sm:px-3 lg:flex-[0_0_25%]"
                   >
                     {href ? (
