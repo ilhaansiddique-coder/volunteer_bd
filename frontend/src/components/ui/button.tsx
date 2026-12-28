@@ -18,7 +18,7 @@ export function SectionHeader({
   subtitleStyle?: CSSProperties;
 }) {
   return (
-    <div className={cn('mx-auto max-w-2xl text-center', className)}>
+    <div className={cn('mx-auto max-w-4xl text-center', className)}>
       <h2
         className={cn(
           'text-balance text-3xl font-semibold tracking-tight sm:text-4xl',
@@ -31,7 +31,7 @@ export function SectionHeader({
       {subtitle ? (
         <p
           className={cn(
-            'mx-auto mt-3 max-w-xl text-base leading-relaxed',
+            'mx-auto mt-3 max-w-4xl text-base leading-relaxed text-justify',
             light ? 'text-white/70' : 'text-[var(--color-ink-soft)]',
           )}
           style={subtitleStyle}
