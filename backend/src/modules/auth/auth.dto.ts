@@ -18,10 +18,10 @@ export class SignupDto {
   @IsEmail()
   email?: string;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @MaxLength(30)
-  phone!: string;
+  phone?: string;
 
   @IsString()
   @MinLength(6)

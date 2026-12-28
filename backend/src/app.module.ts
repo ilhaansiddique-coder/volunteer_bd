@@ -20,6 +20,7 @@ import { GrantsExpenditureModule } from './modules/grants-expenditure/grants-exp
 import { NoticesModule } from './modules/notices/notices.module';
 import { MediaCoverageModule } from './modules/media-coverage/media-coverage.module';
 import { GalleryModule } from './modules/gallery/gallery.module';
+import { ApprovalsModule } from './modules/approvals/approvals.module';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { GalleryModule } from './modules/gallery/gallery.module';
     NoticesModule,
     MediaCoverageModule,
     GalleryModule,
+    ApprovalsModule,
     AdminModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

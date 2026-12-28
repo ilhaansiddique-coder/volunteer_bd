@@ -123,11 +123,16 @@ export class AuthService {
     };
   }
 
-  async signup(input: { name: string; email?: string; password: string; phone: string }) {
-    const phone = input.phone.trim();
+  async signup(input: { name: string; email?: string; password: string; phone?: string }) {
+    const phone = input.phone?.trim() || null;
     const email = input.email?.trim().toLowerCase() || null;
-    const byPhone = await this.prisma.user.findUnique({ where: { phone } });
-    if (byPhone) throw new ConflictException('An account with this phone number already exists');
+    if (!phone && !email) {
+      throw new BadRequestException('Either a mobile number or an email address is required');
+    }
+    if (phone) {
+      const byPhone = await this.prisma.user.findUnique({ where: { phone } });
+      if (byPhone) throw new ConflictException('An account with this phone number already exists');
+    }
     if (email) {
       const byEmail = await this.prisma.user.findUnique({ where: { email } });
       if (byEmail) throw new ConflictException('An account with this email already exists');

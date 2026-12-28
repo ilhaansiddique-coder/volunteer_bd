@@ -7,6 +7,7 @@ import { FinancialReports } from "@/components/financial-reports";
 import { AnnualReports } from "@/components/annual-reports";
 import { ReportLibrary } from "@/components/report-library";
 import { AlbumGallery } from "@/components/album-gallery";
+import { ApprovalsBoard } from "@/components/approvals-board";
 import { MediaCoverageBoard } from "@/components/media-coverage-board";
 import { NoticesBoard } from "@/components/notices-board";
 import { TransparencyHeader } from "@/components/transparency-layout";
@@ -44,6 +45,7 @@ async function renderNavigationPage({
   if (slug === "career-opportunities") return <CareerCirculars lang={lang} />;
   if (slug === "internship-opportunities") return <CareerCirculars lang={lang} kind="internship" />;
   if (slug === "volunteer-recruitment") return <CareerCirculars lang={lang} kind="volunteer" />;
+  if (slug === "approval-registration") return <ApprovalsBoard lang={lang} />;
   const page = await getNavigationPage(slug);
   if (!page) notFound();
   const title = pickField(lang, page.titleEn, page.titleBn);

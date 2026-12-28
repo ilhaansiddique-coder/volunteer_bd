@@ -39,6 +39,7 @@ const BASE_NAV = [
   { href: '/admin/payments', label: 'Payments', icon: BadgeCheck },
   { href: '/admin/submissions', label: 'Submissions', icon: Inbox },
   { href: '/admin/feedback', label: 'Complaints & Suggestions', icon: MessageSquare },
+  { href: '/admin/approvals', label: 'Approvals & Registration', icon: FileText },
   { href: '/admin/financial-reports', label: 'Financial Reports', icon: FileText },
   { href: '/admin/annual-reports', label: 'Annual Reports', icon: FileText },
   { href: '/admin/grants-expenditure', label: 'Grants & Expenditure', icon: FileText },

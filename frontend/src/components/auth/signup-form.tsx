@@ -20,6 +20,11 @@ export function SignupForm() {
     e.preventDefault();
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
+    if (!data.phone && !data.email) {
+      setState('error');
+      setMessage(bn ? 'মোবাইল নম্বর বা ইমেইল যেকোনো একটি দিন।' : 'Please provide a mobile number or an email address.');
+      return;
+    }
     setState('loading');
     try {
       const res = await clientApi<{ success: boolean; token: string; user: SessionUser }>(
@@ -29,7 +34,7 @@ export function SignupForm() {
           body: JSON.stringify({
             name: data.name,
             email: data.email || undefined,
-            phone: data.phone,
+            phone: data.phone || undefined,
             password: data.password,
           }),
         },
@@ -54,13 +59,16 @@ export function SignupForm() {
           <input name="name" required className="mt-1.5 w-full rounded-xl border border-black/10 px-4 py-3 text-sm font-normal outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]" />
         </label>
         <label className="block text-sm font-semibold">
-          {bn ? 'মোবাইল নম্বর' : 'Mobile number'}
-          <input name="phone" type="tel" required className="mt-1.5 w-full rounded-xl border border-black/10 px-4 py-3 text-sm font-normal outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]" />
+          {bn ? 'মোবাইল নম্বর (ঐচ্ছিক)' : 'Mobile number (optional)'}
+          <input name="phone" type="tel" className="mt-1.5 w-full rounded-xl border border-black/10 px-4 py-3 text-sm font-normal outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]" />
         </label>
         <label className="block text-sm font-semibold">
           {bn ? 'ইমেইল (ঐচ্ছিক)' : 'Email (optional)'}
           <input name="email" type="email" className="mt-1.5 w-full rounded-xl border border-black/10 px-4 py-3 text-sm font-normal outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]" />
         </label>
+        <p className="-mt-2 text-xs text-[var(--color-ink-soft)]">
+          {bn ? 'মোবাইল নম্বর বা ইমেইল — যেকোনো একটি অবশ্যই দিন।' : 'Either a mobile number or an email address is required.'}
+        </p>
         <label className="block text-sm font-semibold">
           {bn ? 'পাসওয়ার্ড' : 'Password'}
           <PasswordInput name="password" required minLength={6} className="mt-1.5 w-full rounded-xl border border-black/10 px-4 py-3 text-sm font-normal outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]" />
