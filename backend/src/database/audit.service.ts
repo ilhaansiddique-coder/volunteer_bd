@@ -241,7 +241,7 @@ export class AuditService {
       historical.push({
         id: `hist-user-${u.id}`,
         timestamp: u.createdAt.toISOString(),
-        actorEmail: u.email || u.phone,
+        actorEmail: u.email || u.phone || u.id,
         actorRole: u.role,
         action: 'ACCOUNT_CREATED',
         targetType: 'User',
