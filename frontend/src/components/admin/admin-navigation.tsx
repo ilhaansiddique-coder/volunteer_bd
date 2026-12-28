@@ -1,4 +1,5 @@
 'use client';
+import { StyledSelect } from '@/components/ui/styled-select';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ExternalLink, LayoutTemplate, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
@@ -444,7 +445,7 @@ export function AdminNavigation() {
                 ) : null}
                 <label className="block text-sm font-semibold">
                   Parent menu
-                  <select
+                  <StyledSelect
                     value={editing.parentId}
                     onChange={(e) => updateForm('parentId', e.target.value)}
                     className="mt-1.5 w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 font-normal"
@@ -461,7 +462,7 @@ export function AdminNavigation() {
                           {item.labelEn}
                         </option>
                       ))}
-                  </select>
+                  </StyledSelect>
                 </label>
                 {!editingIsGroup ? (
                   <label className="block text-sm font-semibold">

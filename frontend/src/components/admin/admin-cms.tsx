@@ -1,4 +1,5 @@
 'use client';
+import { StyledSelect } from '@/components/ui/styled-select';
 
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -196,22 +197,6 @@ const MODELS: ModelConfig[] = [
     ],
   },
   {
-    model: 'GalleryImage',
-    label: 'Gallery',
-    description: 'Photos displayed in the Gallery section and page.',
-    titleKey: 'titleEn',
-    subtitleKey: 'category',
-    statusKey: 'published',
-    fields: [
-      { key: 'titleEn', label: 'Caption (EN)', type: 'text' },
-      { key: 'titleBn', label: 'Caption (BN)', type: 'text' },
-      { key: 'category', label: 'Category', type: 'text', required: true },
-      { key: 'image', label: 'Image', type: 'image', required: true },
-      { key: 'order', label: 'Display Order', type: 'number' },
-      { key: 'published', label: 'Published', type: 'boolean' },
-    ],
-  },
-  {
     model: 'HomeVideo',
     label: 'Videos',
     description: 'Featured YouTube video embedded on the homepage.',
@@ -226,22 +211,6 @@ const MODELS: ModelConfig[] = [
       { key: 'youtubeUrl', label: 'YouTube URL', type: 'text', required: true },
       { key: 'order', label: 'Display Order', type: 'number' },
       { key: 'enabled', label: 'Enabled', type: 'boolean' },
-    ],
-  },
-  {
-    model: 'Notice',
-    label: 'Notices',
-    description: 'Official announcements and public notices.',
-    titleKey: 'titleEn',
-    subtitleKey: 'titleBn',
-    statusKey: 'published',
-    fields: [
-      { key: 'titleEn', label: 'Title (EN)', type: 'text', required: true },
-      { key: 'titleBn', label: 'Title (BN)', type: 'text' },
-      { key: 'contentEn', label: 'Content (EN)', type: 'textarea' },
-      { key: 'contentBn', label: 'Content (BN)', type: 'textarea' },
-      { key: 'publishedAt', label: 'Published Date', type: 'date' },
-      { key: 'published', label: 'Published', type: 'boolean' },
     ],
   },
   {
@@ -713,7 +682,7 @@ export function AdminCms() {
                   return (
                     <label key={f.key} className="block text-sm font-semibold">
                       {f.label}
-                      <select
+                      <StyledSelect
                         value={String(val || '')}
                         onChange={(e) =>
                           setEditing((prev) =>
@@ -727,7 +696,7 @@ export function AdminCms() {
                             {opt}
                           </option>
                         ))}
-                      </select>
+                      </StyledSelect>
                     </label>
                   );
                 }
@@ -992,7 +961,7 @@ function StyleEditor({
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="block text-xs font-semibold">
           Font Family
-          <select
+          <StyledSelect
             value={style.fontFamily || ''}
             onChange={(e) => setKey('fontFamily', e.target.value)}
             className="mt-1 w-full rounded-lg border border-black/10 bg-white px-2.5 py-2 text-xs font-normal outline-none"
@@ -1002,13 +971,13 @@ function StyleEditor({
                 {opt.label}
               </option>
             ))}
-          </select>
+          </StyledSelect>
         </label>
 
         <div className="block text-xs font-semibold">
           <span>Title Text Size</span>
           <div className="mt-1 flex gap-1.5">
-            <select
+            <StyledSelect
               value={TITLE_SIZE_OPTIONS.includes(style.titleSize || '') ? style.titleSize || '' : '__custom'}
               onChange={(e) => {
                 if (e.target.value !== '__custom') setKey('titleSize', e.target.value);
@@ -1023,7 +992,7 @@ function StyleEditor({
               {!TITLE_SIZE_OPTIONS.includes(style.titleSize || '') ? (
                 <option value="__custom">Custom</option>
               ) : null}
-            </select>
+            </StyledSelect>
             <input
               value={style.titleSize || ''}
               onChange={(e) => setKey('titleSize', e.target.value)}
@@ -1036,7 +1005,7 @@ function StyleEditor({
         <div className="block text-xs font-semibold">
           <span>Body Text Size</span>
           <div className="mt-1 flex gap-1.5">
-            <select
+            <StyledSelect
               value={BODY_SIZE_OPTIONS.includes(style.bodySize || '') ? style.bodySize || '' : '__custom'}
               onChange={(e) => {
                 if (e.target.value !== '__custom') setKey('bodySize', e.target.value);
@@ -1051,7 +1020,7 @@ function StyleEditor({
               {!BODY_SIZE_OPTIONS.includes(style.bodySize || '') ? (
                 <option value="__custom">Custom</option>
               ) : null}
-            </select>
+            </StyledSelect>
             <input
               value={style.bodySize || ''}
               onChange={(e) => setKey('bodySize', e.target.value)}

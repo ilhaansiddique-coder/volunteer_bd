@@ -1,4 +1,5 @@
 'use client';
+import { StyledSelect } from '@/components/ui/styled-select';
 
 import { useEffect, useState } from 'react';
 import { Building2, Loader2, Plus, Save, Smartphone, Trash2 } from 'lucide-react';
@@ -169,7 +170,7 @@ export function PaymentAccountsEditor({
             <div key={acc.id} className="space-y-3 rounded-xl border border-black/10 bg-[var(--color-mist)]/40 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/5 pb-2.5">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <select
+                  <StyledSelect
                     value={acc.category}
                     onChange={(e) =>
                       update(idx, { category: e.target.value as PaymentAccountConfig['category'] })
@@ -179,7 +180,7 @@ export function PaymentAccountsEditor({
                     <option value="MOBILE_BANKING">Mobile Banking (MFS)</option>
                     <option value="BANK_TRANSFER">Direct / Real-Time Bank Transfer</option>
                     <option value="CASH">Cash / Office Desk</option>
-                  </select>
+                  </StyledSelect>
                   <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold">
                     <input
                       type="checkbox"

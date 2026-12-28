@@ -370,6 +370,8 @@ export interface PageLayout {
   rows: PageRow[];
   hero?: {
     variant: 'brand' | 'light';
+    titleEn?: string;
+    titleBn?: string;
     subtitleEn: string;
     subtitleBn: string;
   };

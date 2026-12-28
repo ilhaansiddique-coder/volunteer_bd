@@ -1,4 +1,5 @@
 'use client';
+import { StyledSelect } from '@/components/ui/styled-select';
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -265,7 +266,7 @@ export function AdminPayments() {
           ))}
         </div>
 
-        <select
+        <StyledSelect
           value={source}
           onChange={(e) => setSource(e.target.value as SourceFilter)}
           aria-label="Filter payment source"
@@ -275,7 +276,7 @@ export function AdminPayments() {
           <option value="donation">Donations</option>
           <option value="registration">Event Registrations</option>
           <option value="member">Membership Fees</option>
-        </select>
+        </StyledSelect>
 
         <div className="relative min-w-56 flex-1">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-ink-muted)]" />

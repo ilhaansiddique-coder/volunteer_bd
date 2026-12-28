@@ -1,4 +1,5 @@
 'use client';
+import { StyledSelect } from '@/components/ui/styled-select';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -24,6 +25,12 @@ import type {
 
 const EMPTY_LAYOUT: PageLayout = { version: 1, rows: [] };
 const columnSpans = [12, 6, 4, 3] as const;
+const columnLayouts: Record<number, PageColumn['span'][][]> = {
+  1: [[12]],
+  2: [[6, 6], [8, 4], [4, 8], [9, 3], [3, 9]],
+  3: [[4, 4, 4], [6, 3, 3], [3, 6, 3], [3, 3, 6]],
+  4: [[3, 3, 3, 3]],
+};
 const blockTypes = [
   { type: 'heading', label: 'Heading' },
   { type: 'eyebrow', label: 'Small label' },
@@ -382,16 +389,16 @@ function PageBlockEditor({
                   className="mt-1 w-full rounded-lg border border-black/10 px-3 py-2 text-sm font-normal"
                 />
               ) : field.key === 'level' ? (
-                <select
+                <StyledSelect
                   value={block.type === 'heading' ? block.level : 2}
                   onChange={(event) => onChange({ level: Number(event.target.value) as 2 | 3 })}
                   className="mt-1 w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm font-normal"
                 >
                   <option value={2}>Heading 2</option>
                   <option value={3}>Heading 3</option>
-                </select>
+                </StyledSelect>
               ) : field.key === 'mimeType' ? (
-                <select
+                <StyledSelect
                   value={fieldValue(block, field.key) || 'application/pdf'}
                   onChange={(event) => onChange({ mimeType: event.target.value })}
                   className="mt-1 w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm font-normal"
@@ -399,7 +406,7 @@ function PageBlockEditor({
                   {filePreviewTypes.map((option) => (
                     <option key={option.value} value={option.value}>{option.label}</option>
                   ))}
-                </select>
+                </StyledSelect>
               ) : (
                 <input
                   value={fieldValue(block, field.key)}
@@ -449,7 +456,7 @@ function PageBlockEditor({
                 </label>
                 <label className="text-xs font-semibold">
                   Field type
-                  <select
+                  <StyledSelect
                     value={field.type}
                     onChange={(event) => {
                       const type = event.target.value as PageFormField['type'];
@@ -473,7 +480,7 @@ function PageBlockEditor({
                     <option value="tel">Phone</option>
                     <option value="textarea">Long text</option>
                     <option value="select">Dropdown</option>
-                  </select>
+                  </StyledSelect>
                 </label>
                 <label className="text-xs font-semibold">
                   Label (English)
@@ -601,7 +608,7 @@ function PageBlockEditor({
               <div key={`${block.id}-${fact.key}`} className="grid items-end gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
                 <label className="text-xs font-semibold">
                   Data source
-                  <select
+                  <StyledSelect
                     value={fact.key}
                     onChange={(event) => updateSiteFact(index, { key: event.target.value as PageFactKey })}
                     className="mt-1 w-full rounded-lg border border-black/10 bg-white px-2.5 py-2 text-sm font-normal"
@@ -609,7 +616,7 @@ function PageBlockEditor({
                     {aboutFacts
                       .filter((option) => option.key === fact.key || !block.facts.some((entry, entryIndex) => entryIndex !== index && entry.key === option.key))
                       .map((option) => <option key={option.key} value={option.key}>{option.labelEn}</option>)}
-                  </select>
+                  </StyledSelect>
                 </label>
                 <label className="text-xs font-semibold">
                   Label (English)
@@ -656,7 +663,7 @@ export function NavigationPageBuilder({ menuId }: { menuId: string }) {
       setPage(result);
       setSiteFacts(undefined);
       const savedLayout = result.draftLayout ?? result.publishedLayout;
-      setPreview(Boolean(savedLayout || result.slug === 'about-us' || result.bodyEn || result.bodyBn));
+      setPreview(false);
       if (savedLayout) {
         setLayout(savedLayout);
         if (hasSiteFacts(savedLayout)) {
@@ -722,6 +729,7 @@ export function NavigationPageBuilder({ menuId }: { menuId: string }) {
         variant: current.hero?.variant ?? 'brand',
         subtitleEn: current.hero?.subtitleEn ?? '',
         subtitleBn: current.hero?.subtitleBn ?? '',
+        ...current.hero,
         ...patch,
       },
     }));
@@ -740,14 +748,122 @@ export function NavigationPageBuilder({ menuId }: { menuId: string }) {
 
   const resizeRow = (rowId: string, count: number) => {
     updateRow(rowId, (row) => {
-      const blocks = row.columns.flatMap((column) => column.blocks);
+      if (count < 1 || count > 4) return row;
       const columns: PageColumn[] = Array.from({ length: count }, (_, index) => ({
-        id: row.columns[index]?.id ?? createId(),
+        ...(row.columns[index] ?? { id: createId(), blocks: [] }),
         span: columnSpans[count - 1],
-        blocks: blocks.filter((_, blockIndex) => blockIndex % count === index),
       }));
       return { ...row, columns };
     });
+  };
+
+  const addColumn = (row: PageRow) => {
+    if (row.columns.length < 4) resizeRow(row.id, row.columns.length + 1);
+  };
+
+  const removeColumn = (row: PageRow, columnId: string) => {
+    if (row.columns.length <= 1) return;
+    const column = row.columns.find((item) => item.id === columnId);
+    if (column?.blocks.length && !window.confirm('Delete this column and all its content?')) return;
+    updateRow(row.id, (current) => {
+      const columns = current.columns.filter((item) => item.id !== columnId);
+      return { ...current, columns: columns.map((item) => ({ ...item, span: columnSpans[columns.length - 1] })) };
+    });
+  };
+
+  const moveColumn = (rowId: string, columnId: string, direction: number) => {
+    updateRow(rowId, (row) => {
+      const columns = [...row.columns];
+      const index = columns.findIndex((column) => column.id === columnId);
+      const target = index + direction;
+      if (index < 0 || target < 0 || target >= columns.length) return row;
+      [columns[index], columns[target]] = [columns[target], columns[index]];
+      return { ...row, columns };
+    });
+  };
+
+  const setColumnWidths = (rowId: string, widths: PageColumn['span'][]) => {
+    updateRow(rowId, (row) => row.columns.length !== widths.length ? row : ({
+      ...row,
+      columns: row.columns.map((column, index) => ({ ...column, span: widths[index] })),
+    }));
+  };
+
+  const moveRow = (rowId: string, direction: number) => {
+    setLayout((current) => {
+      const index = current.rows.findIndex((row) => row.id === rowId);
+      const target = index + direction;
+      if (index < 0 || target < 0 || target >= current.rows.length) return current;
+      const rows = [...current.rows];
+      [rows[index], rows[target]] = [rows[target], rows[index]];
+      return { ...current, rows };
+    });
+  };
+
+  const duplicateRow = (row: PageRow) => {
+    setLayout((current) => {
+      if (current.rows.length >= 40) return current;
+      const rows = [...current.rows];
+      const copy: PageRow = {
+        ...row,
+        id: createId(),
+        columns: row.columns.map((column) => ({
+          ...column,
+          id: createId(),
+          blocks: column.blocks.map((block) => ({ ...structuredClone(block), id: createId() })),
+        })),
+      };
+      rows.splice(rows.findIndex((item) => item.id === row.id) + 1, 0, copy);
+      return { ...current, rows };
+    });
+  };
+
+  const moveBlock = (rowId: string, columnId: string, blockId: string, direction: number) => {
+    updateRow(rowId, (row) => ({
+      ...row,
+      columns: row.columns.map((column) => {
+        if (column.id !== columnId) return column;
+        const blocks = [...column.blocks];
+        const index = blocks.findIndex((block) => block.id === blockId);
+        const target = index + direction;
+        if (index >= 0 && target >= 0 && target < blocks.length) {
+          [blocks[index], blocks[target]] = [blocks[target], blocks[index]];
+        }
+        return { ...column, blocks };
+      }),
+    }));
+  };
+
+  const transferBlock = (rowId: string, fromId: string, toRowId: string, toId: string, blockId: string) => {
+    setLayout((current) => {
+      const source = current.rows.find((row) => row.id === rowId)?.columns.find((column) => column.id === fromId);
+      const target = current.rows.find((row) => row.id === toRowId)?.columns.find((column) => column.id === toId);
+      const block = source?.blocks.find((item) => item.id === blockId);
+      if (!block || !target || target.blocks.length >= 20 || (rowId === toRowId && fromId === toId)) return current;
+      return {
+        ...current,
+        rows: current.rows.map((row) => ({
+          ...row,
+          columns: row.columns.map((column) => row.id === rowId && column.id === fromId
+            ? { ...column, blocks: column.blocks.filter((item) => item.id !== blockId) }
+            : row.id === toRowId && column.id === toId ? { ...column, blocks: [...column.blocks, block] } : column),
+        })),
+      };
+    });
+  };
+
+  const duplicateBlock = (rowId: string, columnId: string, blockId: string) => {
+    updateRow(rowId, (row) => ({
+      ...row,
+      columns: row.columns.map((column) => {
+        if (column.id !== columnId || column.blocks.length >= 20) return column;
+        const index = column.blocks.findIndex((block) => block.id === blockId);
+        if (index < 0) return column;
+        const blocks = [...column.blocks];
+        blocks.splice(index + 1, 0, { ...structuredClone(blocks[index]), id: createId() });
+        return { ...column, blocks };
+      }),
+    }));
   };
 
   const saveDraft = async () => {
@@ -849,15 +965,23 @@ export function NavigationPageBuilder({ menuId }: { menuId: string }) {
             <h2 className="font-bold">Page header</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <label className="text-xs font-semibold">
+                Page title (English)
+                <input value={layout.hero?.titleEn ?? ''} placeholder={page.titleEn} onChange={(event) => updateHero({ titleEn: event.target.value })} maxLength={500} className="mt-1 w-full rounded-lg border border-black/10 px-3 py-2 text-sm font-normal" />
+              </label>
+              <label className="text-xs font-semibold">
+                Page title (Bangla)
+                <input value={layout.hero?.titleBn ?? ''} placeholder={page.titleBn || page.titleEn} onChange={(event) => updateHero({ titleBn: event.target.value })} maxLength={500} className="mt-1 w-full rounded-lg border border-black/10 px-3 py-2 text-sm font-normal" />
+              </label>
+              <label className="text-xs font-semibold">
                 Header style
-                <select
+                <StyledSelect
                   value={layout.hero?.variant ?? 'brand'}
                   onChange={(event) => updateHero({ variant: event.target.value as 'brand' | 'light' })}
                   className="mt-1 w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm font-normal"
                 >
                   <option value="brand">Brand background</option>
                   <option value="light">Light gradient</option>
-                </select>
+                </StyledSelect>
               </label>
               <label className="text-xs font-semibold">
                 Subtitle (English)
@@ -878,10 +1002,11 @@ export function NavigationPageBuilder({ menuId }: { menuId: string }) {
                 <button
                   key={count}
                   type="button"
+                  disabled={layout.rows.length >= 40}
                   onClick={() => setLayout((current) => ({ ...current, rows: [...current.rows, emptyRow(count)] }))}
-                  className="inline-flex items-center gap-2 rounded-lg border border-black/10 px-3 py-2 text-sm font-semibold hover:bg-[var(--color-mist)]"
+                  className="inline-flex items-center gap-2 rounded-lg border border-black/10 px-3 py-2 text-sm font-semibold hover:bg-[var(--color-mist)] disabled:opacity-30"
                 >
-                  <Plus size={14} /> {count} {count === 1 ? 'column' : 'columns'}
+                  <Plus size={14} /> Add row with {count} {count === 1 ? 'column' : 'columns'}
                 </button>
               ))}
             </div>
@@ -895,9 +1020,12 @@ export function NavigationPageBuilder({ menuId }: { menuId: string }) {
                   <p className="text-xs text-[var(--color-ink-muted)]">{row.columns.length} responsive {row.columns.length === 1 ? 'column' : 'columns'}</p>
                 </div>
                 <div className="flex items-center gap-2">
+                  <button type="button" disabled={rowIndex === 0} onClick={() => moveRow(row.id, -1)} aria-label="Move row up" className="rounded-lg border border-black/10 p-2 disabled:opacity-30"><ArrowUp size={15} /></button>
+                  <button type="button" disabled={rowIndex === layout.rows.length - 1} onClick={() => moveRow(row.id, 1)} aria-label="Move row down" className="rounded-lg border border-black/10 p-2 disabled:opacity-30"><ArrowDown size={15} /></button>
+                  <button type="button" disabled={layout.rows.length >= 40} onClick={() => duplicateRow(row)} className="rounded-lg border border-black/10 px-3 py-2 text-xs font-semibold disabled:opacity-30">Duplicate row</button>
                   <label className="text-xs font-semibold">
                     Spacing
-                    <select
+                    <StyledSelect
                       value={row.gap ?? 'normal'}
                       onChange={(event) => updateRow(row.id, (currentRow) => ({
                         ...currentRow,
@@ -907,19 +1035,27 @@ export function NavigationPageBuilder({ menuId }: { menuId: string }) {
                     >
                       <option value="normal">Normal</option>
                       <option value="wide">Wide</option>
-                    </select>
+                    </StyledSelect>
                   </label>
                   <label className="text-xs font-semibold">
-                    Columns
-                    <select
-                      value={row.columns.length}
-                      onChange={(event) => resizeRow(row.id, Number(event.target.value))}
+                    Widths
+                    <StyledSelect
+                      value={row.columns.map((column) => column.span).join(',')}
+                      onChange={(event) => setColumnWidths(row.id, event.target.value.split(',').map(Number) as PageColumn['span'][])}
                       className="ml-2 rounded-lg border border-black/10 bg-white px-2 py-1.5"
                     >
-                      {[1, 2, 3, 4].map((count) => <option key={count} value={count}>{count}</option>)}
-                    </select>
+                      {columnLayouts[row.columns.length].map((widths) => (
+                        <option key={widths.join(',')} value={widths.join(',')}>{widths.join(' / ')}</option>
+                      ))}
+                    </StyledSelect>
                   </label>
-                  <button type="button" onClick={() => setLayout((current) => ({ ...current, rows: current.rows.filter((item) => item.id !== row.id) }))} aria-label="Remove row" className="rounded-lg p-2 text-[var(--color-crimson)] hover:bg-[var(--color-crimson-light)]">
+                  <button type="button" disabled={row.columns.length >= 4} onClick={() => addColumn(row)} className="rounded-lg bg-[var(--color-primary)] px-3 py-2 text-xs font-bold text-white disabled:opacity-30">
+                    + Add column
+                  </button>
+                  <button type="button" onClick={() => {
+                    if (row.columns.some((column) => column.blocks.length) && !window.confirm('Delete this row and all its content?')) return;
+                    setLayout((current) => ({ ...current, rows: current.rows.filter((item) => item.id !== row.id) }));
+                  }} aria-label="Delete row" className="rounded-lg p-2 text-[var(--color-crimson)] hover:bg-[var(--color-crimson-light)]">
                     <Trash2 size={15} />
                   </button>
                 </div>
@@ -927,26 +1063,55 @@ export function NavigationPageBuilder({ menuId }: { menuId: string }) {
               <div className="grid gap-4 xl:grid-cols-2">
                 {row.columns.map((column, columnIndex) => (
                   <div key={column.id} className="min-w-0 rounded-xl border border-black/10 bg-white p-3">
-                    <h3 className="mb-3 text-sm font-bold">Column {columnIndex + 1} <span className="font-normal text-[var(--color-ink-muted)]">({column.span}/12)</span></h3>
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-sm font-bold">Column {columnIndex + 1} <span className="font-normal text-[var(--color-ink-muted)]">({column.span}/12)</span></h3>
+                      <div className="flex items-center gap-1">
+                        <button type="button" disabled={columnIndex === 0} onClick={() => moveColumn(row.id, column.id, -1)} aria-label="Move column left" className="rounded px-2 py-1 text-xs disabled:opacity-30">←</button>
+                        <button type="button" disabled={columnIndex === row.columns.length - 1} onClick={() => moveColumn(row.id, column.id, 1)} aria-label="Move column right" className="rounded px-2 py-1 text-xs disabled:opacity-30">→</button>
+                        <button type="button" disabled={row.columns.length === 1} onClick={() => removeColumn(row, column.id)} className="rounded-lg px-2 py-1 text-xs font-semibold text-[var(--color-crimson)] disabled:opacity-30">Delete column</button>
+                      </div>
+                    </div>
                     <div className="space-y-3">
-                      {column.blocks.map((block) => (
+                      {column.blocks.map((block, blockIndex) => (
+                        <div key={block.id} className="rounded-xl border border-black/10 p-2">
+                        <div className="mb-2 flex flex-wrap items-center gap-2">
+                          <button type="button" disabled={blockIndex === 0} onClick={() => moveBlock(row.id, column.id, block.id, -1)} aria-label="Move block up" className="rounded p-1 disabled:opacity-30"><ArrowUp size={14} /></button>
+                          <button type="button" disabled={blockIndex === column.blocks.length - 1} onClick={() => moveBlock(row.id, column.id, block.id, 1)} aria-label="Move block down" className="rounded p-1 disabled:opacity-30"><ArrowDown size={14} /></button>
+                          <button type="button" disabled={column.blocks.length >= 20} onClick={() => duplicateBlock(row.id, column.id, block.id)} className="rounded px-2 py-1 text-xs font-semibold disabled:opacity-30">Duplicate</button>
+                          {layout.rows.length > 1 || row.columns.length > 1 ? (
+                            <StyledSelect aria-label="Move block to row and column" value="" onChange={(event) => {
+                              const [targetRow, targetColumn] = JSON.parse(event.target.value) as [string, string];
+                              transferBlock(row.id, column.id, targetRow, targetColumn, block.id);
+                            }} className="rounded border border-black/10 bg-white px-2 py-1 text-xs">
+                              <option value="" disabled>Move to column</option>
+                              {layout.rows.map((targetRow, ri) => targetRow.columns.map((target, ci) =>
+                                (targetRow.id !== row.id || target.id !== column.id) && (
+                                  <option key={JSON.stringify([targetRow.id, target.id])} value={JSON.stringify([targetRow.id, target.id])} disabled={target.blocks.length >= 20}>Row {ri + 1}, column {ci + 1}</option>
+                                ),
+                              ))}
+                            </StyledSelect>
+                          ) : null}
+                        </div>
                         <PageBlockEditor
-                          key={block.id}
                           block={block}
                           onChange={(patch) => updateBlock(row.id, column.id, block.id, patch)}
-                          onRemove={() => updateRow(row.id, (currentRow) => ({
+                          onRemove={() => {
+                            if (!window.confirm('Delete this content block?')) return;
+                            updateRow(row.id, (currentRow) => ({
                             ...currentRow,
                             columns: currentRow.columns.map((currentColumn) => currentColumn.id === column.id
                               ? { ...currentColumn, blocks: currentColumn.blocks.filter((item) => item.id !== block.id) }
                               : currentColumn),
-                          }))}
+                            }));
+                          }}
                         />
+                        </div>
                       ))}
                     </div>
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <FilePlus2 size={15} className="text-[var(--color-ink-muted)]" />
                       {blockTypes.map(({ type, label }) => (
-                        <button key={type} type="button" onClick={() => addBlock(row.id, column.id, type)} className="rounded-lg border border-black/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-[var(--color-mist)]">
+                        <button key={type} type="button" disabled={column.blocks.length >= 20} onClick={() => addBlock(row.id, column.id, type)} className="rounded-lg border border-black/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-[var(--color-mist)] disabled:opacity-30">
                           + {label}
                         </button>
                       ))}
@@ -963,25 +1128,14 @@ export function NavigationPageBuilder({ menuId }: { menuId: string }) {
             </div>
           ) : null}
 
-          {layout.rows.length > 1 ? (
-            <div className="flex flex-wrap gap-2">
-              {layout.rows.map((row, index) => (
-                <div key={row.id} className="flex items-center gap-1 rounded-lg border border-black/10 bg-white px-2 py-1">
-                  <span className="text-xs font-semibold">Row {index + 1}</span>
-                  <button type="button" disabled={index === 0} onClick={() => setLayout((current) => {
-                    const rows = [...current.rows];
-                    [rows[index - 1], rows[index]] = [rows[index], rows[index - 1]];
-                    return { ...current, rows };
-                  })} aria-label={`Move row ${index + 1} up`} className="rounded p-1 disabled:opacity-30"><ArrowUp size={13} /></button>
-                  <button type="button" disabled={index === layout.rows.length - 1} onClick={() => setLayout((current) => {
-                    const rows = [...current.rows];
-                    [rows[index], rows[index + 1]] = [rows[index + 1], rows[index]];
-                    return { ...current, rows };
-                  })} aria-label={`Move row ${index + 1} down`} className="rounded p-1 disabled:opacity-30"><ArrowDown size={13} /></button>
-                </div>
-              ))}
-            </div>
-          ) : null}
+          <button
+            type="button"
+            disabled={layout.rows.length >= 40}
+            onClick={() => setLayout((current) => ({ ...current, rows: [...current.rows, emptyRow(1)] }))}
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--color-primary)] px-4 py-4 text-sm font-bold text-[var(--color-primary)] disabled:opacity-30"
+          >
+            <Plus size={16} /> Add row
+          </button>
         </>
       )}
     </div>

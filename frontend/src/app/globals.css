@@ -169,6 +169,134 @@
 }
 
 @layer components {
+  .transparency-shell {
+    width: 100%;
+    max-width: 1600px;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 3vw, 3rem);
+  }
+
+  .transparency-hero {
+    background: linear-gradient(115deg, #edf6ef, #f7faf6 58%, #fff9e9);
+    border-bottom: 1px solid #dce8df;
+    padding-block: 6.5rem 1.75rem;
+  }
+  .transparency-hero h1 {
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-weight: 750;
+    letter-spacing: -0.035em;
+  }
+  .transparency-eyebrow {
+    color: var(--color-primary-dark);
+    font-size: .75rem;
+    font-weight: 750;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: .4rem;
+  }
+  .transparency-subtitle {
+    color: #52655c;
+    max-width: 65rem;
+    margin-top: .55rem;
+    line-height: 1.55;
+  }
+  .transparency-content {
+    padding-block: clamp(1rem, 2vw, 1.75rem);
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+  .transparency-filters {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) repeat(2, minmax(9rem, 13rem)) auto;
+    align-items: end;
+    gap: .75rem;
+    border: 1px solid #dce7df;
+    background: #f8fbf8;
+    border-radius: 1rem;
+    padding: .85rem 1rem;
+  }
+  .transparency-filters > label { min-width: 0; }
+  .transparency-filters button[type="submit"] { min-height: 2.75rem; }
+  .transparency-table-wrap {
+    border: 1px solid #dce6df;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: white;
+    box-shadow: 0 3px 14px rgba(24, 64, 39, .045);
+  }
+  .transparency-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: .9rem;
+  }
+  .transparency-table th, .transparency-table td {
+    padding: .85rem clamp(.75rem, 1.4vw, 1.5rem);
+    vertical-align: middle;
+  }
+  .transparency-table th {
+    background: #eaf3ec;
+    color: #28533a;
+    font-size: .78rem;
+    font-weight: 750;
+    letter-spacing: .025em;
+  }
+  .transparency-table th:nth-child(1) { width: 48%; }
+  .transparency-table th:nth-child(2) { width: 17%; }
+  .transparency-table th:nth-child(3) { width: 13%; }
+  .transparency-table th:nth-child(4) { width: 22%; }
+  .transparency-table tbody tr { border-top: 1px solid #e5ece6; }
+  .transparency-table tbody tr:nth-child(even) { background: #fafcf9; }
+  .transparency-table tbody tr:hover { background: #f2f8f2; }
+  .transparency-cell { min-width: 0; overflow-wrap: anywhere; }
+  .transparency-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+  .transparency-actions a {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .48rem .75rem;
+    border-radius: .65rem;
+    font-size: .8rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .transparency-actions a:focus-visible { outline: 2px solid #087f42; outline-offset: 3px; }
+  .transparency-cms .transparency-cms-row {
+    padding-block: 1rem;
+    border-bottom: 1px solid #e0e9e1;
+  }
+  .transparency-cms .transparency-cms-row:first-child { padding-top: 0; }
+  .transparency-cms-copy { display: grid; gap: .75rem; margin-bottom: 1rem; }
+  .transparency-cms-copy:last-child { margin-bottom: 0; }
+
+  @media (max-width: 900px) {
+    .transparency-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .transparency-table th:nth-child(1) { width: 40%; }
+    .transparency-table th:nth-child(2) { width: 18%; }
+    .transparency-table th:nth-child(3) { width: 15%; }
+    .transparency-table th:nth-child(4) { width: 27%; }
+  }
+  @media (max-width: 640px) {
+    .transparency-hero { padding-block: 5.75rem 1.15rem; }
+    .transparency-filters { grid-template-columns: 1fr; }
+    .transparency-table-wrap { border: 0; box-shadow: none; background: transparent; overflow: visible; }
+    .transparency-table, .transparency-table tbody, .transparency-table tr, .transparency-table td { display: block; width: 100%; }
+    .transparency-table thead { display: none; }
+    .transparency-table tbody { display: grid; gap: .75rem; }
+    .transparency-table tbody tr { border: 1px solid #dce6df; border-radius: .9rem; padding: .8rem; background: white; }
+    .transparency-table td { padding: .3rem 0; }
+    .transparency-table td:not(:first-child)::before {
+      content: attr(data-label);
+      display: block;
+      font-size: .7rem;
+      color: #52655c;
+      font-weight: 700;
+      margin-bottom: .15rem;
+    }
+  }
+
   .container-site {
     width: 100%;
     max-width: 1320px;

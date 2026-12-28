@@ -40,8 +40,10 @@ export class SigninDto {
 }
 
 export class ForgotPasswordDto {
-  @IsEmail()
-  email!: string;
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(254)
+  identifier!: string;
 }
 
 export class ResetPasswordDto {

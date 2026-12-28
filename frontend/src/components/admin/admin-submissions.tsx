@@ -1,4 +1,5 @@
 'use client';
+import { StyledSelect } from '@/components/ui/styled-select';
 
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -369,7 +370,7 @@ export function AdminSubmissions() {
                     </td>
                     <td className="px-4 py-3 font-bold">৳{Number(d.amount).toLocaleString()}</td>
                     <td className="px-4 py-3">
-                      <select
+                      <StyledSelect
                         value={selectedFundById[d.id] ?? ''}
                         onChange={(e) =>
                           setSelectedFundById((m) => ({ ...m, [d.id]: e.target.value }))
@@ -382,7 +383,7 @@ export function AdminSubmissions() {
                             {f.titleEn}
                           </option>
                         ))}
-                      </select>
+                      </StyledSelect>
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={d.status} />

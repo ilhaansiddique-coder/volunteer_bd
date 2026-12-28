@@ -1,21 +1,69 @@
 import { notFound } from "next/navigation";
 import { BlogPostGrid } from "@/components/blog/blog-post-grid";
 import { AboutPageContent } from "@/components/about-page-content";
+import { CareerCirculars } from "@/components/career-circulars";
+import { FeedbackPage } from "@/components/feedback-page";
+import { FinancialReports } from "@/components/financial-reports";
+import { AnnualReports } from "@/components/annual-reports";
+import { ReportLibrary } from "@/components/report-library";
+import { AlbumGallery } from "@/components/album-gallery";
+import { MediaCoverageBoard } from "@/components/media-coverage-board";
+import { NoticesBoard } from "@/components/notices-board";
+import { TransparencyHeader } from "@/components/transparency-layout";
 import { PageHero } from "@/components/page-hero";
 import { PageLayoutCanvas } from "@/components/page-layout-canvas";
 import { getBlogs, getNavigationPage, getSiteSettings } from "@/lib/get-site";
 import { pickField } from "@/lib/lang";
 import { getServerLang } from "@/lib/server-lang";
 
-export default async function NavigationPageRoute({
+type RouteProps = { params: Promise<{ slug: string }> };
+
+export default async function NavigationPageRoute(props: RouteProps) {
+  const { slug } = await props.params;
+  if (slug === "policies-guidelines") {
+    const [content, lang] = await Promise.all([renderNavigationPage(props), getServerLang()]);
+    return <>{content}<FinancialReports lang={lang} embedded /></>;
+  }
+  return renderNavigationPage(props);
+}
+
+async function renderNavigationPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const [{ slug }, lang] = await Promise.all([params, getServerLang()]);
+  if (slug === "photo-gallery") return <AlbumGallery key="media" lang={lang} />;
+  if (slug === "video-gallery") return <AlbumGallery key="video" lang={lang} initialType="video" />;
+  if (slug === "media-coverage") return <MediaCoverageBoard lang={lang} />;
+  if (slug === "notices") return <NoticesBoard lang={lang} />;
+  if (slug === "donations-expenditure") return <ReportLibrary lang={lang} kind="grants" />;
+  if (slug === "annual-activity-reports") return <AnnualReports lang={lang} />;
+  if (slug === "financial-reports") return <FinancialReports lang={lang} />;
+  if (slug === "complaints-suggestions") return <FeedbackPage lang={lang} />;
+  if (slug === "career-opportunities") return <CareerCirculars lang={lang} />;
+  if (slug === "internship-opportunities") return <CareerCirculars lang={lang} kind="internship" />;
+  if (slug === "volunteer-recruitment") return <CareerCirculars lang={lang} kind="volunteer" />;
   const page = await getNavigationPage(slug);
   if (!page) notFound();
   const title = pickField(lang, page.titleEn, page.titleBn);
+  const compact = slug === "policies-guidelines";
+  if (compact) {
+    if (page.publishedLayout) {
+      const usesSiteFacts = page.publishedLayout.rows.some((row) =>
+        row.columns.some((column) => column.blocks.some((block) => block.type === "site-facts")),
+      );
+      return <PageLayoutCanvas layout={page.publishedLayout} title={title} lang={lang} pageSlug={slug}
+        siteFacts={usesSiteFacts ? await getSiteSettings() : undefined} compact />;
+    }
+    const body = pickField(lang, page.bodyEn, page.bodyBn);
+    return <>
+      <TransparencyHeader title={title} eyebrow={lang === 'bn' ? 'স্বচ্ছতা ও জবাবদিহিতা' : 'Transparency & Accountability'} />
+      {body && <section className="transparency-shell transparency-content">
+        <div className="transparency-cms-row whitespace-pre-line leading-relaxed text-[var(--color-ink-soft)]">{body}</div>
+      </section>}
+    </>;
+  }
 
   if (slug === "blog-articles") {
     const posts = await getBlogs();

@@ -12,6 +12,14 @@ import { LandingModule } from './modules/landing/landing.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { HealthModule } from './modules/health/health.module';
 import { NavigationModule } from './modules/navigation/navigation.module';
+import { CircularsModule } from './modules/circulars/circulars.module';
+import { FeedbackModule } from './modules/feedback/feedback.module';
+import { FinancialReportsModule } from './modules/financial-reports/financial-reports.module';
+import { AnnualReportsModule } from './modules/annual-reports/annual-reports.module';
+import { GrantsExpenditureModule } from './modules/grants-expenditure/grants-expenditure.module';
+import { NoticesModule } from './modules/notices/notices.module';
+import { MediaCoverageModule } from './modules/media-coverage/media-coverage.module';
+import { GalleryModule } from './modules/gallery/gallery.module';
 
 @Module({
   imports: [
@@ -27,6 +35,14 @@ import { NavigationModule } from './modules/navigation/navigation.module';
     LandingModule,
     // Must precede AdminModule's generic /admin/:model routes.
     NavigationModule,
+    CircularsModule,
+    FeedbackModule,
+    FinancialReportsModule,
+    AnnualReportsModule,
+    GrantsExpenditureModule,
+    NoticesModule,
+    MediaCoverageModule,
+    GalleryModule,
     AdminModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

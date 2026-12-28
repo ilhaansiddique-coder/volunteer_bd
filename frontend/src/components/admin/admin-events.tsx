@@ -1,4 +1,5 @@
 'use client';
+import { StyledSelect } from '@/components/ui/styled-select';
 
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -830,7 +831,7 @@ export function AdminEvents() {
                     <div className="grid gap-3 sm:grid-cols-3">
                       <div className="text-xs font-semibold">
                         <span>Font Family</span>
-                        <select
+                        <StyledSelect
                           value={editing.style.fontFamily || ''}
                           onChange={(e) => setStyleKey('fontFamily', e.target.value)}
                           className="mt-1 w-full rounded-lg border border-black/10 bg-white px-2.5 py-2 text-xs font-normal"
@@ -840,11 +841,11 @@ export function AdminEvents() {
                               {o.label}
                             </option>
                           ))}
-                        </select>
+                        </StyledSelect>
                       </div>
                       <div className="text-xs font-semibold">
                         <span>Title Size</span>
-                        <select
+                        <StyledSelect
                           value={editing.style.titleSize || ''}
                           onChange={(e) => setStyleKey('titleSize', e.target.value)}
                           className="mt-1 w-full rounded-lg border border-black/10 bg-white px-2.5 py-2 text-xs font-normal"
@@ -854,11 +855,11 @@ export function AdminEvents() {
                               {s || 'Default'}
                             </option>
                           ))}
-                        </select>
+                        </StyledSelect>
                       </div>
                       <div className="text-xs font-semibold">
                         <span>Body Size</span>
-                        <select
+                        <StyledSelect
                           value={editing.style.bodySize || ''}
                           onChange={(e) => setStyleKey('bodySize', e.target.value)}
                           className="mt-1 w-full rounded-lg border border-black/10 bg-white px-2.5 py-2 text-xs font-normal"
@@ -868,7 +869,7 @@ export function AdminEvents() {
                               {s || 'Default'}
                             </option>
                           ))}
-                        </select>
+                        </StyledSelect>
                       </div>
                     </div>
                     <div className="grid gap-3 sm:grid-cols-4">
@@ -904,7 +905,7 @@ export function AdminEvents() {
                     </label>
                     <label className="block text-sm font-semibold">
                       Timezone
-                      <select
+                      <StyledSelect
                         value={editing.timezone}
                         onChange={(e) => set('timezone', e.target.value)}
                         className="mt-1.5 w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm font-normal"
@@ -914,7 +915,7 @@ export function AdminEvents() {
                         <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
                         <option value="Europe/London">Europe/London</option>
                         <option value="America/New_York">America/New_York</option>
-                      </select>
+                      </StyledSelect>
                     </label>
                   </div>
 

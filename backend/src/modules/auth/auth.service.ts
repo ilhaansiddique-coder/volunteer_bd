@@ -30,7 +30,7 @@ function serializeUserProfile(user: {
   id: string;
   email: string | null;
   name: string;
-  phone: string;
+  phone: string | null;
   role: string;
   fatherName: string | null;
   motherName: string | null;
@@ -87,6 +87,7 @@ export interface AuthResult {
 export interface ResetResult {
   success: boolean;
   resetToken?: string;
+  resetEmail?: string;
   expiresAt?: string;
   delivery?: 'dev' | 'email';
   message?: string;
@@ -147,9 +148,21 @@ export class AuthService {
 
   async signin(input: { identifier: string; password: string }) {
     const identifier = input.identifier.trim();
-    const user = identifier.includes('@')
+    let user = identifier.includes('@')
       ? await this.prisma.user.findUnique({ where: { email: identifier.toLowerCase() } })
       : await this.prisma.user.findUnique({ where: { phone: identifier } });
+
+    // Fall back to member ID lookup if phone lookup found nothing
+    if (!user && !identifier.includes('@')) {
+      const member = await this.prisma.member.findUnique({
+        where: { memberId: identifier },
+        select: { userId: true },
+      });
+      if (member?.userId) {
+        user = await this.prisma.user.findUnique({ where: { id: member.userId } });
+      }
+    }
+
     if (!user || !(await bcrypt.compare(input.password, user.passwordHash))) {
       throw new BadRequestException('Invalid credentials');
     }
@@ -157,7 +170,7 @@ export class AuthService {
     return { ...this.toResult(user), token };
   }
 
-  async forgotPassword(emailAddress: string): Promise<ResetResult> {
+  async forgotPassword(identifier: string): Promise<ResetResult> {
     const smtpHost = this.configService.getOrNull('SMTP_HOST')?.trim() || '';
     const smtpUser = this.configService.getOrNull('SMTP_USER')?.trim() || '';
     const smtpPass = this.configService.getOrNull('SMTP_PASS') || '';
@@ -184,14 +197,28 @@ export class AuthService {
         )
       : null;
 
-    const email = emailAddress.toLowerCase();
-    const user = await this.prisma.user.findUnique({ where: { email } });
+    const contact = identifier.trim();
+    let user = contact.includes('@')
+      ? await this.prisma.user.findUnique({ where: { email: contact.toLowerCase() } })
+      : await this.prisma.user.findUnique({ where: { phone: contact } });
+
+    // Fall back to member ID lookup
+    if (!user && !contact.includes('@')) {
+      const member = await this.prisma.member.findUnique({
+        where: { memberId: contact },
+        select: { userId: true },
+      });
+      if (member?.userId) {
+        user = await this.prisma.user.findUnique({ where: { id: member.userId } });
+      }
+    }
     const result: ResetResult = { success: true };
-    if (!user) {
+    if (!user?.email) {
       result.message =
-        'If an account exists for that email, a password reset link will be sent.';
+        'If the account has a recovery email, a reset link will be sent there. Phone-only accounts need to contact support to add a recovery email.';
       return result;
     }
+    const email = user.email.toLowerCase();
     const resetToken = randomBytes(32).toString('hex');
     const tokenHash = createHash('sha256').update(resetToken).digest('hex');
     const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
@@ -233,6 +260,7 @@ export class AuthService {
       result.expiresAt = expiresAt.toISOString();
       result.message =
         'No SMTP configured — returning the reset token directly (dev mode).';
+      result.resetEmail = email;
     }
     return result;
   }

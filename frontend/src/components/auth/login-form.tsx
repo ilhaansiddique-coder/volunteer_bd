@@ -42,7 +42,7 @@ export function LoginForm() {
       </p>
       <div className="mt-6 space-y-4">
         <label className="block text-sm font-semibold">
-          {bn ? 'মোবাইল বা ইমেইল' : 'Mobile or Email'}
+          {bn ? 'সদস্য আইডি, মোবাইল বা ইমেইল' : 'Member ID, Mobile or Email'}
           <input name="identifier" required className="mt-1.5 w-full rounded-xl border border-black/10 px-4 py-3 text-sm font-normal outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]" />
         </label>
         <label className="block text-sm font-semibold">
@@ -65,9 +65,9 @@ export function LoginForm() {
       </button>
       {message ? <p className="mt-4 text-sm text-[var(--color-crimson)]">{message}</p> : null}
       <p className="mt-6 text-center text-sm text-[var(--color-ink-soft)]">
-        {bn ? 'একাউন্ট নেই?' : 'No account yet?'}{' '}
-        <Link href="/signup" className="font-semibold text-[var(--color-royal)] hover:underline">
-          {bn ? 'সাইন আপ করুন' : 'Sign up'}
+        {bn ? 'সদস্য হতে চান?' : 'Want to become a member?'}{' '}
+        <Link href="/membership" className="font-semibold text-[var(--color-royal)] hover:underline">
+          {bn ? 'আবেদন করুন' : 'Apply here'}
         </Link>
       </p>
     </form>

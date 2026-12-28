@@ -1,4 +1,5 @@
 'use client';
+import { StyledSelect } from '@/components/ui/styled-select';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Loader2, MessageSquare, Trash2 } from 'lucide-react';
@@ -75,7 +76,7 @@ export function AdminMemberChat() {
         </div>
         <label className="text-xs font-semibold">
           Category
-          <select
+          <StyledSelect
             value={category}
             onChange={(event) => setCategory(event.target.value)}
             className="ml-2 rounded-xl border border-black/10 bg-white px-3 py-2 text-sm"
@@ -84,7 +85,7 @@ export function AdminMemberChat() {
             {categories.map((item) => (
               <option key={item.category} value={item.category}>{item.labelEn}</option>
             ))}
-          </select>
+          </StyledSelect>
         </label>
       </header>
 

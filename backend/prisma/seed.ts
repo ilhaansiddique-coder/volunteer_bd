@@ -1,6 +1,7 @@
 import { PrismaClient, Prisma, ProductType } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import partnerApplicationLayout from './partner-application-layout.json';
+import visionMissionObjectivesLayout from './vision-mission-objectives-layout.json';
 
 const prisma = new PrismaClient();
 
@@ -432,6 +433,8 @@ async function main() {
 
   // About section
   const aboutSectionId = 'about-default';
+  const aboutContentEn = "Volunteer Bangladesh began its journey on October 5, 2012, through the voluntary participation of a group of young individuals inspired by a strong commitment to social service, moral values, and patriotism.\n\nSince its inception, the organization has been actively conducting social awareness campaigns and humanitarian initiatives across different parts of Bangladesh. Within a short period, Volunteer Bangladesh earned the trust and appreciation of people and established itself as a recognized platform for social engagement.\n\nInspired by its initiatives, thousands of young people and working professionals across the country have become actively involved in social development activities. Today, a large community of people from Bangladesh and abroad are working together to achieve the vision and objectives of Volunteer Bangladesh, united by the shared aspiration of building a developed, compassionate, and prosperous Bangladesh.\n\nThe organization is now officially registered under the name “Volunteer Bangladesh Trust.” All future activities and initiatives of the organization will be conducted under the management and authority of Volunteer Bangladesh Trust.";
+  const aboutContentBn = "সমাজসেবার অঙ্গীকারে উজ্জীবিত, বিবেকবান ও দেশপ্রেমে উদ্বুদ্ধ কয়েকজন তরুণের স্বতঃস্ফূর্ত অংশগ্রহণে ২০১২ সালের ৫ অক্টোবর যাত্রা শুরু করে “ভলান্টিয়ার বাংলাদেশ”।\n\nপ্রতিষ্ঠার পর থেকেই সংগঠনটি দেশের বিভিন্ন প্রান্তে নিয়মিত সামাজিক সচেতনতামূলক কর্মসূচি ও সেবামূলক কার্যক্রম পরিচালনা করে আসছে। অল্প সময়ের মধ্যেই “ভলান্টিয়ার বাংলাদেশ” মানুষের আস্থা ও ভালোবাসার একটি সংগঠনে পরিণত হয়।\n\nসংগঠনটির বিভিন্ন কার্যক্রমে অনুপ্রাণিত হয়ে দেশের অসংখ্য তরুণ-তরুণী ও কর্মজীবী মানুষ সামাজিক উন্নয়নমূলক কর্মকাণ্ডে নিজেদের সম্পৃক্ত করছেন। দেশ-বিদেশের বিপুলসংখ্যক মানুষ বর্তমানে “ভলান্টিয়ার বাংলাদেশ”-এর লক্ষ্য ও উদ্দেশ্য বাস্তবায়নে ঐক্যবদ্ধভাবে কাজ করছেন। তাঁদের সম্মিলিত প্রচেষ্টা একটি উন্নত, মানবিক ও সমৃদ্ধ বাংলাদেশ গড়ে তোলার প্রত্যয়ে অব্যাহত রয়েছে।\n\nবর্তমানে সংগঠনটি আনুষ্ঠানিকভাবে “ভলান্টিয়ার বাংলাদেশ ট্রাস্ট” নামে নিবন্ধিত হয়েছে। ভবিষ্যতে সংগঠনের সকল কার্যক্রম “ভলান্টিয়ার বাংলাদেশ ট্রাস্ট”-এর অধীনে পরিচালিত হবে।";
   const aboutItems: Prisma.InputJsonValue = [
     {
       icon: 'book-open',
@@ -463,9 +466,9 @@ async function main() {
       titleEn: 'Who we are',
       titleBn: 'আমরা কারা',
       contentEn:
-        'Founded in 2017 and registered under the Trust Act, Volunteer Bangladesh Trust is a non-political, transparent, volunteer-led charitable organisation operating across Bangladesh. Guided by our Board of Trustees and active district chapters, we focus on Youth Skill Development, Rapid Disaster Relief, and Community Health & Environmental Action.',
+        aboutContentEn,
       contentBn:
-        '২০১৭ সালে প্রতিষ্ঠিত এবং ট্রাস্ট অ্যাক্টে নিবন্ধিত ভলান্টিয়ার বাংলাদেশ ট্রাস্ট একটি অরাজনৈতিক, স্বচ্ছ ও স্বেচ্ছাসেবক-নির্ভর অলাভজনক সংস্থা। আমাদের মূল লক্ষ্য — যুব দক্ষতা উন্নয়ন, জরুরি দুর্যোগ ত্রাণ এবং সামাজিক স্বাস্থ্য ও পরিবেশ সুরক্ষা।',
+        aboutContentBn,
       items: aboutItems,
     },
     create: {
@@ -475,9 +478,9 @@ async function main() {
       titleEn: 'Who we are',
       titleBn: 'আমরা কারা',
       contentEn:
-        'Founded in 2017 and registered under the Trust Act, Volunteer Bangladesh Trust is a non-political, transparent, volunteer-led charitable organisation operating across Bangladesh. Guided by our Board of Trustees and active district chapters, we focus on Youth Skill Development, Rapid Disaster Relief, and Community Health & Environmental Action.',
+        aboutContentEn,
       contentBn:
-        '২০১৭ সালে প্রতিষ্ঠিত এবং ট্রাস্ট অ্যাক্টে নিবন্ধিত ভলান্টিয়ার বাংলাদেশ ট্রাস্ট একটি অরাজনৈতিক, স্বচ্ছ ও স্বেচ্ছাসেবক-নির্ভর অলাভজনক সংস্থা। আমাদের মূল লক্ষ্য — যুব দক্ষতা উন্নয়ন, জরুরি দুর্যোগ ত্রাণ এবং সামাজিক স্বাস্থ্য ও পরিবেশ সুরক্ষা।',
+        aboutContentBn,
       image: '/images/home/about-team.svg',
       items: aboutItems,
     },
@@ -806,14 +809,20 @@ async function main() {
     { titleEn: 'Community iftar', titleBn: 'সামষ্টিক ইফতার', category: 'Ramadan', image: '/images/gallery/g7.svg' },
     { titleEn: 'Safe water handover', titleBn: 'সুপেয় পানি', category: 'Water', image: '/images/gallery/g8.svg' },
   ];
-  for (let i = 0; i < gallery.length; i++) {
-    const g = gallery[i];
-    await prisma.galleryImage.upsert({
-      where: { id: `gallery-${i + 1}` },
-      update: g,
-      create: { id: `gallery-${i + 1}`, ...g },
-    });
-  }
+    if (await prisma.galleryAlbum.count() === 0) {
+      for (const [i, g] of gallery.entries()) {
+        const category = await prisma.galleryCategory.upsert({
+          where: { slug: 'sample-' + g.category.toLowerCase() },
+          update: {}, create: { nameEn: g.category, slug: 'sample-' + g.category.toLowerCase() },
+        });
+        const album = await prisma.galleryAlbum.create({ data: {
+          titleEn: g.titleEn, titleBn: g.titleBn, slug: 'sample-album-' + (i + 1),
+          categoryId: category.id, status: 'PUBLISHED', featured: i < 6, sortOrder: i,
+        } });
+        const photo = await prisma.galleryPhoto.create({ data: { albumId: album.id, legacyUrl: g.image, caption: g.titleBn } });
+        await prisma.galleryAlbum.update({ where: { id: album.id }, data: { coverPhotoId: photo.id } });
+      }
+    }
 
   // ---------------------------------------------------------------------------
   // Blog posts
@@ -1297,9 +1306,11 @@ async function main() {
       parentId: string | null = null,
       order = 0,
     ) => {
-      const partnerLayout =
+      const initialLayout =
         item.slug === 'become-a-partner'
           ? (partnerApplicationLayout as Prisma.InputJsonValue)
+          : item.slug === 'vision-mission-objectives'
+            ? (visionMissionObjectivesLayout as Prisma.InputJsonValue)
           : undefined;
       const menu = await prisma.navigationMenu.create({
         data: {
@@ -1319,10 +1330,10 @@ async function main() {
               titleBn: item.labelBn,
               bodyEn: item.bodyEn ?? '',
               bodyBn: item.bodyBn ?? '',
-              ...(partnerLayout
+              ...(initialLayout
                 ? {
-                    draftLayout: partnerLayout,
-                    publishedLayout: partnerLayout,
+                    draftLayout: initialLayout,
+                    publishedLayout: initialLayout,
                     publishedAt: new Date(),
                   }
                 : {}),

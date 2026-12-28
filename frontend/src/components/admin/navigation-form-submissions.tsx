@@ -1,4 +1,5 @@
 'use client';
+import { StyledSelect } from '@/components/ui/styled-select';
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -109,12 +110,12 @@ export function NavigationFormSubmissions() {
                 </div>
                 <label className="text-xs font-semibold">
                   Status
-                  <select value={item.status} onChange={(event) => updateItem(item.id, 'status', event.target.value)} className="ml-2 rounded-lg border border-black/10 bg-white px-2.5 py-2">
+                  <StyledSelect value={item.status} onChange={(event) => updateItem(item.id, 'status', event.target.value)} className="ml-2 rounded-lg border border-black/10 bg-white px-2.5 py-2">
                     <option value="NEW">New</option>
                     <option value="REVIEWED">Reviewed</option>
                     <option value="RESOLVED">Resolved</option>
                     <option value="SPAM">Spam</option>
-                  </select>
+                  </StyledSelect>
                 </label>
               </div>
               <dl className="mt-4 grid gap-3 sm:grid-cols-2">

@@ -1,4 +1,5 @@
 'use client';
+import { StyledSelect } from '@/components/ui/styled-select';
 
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -8,6 +9,7 @@ import {
   FileSpreadsheet,
   FileText,
   Loader2,
+  Pencil,
   Printer,
   Plus,
   QrCode,
@@ -19,6 +21,7 @@ import {
 } from 'lucide-react';
 import { QrCodeBox } from '@/components/qr-code-box';
 import { adminFetch } from '@/lib/admin-api';
+import { clientApi } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 interface MemberRow {
@@ -145,6 +148,12 @@ function paymentTypeLabel(v: string | null): string {
 }
 
 export function AdminMembers() {
+  const [categories, setCategories] = useState<Array<{ key: string; labelEn: string }>>([]);
+  const [memberPage, setMemberPage] = useState(1);
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [editing, setEditing] = useState<MemberDetail | null>(null);
+  const [editError, setEditError] = useState('');
+  const [editSaving, setEditSaving] = useState(false);
   const [source, setSource] = useState<Source>('membership');
   const [status, setStatus] = useState('');
   const [regTag, setRegTag] = useState('');
@@ -172,11 +181,23 @@ export function AdminMembers() {
     adminNote: '',
   });
 
+  useEffect(() => {
+    clientApi<Array<{ key: string; labelEn: string }>>('/public/member-categories')
+      .then((items) => {
+        setCategories(items);
+        if (items.length) setNewMember((m) => ({
+          ...m, category: items.some((c) => c.key === m.category) ? m.category : items[0].key,
+        }));
+      }).catch(() => setCategories([]));
+  }, []);
+
   const load = useCallback(() => {
     setLoading(true);
     setError('');
     const params = new URLSearchParams();
     if (source === 'membership') {
+      params.set('page', String(memberPage));
+      if (categoryFilter) params.set('category', categoryFilter);
       if (status) params.set('status', status);
       if (search) params.set('search', search);
       adminFetch<ListResponse>(`/admin/members?${params.toString()}`)
@@ -197,11 +218,49 @@ export function AdminMembers() {
         .catch((e) => setError((e as Error).message))
         .finally(() => setLoading(false));
     }
-  }, [source, status, regTag, search]);
+  }, [source, status, regTag, search, memberPage, categoryFilter]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  const startEdit = async (id: string) => {
+    setEditError('');
+    try {
+      setEditing(await adminFetch<MemberDetail>(`/admin/members/${id}`));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
+  const saveEdit = async () => {
+    if (!editing || !editing.fullName.trim()) return;
+    setEditSaving(true);
+    setEditError('');
+    try {
+      await adminFetch(`/admin/members/${editing.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          fullName: editing.fullName.trim(),
+          ...(categories.some((c) => c.key === editing.category) ? { category: editing.category } : {}),
+          status: editing.status,
+          profession: editing.profession || '',
+          institution: editing.institution || '',
+          education: editing.education || '',
+          presentAddress: editing.presentAddress || '',
+          permanentAddress: editing.permanentAddress || '',
+          adminNote: editing.adminNote || '',
+        }),
+      });
+      setEditing(null);
+      setDetail(null);
+      load();
+    } catch (e) {
+      setEditError((e as Error).message);
+    } finally {
+      setEditSaving(false);
+    }
+  };
 
   const setMemberStatus = async (id: string, next: 'APPROVED' | 'REJECTED') => {
     setBusyId(id);
@@ -498,7 +557,7 @@ export function AdminMembers() {
             {FILTERS.map((f) => (
               <button
                 key={f.key}
-                onClick={() => setStatus(f.key)}
+              onClick={() => { setStatus(f.key); setMemberPage(1); }}
                 className={cn(
                   'rounded-lg px-4 py-2 text-sm font-semibold transition-colors',
                   status === f.key ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--color-ink-soft)]',
@@ -510,7 +569,7 @@ export function AdminMembers() {
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <StyledSelect
               value={regTag}
               onChange={(e) => setRegTag(e.target.value)}
               aria-label="Filter registrations by campaign tag"
@@ -522,7 +581,7 @@ export function AdminMembers() {
                   #{tag} ({count})
                 </option>
               ))}
-            </select>
+            </StyledSelect>
             <div className="flex items-center gap-1 rounded-xl border border-black/10 bg-white p-1 shadow-[var(--shadow-card)]">
               <QrCode size={15} className="ml-2 text-[var(--color-royal)]" />
               <input
@@ -542,11 +601,18 @@ export function AdminMembers() {
             </div>
           </div>
         )}
+        {source === 'membership' && (
+          <StyledSelect value={categoryFilter} onChange={(e) => { setCategoryFilter(e.target.value); setMemberPage(1); }}
+            aria-label="Filter member category" className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm">
+            <option value="">All member categories</option>
+            {categories.map((c) => <option key={c.key} value={c.key}>{c.labelEn}</option>)}
+          </StyledSelect>
+        )}
         <div className="relative min-w-56 flex-1">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-ink-muted)]" />
           <input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => { setSearch(e.target.value); setMemberPage(1); }}
             placeholder={
               source === 'membership'
                 ? 'Search name, email, phone or ref…'
@@ -638,6 +704,10 @@ export function AdminMembers() {
                         >
                           <Eye size={15} />
                         </button>
+                        <button onClick={() => startEdit(m.id)} title="Edit member" aria-label="Edit member"
+                          className="rounded-lg bg-[var(--color-mist)] p-2 text-[var(--color-ink-soft)] hover:text-[var(--color-royal)]">
+                          <Pencil size={15} />
+                        </button>
                         {m.status === 'PENDING' ? (
                           <>
                             <button
@@ -680,8 +750,12 @@ export function AdminMembers() {
               </tbody>
             </table>
           </div>
-          <div className="border-t border-black/5 px-4 py-3 text-xs text-[var(--color-ink-muted)]">
-            {list.total} total{list.items.length !== list.total ? ` • showing ${list.items.length}` : ''}
+          <div className="flex items-center justify-between gap-3 border-t border-black/5 px-4 py-3 text-xs text-[var(--color-ink-muted)]">
+            <span>{list.total} total · Page {memberPage} of {Math.max(1, Math.ceil(list.total / list.pageSize))}</span>
+            <div className="flex gap-2">
+              <button className="rounded-lg border px-3 py-1.5 disabled:opacity-40" disabled={memberPage <= 1} onClick={() => setMemberPage((p) => p - 1)}>Previous</button>
+              <button className="rounded-lg border px-3 py-1.5 disabled:opacity-40" disabled={memberPage * list.pageSize >= list.total} onClick={() => setMemberPage((p) => p + 1)}>Next</button>
+            </div>
           </div>
         </div>
       ) : (
@@ -1131,6 +1205,55 @@ export function AdminMembers() {
         </div>
       ) : null}
 
+      {editing && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-sm">
+          <form role="dialog" aria-modal="true" aria-labelledby="edit-member-title"
+            onSubmit={(e) => { e.preventDefault(); void saveEdit(); }}
+            className="mt-6 w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <div><h2 id="edit-member-title" className="text-xl font-bold">Edit member</h2>
+                <p className="text-sm text-[var(--color-ink-muted)]">{editing.memberId}</p></div>
+              <button type="button" onClick={() => setEditing(null)} aria-label="Close"><X size={20} /></button>
+            </div>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <label className="text-sm font-semibold">Full name
+                <input required maxLength={120} value={editing.fullName} onChange={(e) => setEditing({ ...editing, fullName: e.target.value })}
+                  className="mt-1 w-full rounded-xl border px-3 py-2 font-normal" />
+              </label>
+              <label className="text-sm font-semibold">Category
+                <StyledSelect value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value })}
+                  className="mt-1 w-full rounded-xl border px-3 py-2 font-normal">
+                  {!categories.some((c) => c.key === editing.category) && <option value={editing.category}>{categoryLabel(editing)}</option>}
+                  {categories.map((c) => <option key={c.key} value={c.key}>{c.labelEn}</option>)}
+                </StyledSelect>
+              </label>
+              <label className="text-sm font-semibold">Status
+                <StyledSelect value={editing.status} onChange={(e) => setEditing({ ...editing, status: e.target.value as MemberDetail['status'] })}
+                  className="mt-1 w-full rounded-xl border px-3 py-2 font-normal">
+                  {FILTERS.filter((f) => f.key).map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
+                </StyledSelect>
+              </label>
+              {([
+                ['profession', 'Profession', 120], ['institution', 'Institution', 160],
+                ['education', 'Education', 200], ['presentAddress', 'Present address', 300],
+                ['permanentAddress', 'Permanent address', 300], ['adminNote', 'Admin note', 500],
+              ] as const).map(([key, label, max]) => (
+                <label key={key} className="text-sm font-semibold">{label}
+                  <input maxLength={max} value={editing[key] || ''} onChange={(e) => setEditing({ ...editing, [key]: e.target.value })}
+                    className="mt-1 w-full rounded-xl border px-3 py-2 font-normal" />
+                </label>
+              ))}
+            </div>
+            {editError && <p role="alert" className="mt-3 text-sm text-red-700">{editError}</p>}
+            <div className="mt-6 flex justify-end gap-2">
+              <button type="button" className="rounded-xl border px-4 py-2" onClick={() => setEditing(null)}>Cancel</button>
+              <button disabled={editSaving} className="rounded-xl bg-[var(--color-primary)] px-4 py-2 font-semibold text-white disabled:opacity-60">
+                {editSaving ? 'Saving…' : 'Save changes'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
       {creating ? (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-sm">
           <div className="mt-6 w-full max-w-3xl rounded-2xl bg-white p-6 shadow-2xl sm:p-8">
@@ -1146,16 +1269,14 @@ export function AdminMembers() {
             <div className="mt-5 space-y-3.5">
               <label className="block text-sm font-semibold">
                 Category
-                <select
+                <StyledSelect
                   value={newMember.category}
                   onChange={(e) => setNewMember((m) => ({ ...m, category: e.target.value }))}
                   className="mt-1.5 w-full rounded-xl border border-black/10 px-3 py-2.5 text-sm font-normal outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]"
                 >
-                  <option value="general">General Member</option>
-                  <option value="donor">Donor Member</option>
-                  <option value="lifetime">Lifetime Member</option>
-                  <option value="volunteer">Volunteer</option>
-                </select>
+                  {categories.length === 0 && <option value="">No categories available</option>}
+                  {categories.map((c) => <option key={c.key} value={c.key}>{c.labelEn}</option>)}
+                </StyledSelect>
               </label>
               <label className="block text-sm font-semibold">
                 Full Name
@@ -1187,7 +1308,7 @@ export function AdminMembers() {
               </label>
               <label className="block text-sm font-semibold">
                 Status
-                <select
+                <StyledSelect
                   value={newMember.status}
                   onChange={(e) => setNewMember((m) => ({ ...m, status: e.target.value }))}
                   className="mt-1.5 w-full rounded-xl border border-black/10 px-3 py-2.5 text-sm font-normal outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]"
@@ -1195,7 +1316,7 @@ export function AdminMembers() {
                   <option value="APPROVED">APPROVED</option>
                   <option value="PENDING">PENDING</option>
                   <option value="REJECTED">REJECTED</option>
-                </select>
+                </StyledSelect>
               </label>
               <label className="block text-sm font-semibold">
                 Profession (optional)
@@ -1231,7 +1352,7 @@ export function AdminMembers() {
               </button>
               <button
                 onClick={createMember}
-                disabled={savingNew || !newMember.fullName || !newMember.mobile || !newMember.email}
+                disabled={savingNew || !categories.some((c) => c.key === newMember.category) || !newMember.fullName || !newMember.mobile || !newMember.email}
                 className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-bold text-white hover:bg-[var(--color-primary-dark)] disabled:opacity-60"
               >
                 {savingNew ? <Loader2 size={15} className="animate-spin" /> : null} Save Member

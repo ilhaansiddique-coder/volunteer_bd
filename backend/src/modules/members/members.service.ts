@@ -133,27 +133,35 @@ export class MembersService {
     throw new BadRequestException('Could not allocate a member reference, please retry');
   }
 
-  private async resolveUserId(dto: MemberCreateDto, authedUserId?: string): Promise<string | null> {
+  private async resolveUserId(dto: MemberCreateDto, authedUserId?: string): Promise<string> {
     if (authedUserId) return authedUserId;
     const normalizedEmail = dto.email?.trim().toLowerCase();
-    if (!normalizedEmail) return null;
-    const existing = await this.prisma.user.findUnique({
-      where: { email: normalizedEmail },
-    });
-    if (existing) return existing.id;
-    if (dto.password) {
-      const user = await this.prisma.user.create({
-        data: {
-          name: dto.fullName,
-          email: normalizedEmail,
-          phone: dto.mobile,
-          role: 'USER',
-          passwordHash: await bcrypt.hash(dto.password, 10),
-        },
-      });
-      return user.id;
+    const phone = dto.mobile?.trim() || null;
+    if (!normalizedEmail && !phone) {
+      throw new BadRequestException('Enter an email address or mobile number');
     }
-    return null;
+    const existing = normalizedEmail
+      ? await this.prisma.user.findUnique({ where: { email: normalizedEmail } })
+      : await this.prisma.user.findUnique({ where: { phone: phone! } });
+    if (existing) {
+      if (!(await bcrypt.compare(dto.password, existing.passwordHash))) {
+        throw new ConflictException(
+          'This email or mobile number already has an account. Use its account password.',
+        );
+      }
+      return existing.id;
+    }
+
+    const user = await this.prisma.user.create({
+      data: {
+        name: dto.fullName,
+        email: normalizedEmail || null,
+        phone: phone as string,
+        role: 'USER',
+        passwordHash: await bcrypt.hash(dto.password, 10),
+      },
+    });
+    return user.id;
   }
 
   async createMember(dto: MemberCreateDto, userId?: string) {
@@ -195,7 +203,7 @@ export class MembersService {
       birthDate: dto.birthDate,
       gender: dto.gender,
       bloodGroup: dto.bloodGroup,
-      mobile: dto.mobile,
+      mobile: (dto.mobile?.trim() || null) as string,
       email: dto.email?.trim() ? dto.email.trim().toLowerCase() : null,
       presentAddress: dto.presentAddress,
       permanentAddress: dto.permanentAddress,
@@ -251,7 +259,7 @@ export class MembersService {
       status: member.status,
       category: member.category,
       message:
-        'Application submitted. Our membership committee will review it and you can track the status with your member reference.',
+        'Application submitted and your member portal account is ready. Our membership committee will review it; track the status with your member reference.',
     };
   }
 
@@ -799,8 +807,8 @@ export class MembersService {
           }
         : {}),
     };
-    const page = options.page ?? 1;
-    const pageSize = options.pageSize ?? 50;
+    const page = Math.max(1, Math.trunc(options.page ?? 1));
+    const pageSize = Math.min(100, Math.max(1, Math.trunc(options.pageSize ?? 50)));
     const [items, total] = await Promise.all([
       this.prisma.member.findMany({
         where,
@@ -871,6 +879,27 @@ export class MembersService {
     const memberId = await this.makeMemberId();
     const status = (dto.status as MemberStatus) || 'APPROVED';
     const billingCycle = computeMemberBillingCycle(category.key);
+
+    // Always create or link a User account for the member
+    const phone = dto.mobile.trim();
+    const email = dto.email?.trim() ? dto.email.trim().toLowerCase() : null;
+    let linkedUser = await this.prisma.user.findUnique({ where: { phone } });
+    if (!linkedUser && email) {
+      linkedUser = await this.prisma.user.findUnique({ where: { email } });
+    }
+    if (!linkedUser) {
+      const rawPassword = dto.password?.trim() || randomBytes(6).toString('hex');
+      linkedUser = await this.prisma.user.create({
+        data: {
+          name: dto.fullName,
+          phone,
+          email,
+          role: 'USER',
+          passwordHash: await bcrypt.hash(rawPassword, 10),
+        },
+      });
+    }
+
     const member = await this.prisma.member.create({
       data: {
         memberId,
@@ -880,8 +909,8 @@ export class MembersService {
         fee: category.key === 'volunteer' ? 0 : category.fee,
         billingCycle,
         fullName: dto.fullName,
-        mobile: dto.mobile,
-        email: dto.email?.trim() ? dto.email.trim().toLowerCase() : null,
+        mobile: phone,
+        email,
         presentAddress: dto.presentAddress,
         profession: dto.profession,
         gender: dto.gender,
@@ -891,6 +920,7 @@ export class MembersService {
         adminNote: dto.adminNote,
         approvedAt: status === 'APPROVED' ? new Date() : null,
         approvedById: status === 'APPROVED' ? actor?.sub : null,
+        userId: linkedUser.id,
       },
     });
     await this.auditService.log(actor, {
@@ -959,7 +989,7 @@ export class MembersService {
           billingCycle: dto.billingCycle || computeMemberBillingCycle(cat.key),
         };
       } else {
-        categoryFields = { category: dto.category };
+        throw new BadRequestException('Unknown membership category');
       }
     }
 
@@ -1535,5 +1565,51 @@ export class MembersService {
       summary: `Deleted registration for ${registration.name} (${registration.mobile})`,
     });
     return { success: true };
+  }
+
+  async adminBackfillMemberUsers(actor?: AdminTokenPayload) {
+    const unlinked = await this.prisma.member.findMany({
+      where: { userId: null },
+      select: { id: true, memberId: true, fullName: true, mobile: true, email: true },
+    });
+    let linked = 0;
+    let created = 0;
+    for (const member of unlinked) {
+      const phone = member.mobile?.trim() || null;
+      const email = member.email?.trim().toLowerCase() || null;
+      let user = phone
+        ? await this.prisma.user.findUnique({ where: { phone } })
+        : null;
+      if (!user && email) {
+        user = await this.prisma.user.findUnique({ where: { email } });
+      }
+      if (!user) {
+        if (!phone && !email) continue;
+        const tempPassword = randomBytes(8).toString('hex');
+        user = await this.prisma.user.create({
+          data: {
+            name: member.fullName,
+            phone: phone ?? undefined,
+            email: email ?? undefined,
+            role: 'USER',
+            passwordHash: await bcrypt.hash(tempPassword, 10),
+          } as Parameters<typeof this.prisma.user.create>[0]['data'],
+        });
+        created++;
+      } else {
+        linked++;
+      }
+      await this.prisma.member.update({
+        where: { id: member.id },
+        data: { userId: user.id },
+      });
+    }
+    await this.auditService.log(actor, {
+      action: 'MEMBER_BACKFILL_USERS',
+      targetType: 'Member',
+      targetId: 'bulk',
+      summary: `Backfilled user accounts: ${linked} linked to existing users, ${created} new user accounts created`,
+    });
+    return { success: true, total: unlinked.length, linked, created };
   }
 }

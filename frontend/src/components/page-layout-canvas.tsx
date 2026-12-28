@@ -4,6 +4,8 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import Link from 'next/link';
 import { Icon } from '@/components/icon';
 import { PageHero } from '@/components/page-hero';
+import { TransparencyHeader, TransparencyTable } from '@/components/transparency-layout';
+import { Download, ExternalLink, FileText } from 'lucide-react';
 import { CustomSelect } from '@/components/ui/custom-select';
 import { assetUrl, BASE_PATH } from '@/lib/api';
 import type { PageBlock, PageFactKey, PageLayout, PageSiteFacts } from '@/types';
@@ -295,24 +297,60 @@ export function PageLayoutCanvas({
   lang,
   pageSlug,
   siteFacts,
+  compact = false,
 }: {
   layout: PageLayout;
   title: string;
   lang: 'en' | 'bn';
   pageSlug?: string;
   siteFacts?: PageSiteFacts;
+  compact?: boolean;
 }) {
+  const displayTitle = (lang === 'bn' ? layout.hero?.titleBn : layout.hero?.titleEn) || title;
+  if (compact) {
+    return <>
+      <TransparencyHeader title={displayTitle} eyebrow={lang === 'bn' ? 'স্বচ্ছতা ও জবাবদিহিতা' : 'Transparency & Accountability'}
+        subtitle={layout.hero ? localized(layout.hero.subtitleEn, layout.hero.subtitleBn, lang) : undefined} />
+      <div className="transparency-shell transparency-content transparency-cms">
+        {layout.rows.map((row) => {
+          const blocks = row.columns.flatMap((column) => column.blocks);
+          const files = blocks.filter((block): block is Extract<PageBlock, { type: 'file' }> => block.type === 'file');
+          const content = blocks.filter((block) => block.type !== 'file');
+          const headings = lang === 'bn' ? ['ডকুমেন্ট', 'ধরন', 'প্রিভিউ', 'পদক্ষেপ'] : ['Document', 'Type', 'Preview', 'Actions'];
+          return <section key={row.id} className="transparency-cms-row">
+            {content.length > 0 && <div className="transparency-cms-copy">
+              {content.map((block) => <div key={block.id}>{renderBlock(block, lang, pageSlug, siteFacts)}</div>)}
+            </div>}
+            {files.length > 0 && <TransparencyTable headings={headings} rows={files.map((block) => {
+              const href = assetUrl(block.href);
+              const image = block.mimeType.startsWith('image/');
+              const label = localized(block.labelEn, block.labelBn, lang);
+              return { id: block.id, cells: [
+                <span key="label" className="font-bold">{label}</span>,
+                <span key="type" className="text-sm text-[var(--color-ink-soft)]">{image ? (lang === 'bn' ? 'ছবি' : 'Image') : block.mimeType === 'application/pdf' ? 'PDF' : (lang === 'bn' ? 'ফাইল' : 'File')}</span>,
+                image ? <img key="image" src={href} alt="" className="h-14 w-20 rounded-lg border border-black/10 object-contain" /> : <FileText key="file" size={24} className="text-green-700" />,
+                <div key="actions" className="transparency-actions">
+                  <a href={href} target="_blank" rel="noreferrer" className="border border-green-700 text-green-800 hover:bg-green-50"><ExternalLink size={15} /> {lang === 'bn' ? 'দেখুন' : 'View'}</a>
+                  <a href={href} download className="bg-green-700 text-white hover:bg-green-800"><Download size={15} /> {lang === 'bn' ? 'ডাউনলোড' : 'Download'}</a>
+                </div>,
+              ] };
+            })} />}
+          </section>;
+        })}
+      </div>
+    </>;
+  }
   return (
     <>
       {layout.hero?.variant === 'light' ? (
         <PageHero
-          title={title}
+          title={displayTitle}
           subtitle={localized(layout.hero.subtitleEn, layout.hero.subtitleBn, lang) || undefined}
         />
       ) : (
         <section className="page-hero-section border-b border-black/5 bg-[var(--color-primary-darker)] text-white">
           <div className="container-site px-6 pb-10 pt-28 text-center sm:pb-14 sm:pt-36">
-            <h1 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+            <h1 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">{displayTitle}</h1>
             {layout.hero?.subtitleEn || layout.hero?.subtitleBn ? (
               <p className="mx-auto mt-3 max-w-2xl text-base text-white/80 sm:text-lg">
                 {localized(layout.hero.subtitleEn, layout.hero.subtitleBn, lang)}

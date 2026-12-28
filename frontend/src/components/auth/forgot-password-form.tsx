@@ -23,12 +23,14 @@ export function ForgotPasswordForm() {
         success: boolean;
         delivery?: 'dev' | 'email';
         resetToken?: string;
+        resetEmail?: string;
         message?: string;
       }>('/auth/forgot-password', {
         method: 'POST',
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ identifier: email }),
       });
       setResetToken(res.resetToken || '');
+      if (res.resetEmail) setEmail(res.resetEmail);
       setState('done');
       setMessage(
         res.message ||
@@ -47,8 +49,8 @@ export function ForgotPasswordForm() {
       <h1 className="text-2xl font-bold">{bn ? 'পাসওয়ার্ড ভুলে গেছেন?' : 'Reset your password'}</h1>
       <p className="mt-2 text-sm text-[var(--color-ink-soft)]">
         {bn
-          ? 'আপনার ইমেইল দিন — অ্যাকাউন্ট থাকলে রিসেট লিংক পাঠানো হবে।'
-          : 'Enter your email. If an account exists, we will send a password reset link.'}
+          ? 'ইমেইল বা মোবাইল নম্বর দিন — অ্যাকাউন্ট থাকলে রিসেট লিংক পাঠানো হবে।'
+          : 'Enter your email or mobile number. If an account exists, we will send a reset link.'}
       </p>
 
       {state === 'done' && resetToken ? (
@@ -75,11 +77,12 @@ export function ForgotPasswordForm() {
       ) : (
         <form onSubmit={submit} className="mt-6">
           <label className="block text-sm font-semibold">
-            {bn ? 'ইমেইল' : 'Email'}
+            {bn ? 'ইমেইল বা মোবাইল' : 'Email or mobile'}
             <input
-              name="email"
-              type="email"
+              name="identifier"
+              type="text"
               required
+              placeholder="Email or phone number"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="mt-1.5 w-full rounded-xl border border-black/10 px-4 py-3 text-sm font-normal outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]"

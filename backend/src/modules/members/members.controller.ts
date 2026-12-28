@@ -341,4 +341,11 @@ export class MembersController {
   removeRegistration(@Param('id') id: string, @Req() req: { admin: AdminTokenPayload }) {
     return this.membersService.adminRemoveRegistration(id, req.admin);
   }
+
+  @Post('admin/members/backfill-users')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  backfillMemberUsers(@Req() req: { admin: AdminTokenPayload }) {
+    return this.membersService.adminBackfillMemberUsers(req.admin);
+  }
 }

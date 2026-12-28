@@ -6,24 +6,25 @@ import { LeadershipMessagesSection } from "@/components/home/leadership-messages
 import { FundsSection } from "@/components/home/funds-section";
 import { VideoSection } from "@/components/home/video-section";
 import { ConnectSection } from "@/components/home/connect-section";
-import { GallerySection } from "@/components/home/gallery-section";
+import { AlbumGallerySection } from "@/components/home/album-gallery-section";
 import { BlogSection } from "@/components/home/blog-section";
+import { PartnerCarousel } from "@/components/partner-carousel";
 import {
   getActivities,
   getBlogs,
-  getGallery,
   getSiteBag,
 } from "@/lib/get-site";
+import { getServerLang } from "@/lib/server-lang";
 import type { ConnectSection as ConnectSectionData } from "@/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [bag, activities, gallery, blogs] = await Promise.all([
+  const [bag, activities, blogs, lang] = await Promise.all([
     getSiteBag(),
     getActivities(),
-    getGallery(),
     getBlogs(),
+    getServerLang(),
   ]);
 
   const connect = bag.settings?.connect as ConnectSectionData | undefined;
@@ -38,8 +39,9 @@ export default async function HomePage() {
       <FundsSection funds={bag.funds} />
       <VideoSection videos={bag.videos} />
       <ConnectSection connect={connect ?? null} />
-      <GallerySection images={gallery.images} />
+      <AlbumGallerySection />
       <BlogSection posts={blogs} />
+      <PartnerCarousel partners={bag.institutions} lang={lang} />
     </>
   );
 }

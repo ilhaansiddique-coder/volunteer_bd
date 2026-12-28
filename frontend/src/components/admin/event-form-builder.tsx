@@ -1,4 +1,5 @@
 'use client';
+import { StyledSelect } from '@/components/ui/styled-select';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -348,7 +349,7 @@ export function EventFormBuilder({
                   {f.labelEn} {f.required ? <span className="text-[var(--color-crimson)]">*</span> : null}
                 </label>
                 {f.type === 'select' ? (
-                  <select
+                  <StyledSelect
                     value={String(previewAnswers[f.id] ?? '')}
                     onChange={(e) => setPreviewAnswers((p) => ({ ...p, [f.id]: e.target.value }))}
                     className="mt-1 w-full rounded-lg border border-black/10 px-3 py-2 text-xs"
@@ -359,7 +360,7 @@ export function EventFormBuilder({
                         {o}
                       </option>
                     ))}
-                  </select>
+                  </StyledSelect>
                 ) : f.type === 'textarea' ? (
                   <textarea
                     rows={2}
@@ -610,7 +611,7 @@ export function EventFormBuilder({
                       <p className="text-[11px] font-bold text-[var(--color-ink-soft)]">Conditional Logic (Show only when)</p>
                       {otherFields.length > 0 ? (
                         <div className="mt-1 flex items-center gap-1.5">
-                          <select
+                          <StyledSelect
                             value={field.condition?.fieldId || ''}
                             onChange={(e) =>
                               updateField(idx, {
@@ -631,10 +632,10 @@ export function EventFormBuilder({
                                 {of.labelEn}
                               </option>
                             ))}
-                          </select>
+                          </StyledSelect>
                           {field.condition?.fieldId ? (
                             <>
-                              <select
+                              <StyledSelect
                                 value={field.condition.operator || 'equals'}
                                 onChange={(e) =>
                                   updateField(idx, {
@@ -648,7 +649,7 @@ export function EventFormBuilder({
                               >
                                 <option value="equals">=</option>
                                 <option value="not_equals">!=</option>
-                              </select>
+                              </StyledSelect>
                               <input
                                 value={field.condition.value}
                                 onChange={(e) =>

@@ -1,4 +1,5 @@
 'use client';
+import { StyledSelect } from '@/components/ui/styled-select';
 
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -197,7 +198,7 @@ export function AdminAudit() {
             />
           </div>
           {data?.admins?.length ? (
-            <select
+            <StyledSelect
               value={actorFilter}
               onChange={(e) => setActorFilter(e.target.value)}
               className="rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]"
@@ -208,7 +209,7 @@ export function AdminAudit() {
                   {a.email} ({a.role})
                 </option>
               ))}
-            </select>
+            </StyledSelect>
           ) : null}
         </div>
       )}

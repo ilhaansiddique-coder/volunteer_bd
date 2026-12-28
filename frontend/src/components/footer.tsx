@@ -3,7 +3,6 @@ import { Facebook, Linkedin, Mail, MapPin, Phone, Youtube } from 'lucide-react';
 import { getSiteBag } from '@/lib/get-site';
 import { getServerLang } from '@/lib/server-lang';
 import { assetUrl } from '@/lib/api';
-import { PartnerCarousel } from '@/components/partner-carousel';
 
 export async function Footer() {
   const [bag, lang] = await Promise.all([getSiteBag(), getServerLang()]);
@@ -19,7 +18,7 @@ export async function Footer() {
     { href: '/activities', label: bn ? 'ইভেন্ট ও প্রোগ্রাম' : 'Event & Program' },
     { href: '/l', label: bn ? 'ক্যাম্পেইনসমূহ' : 'Campaigns' },
     { href: '/pages/blog-articles', label: bn ? 'ব্লগ' : 'Blog' },
-    { href: '/gallery', label: bn ? 'গ্যালারি' : 'Gallery' },
+    { href: '/pages/photo-gallery', label: bn ? 'ফটো গ্যালারি' : 'Photo Gallery' },
   ];
   const connect = [
     { href: '/donate', label: bn ? 'নিয়মিত দাতা' : 'Monthly Donor' },
@@ -36,9 +35,7 @@ export async function Footer() {
   ];
 
   return (
-    <>
-      <PartnerCarousel partners={bag.institutions} lang={lang} />
-      <footer className="relative overflow-hidden bg-[#062b1a] text-white">
+    <footer className="relative overflow-hidden bg-[#062b1a] text-white">
       {/* Subtle architectural silhouette along bottom edge */}
       <svg
         aria-hidden="true"
@@ -189,7 +186,6 @@ export async function Footer() {
           </div>
         </div>
       </div>
-      </footer>
-    </>
+    </footer>
   );
 }

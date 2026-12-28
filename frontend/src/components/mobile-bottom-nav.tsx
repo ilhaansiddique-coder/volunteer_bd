@@ -97,7 +97,7 @@ const MORE_ITEMS: MoreItem[] = [
     labelEn: "About Us",
     labelBn: "আমাদের সম্পর্কে",
   },
-  { href: "/gallery", icon: Image, labelEn: "Gallery", labelBn: "গ্যালারি" },
+  { href: "/pages/photo-gallery", icon: Image, labelEn: "Photo Gallery", labelBn: "ফটো গ্যালারি" },
   {
     href: "/get-involved",
     icon: Users,

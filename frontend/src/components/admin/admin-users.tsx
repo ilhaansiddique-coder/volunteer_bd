@@ -1,4 +1,5 @@
 'use client';
+import { StyledSelect } from '@/components/ui/styled-select';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Loader2, Lock, Pencil as PencilIcon, Plus, Search, Trash2, X } from 'lucide-react';
@@ -277,7 +278,7 @@ export function AdminUsers() {
               <Field label="Phone" value={editing.phone} onChange={(v) => set('phone', v)} required />
               <label className="block text-sm font-semibold">
                 Role
-                <select
+                <StyledSelect
                   value={editing.role}
                   onChange={(e) => set('role', e.target.value)}
                   className="mt-1.5 w-full rounded-xl border border-black/10 px-3 py-2.5 text-sm font-normal outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]"
@@ -289,7 +290,7 @@ export function AdminUsers() {
                       <option value="SUPER_ADMIN">SUPER_ADMIN</option>
                     </>
                   ) : null}
-                </select>
+                </StyledSelect>
               </label>
               <Field
                 label={editId ? 'Reset password (leave blank to keep)' : 'Password'}

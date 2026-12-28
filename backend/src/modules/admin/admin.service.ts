@@ -35,9 +35,7 @@ const CONTENT_MODELS: ModelName[] = [
   'Fund',
   'HomeVideo',
   'HomeSlider',
-  'GalleryImage',
   'BlogPost',
-  'Notice',
   'Faq',
   'Product',
   'EventFormTemplate',
@@ -57,7 +55,6 @@ const ORDERED_MODELS = new Set<ModelName>([
   'Fund',
   'HomeVideo',
   'HomeSlider',
-  'GalleryImage',
   'Faq',
   'Product',
 ]);

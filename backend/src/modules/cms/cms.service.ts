@@ -117,14 +117,16 @@ export class CmsService {
 
   async getNotices() {
     return this.prisma.notice.findMany({
-      where: { published: true },
+      where: { published: true, status: 'PUBLISHED', publishedAt: { lte: new Date() }, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+      select: { id: true, titleEn: true, titleBn: true, contentEn: true, contentBn: true, publishedAt: true, style: true },
       orderBy: { publishedAt: 'desc' },
     });
   }
 
   async getNotice(id: string) {
     return this.prisma.notice.findFirst({
-      where: { id, published: true },
+      where: { id, published: true, status: 'PUBLISHED', publishedAt: { lte: new Date() }, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+      select: { id: true, titleEn: true, titleBn: true, contentEn: true, contentBn: true, publishedAt: true, style: true },
     });
   }
 }

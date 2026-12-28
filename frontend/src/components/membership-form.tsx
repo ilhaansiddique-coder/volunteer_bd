@@ -18,7 +18,7 @@ export interface MemberCategory {
 
 function inputClass(extra = "") {
   return cn(
-    "mt-1.5 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm font-normal text-[var(--color-ink)] outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]",
+    "mt-1.5 w-full rounded-xl border border-black/15 bg-white px-4 py-3 text-sm font-normal text-[var(--color-ink)] shadow-sm outline-none transition placeholder:text-[var(--color-ink-muted)] hover:border-[var(--color-primary)]/50 focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]",
     extra,
   );
 }
@@ -56,14 +56,23 @@ export function MembershipForm() {
     e.preventDefault();
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
+    if (data.password !== data.confirmPassword) {
+      setState("error");
+      setMessage(bn ? "পাসওয়ার্ড দুটি মিলছে না।" : "Passwords do not match.");
+      return;
+    }
+
+    const contact = String(data.contact || "").trim();
+    const isEmail = contact.includes("@");
     setState("loading");
     setMessage("");
     try {
       const payload = {
         category,
         fullName: String(data.fullName || "").trim(),
-        mobile: String(data.mobile || "").trim(),
-        email: String(data.email || "").trim() || undefined,
+        mobile: isEmail ? undefined : contact,
+        email: isEmail ? contact.toLowerCase() : undefined,
+        password: String(data.password || ""),
         consent: data.consent === "on",
       };
       const res = await clientApi<{
@@ -247,19 +256,35 @@ export function MembershipForm() {
             className={inputClass()}
           />
         </Field>
-        <Field label={bn ? "ইমেইল" : "Email"}>
+        <Field label={bn ? "ইমেইল অথবা মোবাইল নম্বর *" : "Email or Mobile number *"}>
           <input
-            name="email"
-            type="email"
-            autoComplete="email"
+            name="contact"
+            type="text"
+            autoComplete="username"
+            required
+            maxLength={254}
+            placeholder={bn ? "ইমেইল অথবা মোবাইল নম্বর" : "Email address or mobile number"}
             className={inputClass()}
           />
         </Field>
-        <Field label={bn ? "মোবাইল নম্বর *" : "Mobile number *"}>
+        <Field label={bn ? "পাসওয়ার্ড *" : "Set password *"}>
           <input
-            name="mobile"
-            type="tel"
-            autoComplete="tel"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            minLength={6}
+            maxLength={128}
+            required
+            className={inputClass()}
+          />
+        </Field>
+        <Field label={bn ? "পাসওয়ার্ড আবার লিখুন *" : "Retype password *"}>
+          <input
+            name="confirmPassword"
+            type="password"
+            autoComplete="new-password"
+            minLength={6}
+            maxLength={128}
             required
             className={inputClass()}
           />

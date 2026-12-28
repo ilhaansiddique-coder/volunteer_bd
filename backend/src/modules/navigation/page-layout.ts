@@ -128,6 +128,13 @@ export interface PageRow {
 export interface PageLayout {
   version: 1;
   rows: PageRow[];
+  hero?: {
+    variant: 'brand' | 'light';
+    titleEn?: string;
+    titleBn?: string;
+    subtitleEn: string;
+    subtitleBn: string;
+  };
 }
 
 export function findPageFormBlock(layout: PageLayout, blockId: string): PageFormBlock | null {
@@ -365,6 +372,8 @@ export function validatePageLayout(value: unknown): asserts value is PageLayout 
     }
     requireText(value.hero.subtitleEn, 'hero.subtitleEn', 500);
     requireText(value.hero.subtitleBn, 'hero.subtitleBn', 500);
+    if (value.hero.titleEn !== undefined) requireText(value.hero.titleEn, 'hero.titleEn', 500);
+    if (value.hero.titleBn !== undefined) requireText(value.hero.titleBn, 'hero.titleBn', 500);
   }
 
   value.rows.forEach((row, rowIndex) => {

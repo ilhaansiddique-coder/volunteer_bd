@@ -104,10 +104,10 @@ export class MemberCreateDto {
   @MaxLength(120)
   fullName!: string;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @MaxLength(30)
-  mobile!: string;
+  mobile?: string;
 
   @IsOptional()
   @IsEmail()
@@ -231,11 +231,11 @@ export class MemberCreateDto {
   @IsBoolean()
   consent!: boolean;
 
-  @IsOptional()
   @IsString()
+  @IsNotEmpty()
   @MinLength(6)
   @MaxLength(128)
-  password?: string;
+  password!: string;
 }
 
 export class MemberUpdateDto {
@@ -700,6 +700,12 @@ export class AdminMemberCreateDto {
   @IsNotEmpty()
   @MaxLength(30)
   mobile!: string;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(6)
+  @MaxLength(128)
+  password?: string;
 
   @IsOptional()
   @IsEmail()

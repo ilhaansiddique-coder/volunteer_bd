@@ -229,6 +229,85 @@ model HomeSlider {
   updatedAt DateTime @updatedAt
 }
 
+model GalleryCategory {
+  id        String @id @default(cuid())
+  nameEn    String
+  nameBn    String?
+  slug      String @unique
+  albums    GalleryAlbum[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model GalleryAlbum {
+  id           String @id @default(cuid())
+  titleEn      String
+  titleBn      String?
+  descriptionEn String?
+  descriptionBn String?
+  slug         String @unique
+  eventDate    DateTime? @db.Date
+  categoryId   String?
+  category     GalleryCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  coverPhotoId String?
+  featured     Boolean @default(false)
+  status       String @default("DRAFT")
+  sortOrder    Int @default(0)
+  photos       GalleryPhoto[]
+  videoUploads GalleryVideoUpload[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  @@index([status, eventDate])
+  @@index([categoryId])
+}
+
+model GalleryPhoto {
+  id          String @id @default(cuid())
+  albumId     String
+  album       GalleryAlbum @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  mediaType   String @default("PHOTO")
+  sourceType  String @default("UPLOAD")
+  externalUrl String?
+  posterUrl   String?
+  hasPoster   Boolean @default(false)
+  durationSeconds Int?
+  videoUploadId String? @unique
+  videoUpload GalleryVideoUpload? @relation(fields: [videoUploadId], references: [id], onDelete: SetNull)
+  caption     String?
+  legacyUrl   String?
+  imageData   Bytes?
+  thumbData   Bytes?
+  width       Int?
+  height      Int?
+  sizeBytes   Int?
+  sortOrder   Int @default(0)
+  createdAt   DateTime @default(now())
+  @@index([albumId, sortOrder])
+}
+
+model GalleryVideoUpload {
+  id          String @id @default(cuid())
+  albumId     String
+  album       GalleryAlbum @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  mime        String
+  size        Int
+  chunkSize   Int
+  completed   Boolean @default(false)
+  media       GalleryPhoto?
+  chunks      GalleryVideoChunk[]
+  createdAt   DateTime @default(now())
+  @@index([albumId])
+}
+
+model GalleryVideoChunk {
+  id        String @id @default(cuid())
+  uploadId  String
+  upload    GalleryVideoUpload @relation(fields: [uploadId], references: [id], onDelete: Cascade)
+  index     Int
+  data      Bytes
+  @@unique([uploadId, index])
+}
+
 model GalleryImage {
   id        String   @id @default(cuid())
   titleEn   String?
@@ -267,10 +346,32 @@ model Notice {
   contentEn   String?
   contentBn   String?
   publishedAt DateTime @default(now())
-  published   Boolean  @default(true)
+  published   Boolean  @default(false)
+  category    String   @default("ANNOUNCEMENT")
+  categoryInfo NoticeCategory @relation(fields: [category], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  status      String   @default("DRAFT")
+  expiresAt   DateTime?
+  pinned      Boolean  @default(false)
+  fileName    String?
+  fileMime    String?
+  fileSize    Int?
+  fileData    Bytes?
   style       Json?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([category])
+}
+
+model NoticeCategory {
+  id        String   @id @default(cuid())
+  nameEn    String   @unique
+  nameBn    String
+  active    Boolean  @default(true)
+  notices   Notice[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Faq {
@@ -413,7 +514,7 @@ model Member {
   birthDate              String?
   gender                 String?
   bloodGroup             String?
-  mobile                 String
+  mobile                 String?
   email                  String?
   presentAddress         String?
   permanentAddress       String?
@@ -500,7 +601,7 @@ model User {
   id                  String              @id @default(cuid())
   email               String?             @unique
   name                String
-  phone               String              @unique
+  phone               String?             @unique
   passwordHash        String
   role                String              @default("USER")
   fatherName          String?
@@ -662,4 +763,190 @@ model AuditLog {
   @@index([actorEmail])
   @@index([action])
   @@index([createdAt])
+}
+
+model Circular {
+  id              String   @id @default(cuid())
+  kind            String   @default("CAREER")
+  focusArea       String?
+  departmentEn    String?
+  departmentBn    String?
+  titleEn         String
+  titleBn         String
+  descriptionEn   String   @db.Text
+  descriptionBn   String   @db.Text
+  publicationDate DateTime @db.Date
+  deadline        DateTime @db.Date
+  status          String   @default("DRAFT")
+  applicationUrl  String?
+  onlineEnabled   Boolean @default(false)
+  applications    CareerApplication[]
+  pdfName         String?
+  pdfData         Bytes?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status, publicationDate])
+  @@index([kind, status, publicationDate])
+  @@index([kind, focusArea, status])
+}
+
+model CareerApplication {
+  id             String   @id @default(cuid())
+  circularId     String
+  circular       Circular @relation(fields: [circularId], references: [id], onDelete: Restrict)
+  fullName       String
+  email          String
+  phone          String
+  education      String
+  experience     String?  @db.Text
+  coverLetter    String?  @db.Text
+  cvName         String
+  cvData         Bytes
+  consentAt      DateTime
+  status         String   @default("SUBMITTED")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([circularId, email])
+  @@index([status, createdAt])
+}
+
+model Feedback {
+  id              String   @id @default(uuid())
+  name            String
+  contact         String
+  category        String
+  subject         String
+  details         String   @db.Text
+  attachmentName  String?
+  attachmentType  String?
+  attachmentData  Bytes?
+  status          String   @default("PENDING")
+  response        String?  @db.Text
+  responsePublic  Boolean  @default(false)
+  publishSummary  Boolean  @default(false)
+  publicSubject   String?
+  internalNotes   String?  @db.Text
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([category, createdAt])
+}
+
+model FinancialReport {
+  id          String   @id @default(cuid())
+  titleEn     String
+  titleBn     String
+  descriptionEn String  @db.Text
+  descriptionBn String  @db.Text
+  publishedOn DateTime @db.Date
+  fiscalYear  String
+  reportType  String
+  status      String   @default("DRAFT")
+  pdfName     String
+  pdfData     Bytes
+  coverType   String?
+  coverData   Bytes?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, publishedOn])
+  @@index([fiscalYear, reportType])
+}
+
+model AnnualReport {
+  id          String   @id @default(cuid())
+  titleEn     String
+  titleBn     String
+  descriptionEn String @db.Text
+  descriptionBn String @db.Text
+  publishedOn DateTime @db.Date
+  fiscalYear  String
+  status      String   @default("DRAFT")
+  pdfName     String
+  pdfData     Bytes
+  coverType   String?
+  coverData   Bytes?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, publishedOn])
+  @@index([fiscalYear])
+}
+
+model GrantExpenditure {
+  id          String   @id @default(cuid())
+  titleEn     String
+  titleBn     String
+  descriptionEn String @db.Text
+  descriptionBn String @db.Text
+  publishedOn DateTime @db.Date
+  fiscalYear  String
+  category    String
+  categoryInfo GrantCategory @relation(fields: [category], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  status      String   @default("DRAFT")
+  pdfName     String
+  pdfData     Bytes
+  coverType   String?
+  coverData   Bytes?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, publishedOn])
+  @@index([fiscalYear, category])
+}
+
+model MediaType {
+  id        String @id @default(cuid())
+  nameEn    String @unique
+  nameBn    String?
+  sources   MediaSource[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model MediaSource {
+  id        String @id @default(cuid())
+  nameEn    String @unique
+  nameBn    String?
+  mediaType String
+  typeInfo  MediaType @relation(fields: [mediaType], references: [id], onDelete: Restrict)
+  logoMime  String?
+  logoData  Bytes?
+  coverage  MediaCoverage[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([mediaType])
+}
+
+model MediaCoverage {
+  id          String @id @default(cuid())
+  sourceId    String
+  source      MediaSource @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  publishedOn DateTime @db.Date
+  headlineEn  String
+  headlineBn  String?
+  descriptionEn String @db.Text
+  descriptionBn String? @db.Text
+  newsUrl     String? @unique
+  logoMime    String?
+  logoData    Bytes?
+  status      String @default("DRAFT")
+  featured    Boolean @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([status, publishedOn])
+  @@index([sourceId])
+}
+
+model GrantCategory {
+  id          String             @id @default(cuid())
+  nameEn      String             @unique
+  nameBn      String
+  active      Boolean            @default(true)
+  statements  GrantExpenditure[]
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
 }

@@ -62,7 +62,7 @@ export function ResetPasswordForm({
   }
 
   return (
-    <div className="rounded-2xl border border-black/5 bg-white p-8 shadow-[var(--shadow-card)]">
+    <form onSubmit={submit} className="rounded-2xl border border-black/5 bg-white p-8 shadow-[var(--shadow-card)]">
       <h1 className="text-2xl font-bold">{bn ? 'নতুন পাসওয়ার্ড' : 'Choose a new password'}</h1>
       <p className="mt-2 text-sm text-[var(--color-ink-soft)]">
         {bn ? 'আপনার অ্যাকাউন্টের জন্য নতুন পাসওয়ার্ড দিন।' : 'Set a new password for your account.'}
@@ -94,6 +94,6 @@ export function ResetPasswordForm({
         {state === 'loading' ? (bn ? 'হালনাগাদ হচ্ছে…' : 'Updating…') : bn ? 'পাসওয়ার্ড বদলান' : 'Update password'}
       </button>
       {state === 'error' ? <p className="mt-4 text-sm text-[var(--color-crimson)]">{message}</p> : null}
-    </div>
+    </form>
   );
 }

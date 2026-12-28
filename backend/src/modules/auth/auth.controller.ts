@@ -43,7 +43,7 @@ export class AuthController {
   @Post('auth/forgot-password')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   forgotPassword(@Body() dto: ForgotPasswordDto) {
-    return this.authService.forgotPassword(dto.email);
+    return this.authService.forgotPassword(dto.identifier);
   }
 
   @Post('auth/reset-password')
