@@ -48,14 +48,14 @@ export function AdminApprovals() {
     return () => window.removeEventListener('keydown', handler);
   }, [editing, deleting, busy]);
 
-  function open(item?: ApprovalRecord) {
+  function open(item?: ApprovalRecord, preType?: ApprovalType) {
     setForm(item ? {
       titleEn: item.titleEn, titleBn: item.titleBn, type: item.type,
       issuingAuthorityEn: item.issuingAuthorityEn ?? '',
       issuingAuthorityBn: item.issuingAuthorityBn ?? '',
       issueDate: item.issueDate ? item.issueDate.slice(0, 10) : '',
       status: item.status,
-    } : { ...empty });
+    } : { ...empty, ...(preType ? { type: preType } : {}) });
     setFile(null); setFormError(''); setEditing(item ?? 'new'); setNotice('');
   }
 
@@ -124,9 +124,17 @@ export function AdminApprovals() {
           <h1 className="text-2xl font-bold">Approvals & Registration</h1>
           <p className="text-sm text-[var(--color-ink-soft)]">Certificates, crests and registration documents.</p>
         </div>
-        <button onClick={() => open()} className="inline-flex items-center gap-2 rounded-xl bg-green-700 px-4 py-2.5 font-bold text-white cursor-pointer">
-          <Plus size={18} /> Add record
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => open(undefined, 'CERTIFICATE')} className="inline-flex items-center gap-2 rounded-xl border-2 border-green-700 px-4 py-2.5 font-bold text-green-700 hover:bg-green-50 cursor-pointer">
+            <Plus size={16} /> Add Certificate
+          </button>
+          <button onClick={() => open(undefined, 'CREST')} className="inline-flex items-center gap-2 rounded-xl border-2 border-green-700 px-4 py-2.5 font-bold text-green-700 hover:bg-green-50 cursor-pointer">
+            <Plus size={16} /> Add Crest
+          </button>
+          <button onClick={() => open()} className="inline-flex items-center gap-2 rounded-xl bg-green-700 px-4 py-2.5 font-bold text-white cursor-pointer">
+            <Plus size={18} /> Add record
+          </button>
+        </div>
       </header>
 
       {/* Summary cards */}
