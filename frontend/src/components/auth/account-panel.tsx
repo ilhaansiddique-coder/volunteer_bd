@@ -7,6 +7,14 @@ import { CheckCircle2, Loader2, LogOut, Upload, UserRound } from 'lucide-react';
 import { clientApi } from '@/lib/api';
 import { CustomSelect } from '@/components/ui/custom-select';
 import { MemberChatbox } from '@/components/auth/member-chatbox';
+import { AddressFields } from '@/components/auth/address-fields';
+import {
+  EMPTY_ADDRESS,
+  isAddressComplete,
+  parseStoredAddress,
+  serializeAddress,
+  type AddressParts,
+} from '@/lib/address';
 import { authHeaders, clearSession, getToken, setSession, type SessionUser } from '@/lib/session';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -168,6 +176,9 @@ export function AccountPanel() {
   const [saving, setSaving] = useState(false);
   const [saveState, setSaveState] = useState<'idle' | 'done' | 'error'>('idle');
   const [saveMessage, setSaveMessage] = useState('');
+  const [presentAddr, setPresentAddr] = useState<AddressParts>({ ...EMPTY_ADDRESS });
+  const [permanentAddr, setPermanentAddr] = useState<AddressParts>({ ...EMPTY_ADDRESS });
+  const [sameAddress, setSameAddress] = useState(false);
 
   useEffect(() => {
     if (!authed) {
@@ -181,6 +192,12 @@ export function AccountPanel() {
       if (u.status === 'fulfilled') {
         setUser(u.value);
         setPhoto(u.value.photo || '');
+        setPresentAddr(parseStoredAddress(u.value.presentAddress));
+        setPermanentAddr(parseStoredAddress(u.value.permanentAddress));
+        setSameAddress(
+          Boolean(u.value.permanentAddress) &&
+            u.value.permanentAddress === u.value.presentAddress,
+        );
       }
       if (m.status === 'fulfilled') setMembers(m.value);
       setLoading(false);
@@ -210,14 +227,26 @@ export function AccountPanel() {
 
   const saveProfile = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!isAddressComplete(presentAddr) || (!sameAddress && !isAddressComplete(permanentAddr))) {
+      setSaveState('error');
+      setSaveMessage(
+        bn
+          ? 'বর্তমান এবং স্থায়ী ঠিকানায় পুলিশ স্টেশন, জেলা ও বিভাগ নির্বাচন করুন।'
+          : 'Please select police station, district and division for the present and permanent addresses.',
+      );
+      return;
+    }
+
     const data = Object.fromEntries(new FormData(e.currentTarget).entries());
     setSaving(true);
     setSaveState('idle');
     setSaveMessage('');
     try {
+      const presentSerialized = serializeAddress(presentAddr);
       const payload = {
         name: String(data.name || '').trim() || undefined,
         email: String(data.email || '').trim() || undefined,
+        phone: String(data.phone || '').trim() || undefined,
         birthDate: String(data.birthDate || '').trim() || undefined,
         fatherName: String(data.fatherName || '').trim() || undefined,
         motherName: String(data.motherName || '').trim() || undefined,
@@ -225,8 +254,8 @@ export function AccountPanel() {
         gender: String(data.gender || '') || undefined,
         bloodGroup: String(data.bloodGroup || '') || undefined,
         photo: photo || undefined,
-        presentAddress: String(data.presentAddress || '').trim() || undefined,
-        permanentAddress: String(data.permanentAddress || '').trim() || undefined,
+        presentAddress: presentSerialized,
+        permanentAddress: sameAddress ? presentSerialized : serializeAddress(permanentAddr),
         education: String(data.education || '').trim() || undefined,
         profession: String(data.profession || '').trim() || undefined,
         institution: String(data.institution || '').trim() || undefined,
@@ -369,6 +398,17 @@ export function AccountPanel() {
             <input name="email" type="email" defaultValue={user.email ?? ''} className={profileInputClass()} />
           </label>
           <label className="block text-sm font-semibold text-[var(--color-ink-soft)]">
+            {bn ? 'মোবাইল নম্বর' : 'Mobile number'}
+            <input
+              name="phone"
+              type="tel"
+              maxLength={30}
+              defaultValue={user.phone ?? ''}
+              placeholder={bn ? '01XXXXXXXXX' : '01XXXXXXXXX'}
+              className={profileInputClass()}
+            />
+          </label>
+          <label className="block text-sm font-semibold text-[var(--color-ink-soft)]">
             {bn ? 'জন্ম তারিখ' : 'Date of birth'}
             <input name="birthDate" type="date" defaultValue={user.birthDate ?? ''} className={profileInputClass()} />
           </label>
@@ -424,16 +464,33 @@ export function AccountPanel() {
         <h3 className="mt-6 mb-3 border-l-4 border-[var(--color-primary)] pl-3 text-sm font-bold text-[var(--color-ink)]">
           {bn ? 'ঠিকানা' : 'Address'}
         </h3>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm font-semibold text-[var(--color-ink-soft)]">
-            {bn ? 'বর্তমান ঠিকানা' : 'Present address'}
-            <input name="presentAddress" defaultValue={user.presentAddress ?? ''} className={profileInputClass()} />
-          </label>
-          <label className="block text-sm font-semibold text-[var(--color-ink-soft)]">
-            {bn ? 'স্থায়ী ঠিকানা' : 'Permanent address'}
-            <input name="permanentAddress" defaultValue={user.permanentAddress ?? ''} className={profileInputClass()} />
-          </label>
-        </div>
+        <p className="mb-3 text-xs font-semibold text-[var(--color-ink-soft)]">
+          {bn ? 'বর্তমান ঠিকানা' : 'Present address'}
+        </p>
+        <AddressFields value={presentAddr} onChange={setPresentAddr} bn={bn} />
+        <label className="mt-4 flex items-center gap-2 text-sm font-semibold text-[var(--color-ink-soft)]">
+          <input
+            type="checkbox"
+            checked={sameAddress}
+            onChange={(e) => {
+              const checked = e.target.checked;
+              setSameAddress(checked);
+              if (checked) setPermanentAddr({ ...presentAddr });
+            }}
+            className="h-4 w-4 accent-[var(--color-primary)]"
+          />
+          {bn
+            ? 'বর্তমান এবং স্থায়ী ঠিকানা একই হলে চিহ্নিত করুন'
+            : 'If present and permanent address are same'}
+        </label>
+        {!sameAddress ? (
+          <>
+            <p className="mb-3 mt-6 text-xs font-semibold text-[var(--color-ink-soft)]">
+              {bn ? 'স্থায়ী ঠিকানা' : 'Permanent address'}
+            </p>
+            <AddressFields value={permanentAddr} onChange={setPermanentAddr} bn={bn} />
+          </>
+        ) : null}
 
         <h3 className="mt-6 mb-3 border-l-4 border-[var(--color-primary)] pl-3 text-sm font-bold text-[var(--color-ink)]">
           {bn ? 'শিক্ষা ও পেশা' : 'Education & profession'}

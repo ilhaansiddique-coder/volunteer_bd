@@ -28,6 +28,7 @@ import type {
   MemberUpdateDto,
   RegistrationCreateDto,
   RegistrationUpdateDto,
+  TrusteeAssignmentDto,
 } from './members.dto';
 
 export interface Category {
@@ -74,7 +75,7 @@ const DEFAULT_CATEGORIES: Category[] = [
   },
 ];
 
-function isValidPhoto(photo?: string): boolean {
+function isValidPhoto(photo?: string | null): boolean {
   if (!photo) return true;
   if (!/^data:image\/(png|jpeg|jpg|webp);base64,/.test(photo)) return false;
   return photo.length <= 3_000_000; // ~2.2MB decoded
@@ -122,6 +123,329 @@ export class MembersService {
 
   async getPublicCategories() {
     return this.getCategories();
+  }
+
+  private async getTrusteeAssignments(): Promise<
+    Array<{
+      memberId: string;
+      designation: string;
+      designationBn?: string;
+      company?: string;
+      email?: string;
+      phone?: string;
+      displayOrder: number;
+      addedAt: string;
+    }>
+  > {
+    const setting = await this.prisma.siteSetting.findUnique({
+      where: { key: 'boardOfTrustees' },
+    });
+    const raw = setting?.value;
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .filter(
+        (item): item is Prisma.JsonObject =>
+          Boolean(item && typeof item === 'object' && !Array.isArray(item)),
+      )
+      .map((item) => ({
+        memberId: String(item.memberId || ''),
+        designation: String(item.designation || 'Trustee'),
+        designationBn: item.designationBn ? String(item.designationBn) : undefined,
+        company: item.company ? String(item.company) : undefined,
+        email: item.email ? String(item.email) : undefined,
+        phone: item.phone ? String(item.phone) : undefined,
+        displayOrder: Number.isFinite(Number(item.displayOrder)) ? Number(item.displayOrder) : 0,
+        addedAt: item.addedAt ? String(item.addedAt) : new Date(0).toISOString(),
+      }))
+      .filter((item) => item.memberId.length > 0);
+  }
+
+  async getPublicBoardOfTrustees() {
+    const assignments = await this.getTrusteeAssignments();
+    if (assignments.length === 0) return [];
+    const ids = assignments.map((a) => a.memberId);
+    const members = await this.prisma.member.findMany({
+      where: { id: { in: ids } },
+      select: {
+        id: true,
+        memberId: true,
+        fullName: true,
+        email: true,
+        mobile: true,
+        institution: true,
+        fbLink: true,
+        photo: true,
+        user: {
+          select: {
+            email: true,
+            phone: true,
+            photo: true,
+            institution: true,
+            fbLink: true,
+          },
+        },
+      },
+    });
+    const memberMap = new Map(members.map((m) => [m.id, m]));
+    return assignments
+      .map((a) => {
+        const m = memberMap.get(a.memberId);
+        if (!m) return null;
+        return {
+          id: m.id,
+          memberId: m.memberId,
+          fullName: m.fullName,
+          designation: a.designation,
+          designationBn: a.designationBn || a.designation,
+          email: m.user?.email || m.email || null,
+          phone: m.user?.phone || m.mobile || null,
+          company: a.company || m.institution || m.user?.institution || null,
+          photo: m.photo || m.user?.photo || null,
+          fbLink: m.fbLink || m.user?.fbLink || null,
+          displayOrder: a.displayOrder,
+        };
+      })
+      .filter((row): row is NonNullable<typeof row> => row !== null)
+      .sort(
+        (a, b) =>
+          a.displayOrder - b.displayOrder ||
+          a.fullName.localeCompare(b.fullName),
+      );
+  }
+
+  async adminGetBoardOfTrustees() {
+    return this.getTrusteeAssignments();
+  }
+
+  async adminSetMemberTrustee(
+    memberDbId: string,
+    dto: TrusteeAssignmentDto,
+    admin: AdminTokenPayload,
+  ) {
+    const member = await this.prisma.member.findUnique({
+      where: { id: memberDbId },
+      select: { id: true, fullName: true, memberId: true },
+    });
+    if (!member) throw new NotFoundException('Member not found');
+
+    const current = await this.getTrusteeAssignments();
+    const existingIdx = current.findIndex((t) => t.memberId === memberDbId);
+    const nextEntry = {
+      memberId: memberDbId,
+      designation: dto.designation.trim(),
+      ...(dto.designationBn?.trim() ? { designationBn: dto.designationBn.trim() } : {}),
+      ...(dto.company?.trim() ? { company: dto.company.trim() } : {}),
+      displayOrder:
+        dto.displayOrder !== undefined && Number.isFinite(Number(dto.displayOrder))
+          ? Math.max(0, Math.trunc(Number(dto.displayOrder)))
+          : existingIdx >= 0
+            ? current[existingIdx].displayOrder
+            : current.length,
+      addedAt: existingIdx >= 0 ? current[existingIdx].addedAt : new Date().toISOString(),
+    };
+
+    const updated =
+      existingIdx >= 0
+        ? current.map((t, i) => (i === existingIdx ? nextEntry : t))
+        : [...current, nextEntry];
+
+    await this.prisma.siteSetting.upsert({
+      where: { key: 'boardOfTrustees' },
+      create: {
+        key: 'boardOfTrustees',
+        value: updated as unknown as Prisma.InputJsonValue,
+      },
+      update: {
+        value: updated as unknown as Prisma.InputJsonValue,
+      },
+    });
+
+    await this.auditService.log(admin, {
+      action: existingIdx >= 0 ? 'UPDATE' : 'CREATE',
+      targetType: 'BoardOfTrustee',
+      targetId: memberDbId,
+      summary: `${existingIdx >= 0 ? 'Updated' : 'Added'} ${member.fullName} (${member.memberId}) as ${nextEntry.designation} on Board of Trustees`,
+    });
+
+    return nextEntry;
+  }
+
+  async adminRemoveMemberTrustee(
+    memberDbId: string,
+    admin: AdminTokenPayload,
+  ) {
+    const current = await this.getTrusteeAssignments();
+    const existing = current.find((t) => t.memberId === memberDbId);
+    if (!existing) return { removed: false };
+
+    const updated = current.filter((t) => t.memberId !== memberDbId);
+    await this.prisma.siteSetting.upsert({
+      where: { key: 'boardOfTrustees' },
+      create: {
+        key: 'boardOfTrustees',
+        value: updated as unknown as Prisma.InputJsonValue,
+      },
+      update: {
+        value: updated as unknown as Prisma.InputJsonValue,
+      },
+    });
+
+    await this.auditService.log(admin, {
+      action: 'DELETE',
+      targetType: 'BoardOfTrustee',
+      targetId: memberDbId,
+      summary: `Removed member ${memberDbId} from Board of Trustees`,
+    });
+
+    return { removed: true };
+  }
+
+  async getPublicDirectory(options: {
+    category?: string;
+    search?: string;
+    page?: number;
+    pageSize?: number;
+  }) {
+    const categories = await this.getCategories();
+    const categoryMap = new Map(categories.map((c) => [c.key, c]));
+
+    const search = options.search?.trim();
+    const category = options.category?.trim();
+    const searchWhere: Prisma.MemberWhereInput = search
+      ? {
+          OR: [
+            { fullName: { contains: search, mode: 'insensitive' } },
+            { memberId: { contains: search, mode: 'insensitive' } },
+          ],
+        }
+      : {};
+
+    const baseWhere: Prisma.MemberWhereInput = {
+      status: MemberStatus.APPROVED,
+      ...searchWhere,
+    };
+
+    const where: Prisma.MemberWhereInput = {
+      ...baseWhere,
+      ...(category && category !== 'all' ? { category } : {}),
+    };
+
+    const page = Math.max(1, Math.trunc(options.page ?? 1));
+    const pageSize = Math.min(60, Math.max(1, Math.trunc(options.pageSize ?? 24)));
+
+    const [rows, total, groupedCounts] = await Promise.all([
+      this.prisma.member.findMany({
+        where,
+        orderBy: [{ createdAt: 'desc' }, { memberId: 'asc' }],
+        take: pageSize,
+        skip: (page - 1) * pageSize,
+        select: {
+          id: true,
+          memberId: true,
+          category: true,
+          categoryLabelEn: true,
+          categoryLabelBn: true,
+          fullName: true,
+          photo: true,
+          gender: true,
+          createdAt: true,
+          user: {
+            select: {
+              photo: true,
+              gender: true,
+            },
+          },
+        },
+      }),
+      this.prisma.member.count({ where }),
+      this.prisma.member.groupBy({
+        by: ['category'],
+        where: baseWhere,
+        _count: { _all: true },
+      }),
+    ]);
+
+    const countMap = new Map(
+      groupedCounts.map((row) => [row.category, row._count._all]),
+    );
+
+    const items = rows.map((m) => {
+      const cat = categoryMap.get(m.category);
+      const labelEn = m.categoryLabelEn || cat?.labelEn || m.category;
+      const labelBn = m.categoryLabelBn || cat?.labelBn || labelEn;
+      return {
+        id: m.id,
+        memberId: m.memberId,
+        fullName: m.fullName,
+        category: m.category,
+        categoryLabelEn: labelEn,
+        categoryLabelBn: labelBn,
+        photo: m.photo || m.user?.photo || null,
+        gender: m.gender || m.user?.gender || null,
+        joinedAt: m.createdAt,
+      };
+    });
+
+    return {
+      categories: categories.map((c) => ({
+        key: c.key,
+        labelEn: c.labelEn,
+        labelBn: c.labelBn || c.labelEn,
+        count: countMap.get(c.key) ?? 0,
+      })),
+      items,
+      total,
+      page,
+      pageSize,
+    };
+  }
+
+  async adminMemberPicker(search?: string) {
+    const q = search?.trim();
+    const rows = await this.prisma.member.findMany({
+      where: q
+        ? {
+            OR: [
+              { fullName: { contains: q, mode: 'insensitive' } },
+              { memberId: { contains: q, mode: 'insensitive' } },
+              { email: { contains: q, mode: 'insensitive' } },
+              { mobile: { contains: q, mode: 'insensitive' } },
+            ],
+          }
+        : {},
+      orderBy: [{ fullName: 'asc' }],
+      take: 12,
+      select: {
+        id: true,
+        memberId: true,
+        fullName: true,
+        email: true,
+        mobile: true,
+        institution: true,
+        photo: true,
+        presentAddress: true,
+        status: true,
+        user: {
+          select: {
+            email: true,
+            phone: true,
+            photo: true,
+            institution: true,
+          },
+        },
+      },
+    });
+    return rows.map((m) => ({
+      id: m.id,
+      memberId: m.memberId,
+      fullName: m.fullName,
+      email: m.user?.email || m.email || null,
+      phone: m.user?.phone || m.mobile || null,
+      organization: m.institution || m.user?.institution || null,
+      photo: m.photo || m.user?.photo || null,
+      presentAddress: m.presentAddress || null,
+      status: m.status,
+    }));
   }
 
   private async makeMemberId(): Promise<string> {
@@ -862,12 +1186,15 @@ export class MembersService {
     const member = await this.prisma.member.findUnique({
       where: { id },
       include: {
-        user: { select: { id: true, email: true, name: true } },
+        user: { select: { id: true, email: true, name: true, photo: true } },
         payments: { orderBy: { createdAt: 'desc' }, take: 30 },
       },
     });
     if (!member) throw new NotFoundException('Member not found');
-    return member;
+    return {
+      ...member,
+      photo: member.photo || member.user?.photo || null,
+    };
   }
 
   async adminCreateMember(dto: AdminMemberCreateDto, actor?: AdminTokenPayload) {
@@ -883,12 +1210,17 @@ export class MembersService {
     // Always create or link a User account for the member
     const phone = dto.mobile.trim();
     const email = dto.email?.trim() ? dto.email.trim().toLowerCase() : null;
-    let linkedUser = await this.prisma.user.findUnique({ where: { phone } });
+    let linkedUser = await this.prisma.user.findFirst({
+      where: { phone: { in: memberPhoneVariants(phone) } },
+    });
     if (!linkedUser && email) {
       linkedUser = await this.prisma.user.findUnique({ where: { email } });
     }
+    let generatedPassword: string | undefined;
     if (!linkedUser) {
-      const rawPassword = dto.password?.trim() || randomBytes(6).toString('hex');
+      const suppliedPassword = dto.password?.trim();
+      const rawPassword = suppliedPassword || randomBytes(6).toString('hex');
+      if (!suppliedPassword) generatedPassword = rawPassword;
       linkedUser = await this.prisma.user.create({
         data: {
           name: dto.fullName,
@@ -897,6 +1229,11 @@ export class MembersService {
           role: 'USER',
           passwordHash: await bcrypt.hash(rawPassword, 10),
         },
+      });
+    } else if (dto.password?.trim()) {
+      await this.prisma.user.update({
+        where: { id: linkedUser.id },
+        data: { passwordHash: await bcrypt.hash(dto.password.trim(), 10) },
       });
     }
 
@@ -934,6 +1271,7 @@ export class MembersService {
       id: member.id,
       memberId: member.memberId,
       status: member.status,
+      ...(generatedPassword ? { initialPassword: generatedPassword } : {}),
     };
   }
 
@@ -1008,6 +1346,9 @@ export class MembersService {
 
     const nextStatus = dto.status as MemberStatus | undefined;
 
+    const normalizedPhoto =
+      dto.photo === undefined ? undefined : dto.photo || null;
+
     const updated = await this.prisma.member.update({
       where: { id },
       data: {
@@ -1043,9 +1384,72 @@ export class MembersService {
         reference: dto.reference,
         fbLink: dto.fbLink,
         adminNote: dto.adminNote,
-        photo: dto.photo,
+        photo: normalizedPhoto,
       },
     });
+
+    // Keep linked User profile paired with admin edits (photo + shared profile fields + optional password reset)
+    const nextPassword = dto.password?.trim();
+    let targetUserId = member.userId;
+    if (!targetUserId && nextPassword) {
+      const phone = (dto.mobile ?? member.mobile ?? '').trim();
+      const email = (dto.email ?? member.email ?? '').trim().toLowerCase() || null;
+      let existingUser = phone
+        ? await this.prisma.user.findFirst({ where: { phone: { in: memberPhoneVariants(phone) } } })
+        : null;
+      if (!existingUser && email) {
+        existingUser = await this.prisma.user.findUnique({ where: { email } });
+      }
+      if (!existingUser) {
+        existingUser = await this.prisma.user.create({
+          data: {
+            name: updated.fullName,
+            phone: phone || null,
+            email,
+            role: 'USER',
+            passwordHash: await bcrypt.hash(nextPassword, 10),
+          },
+        });
+      }
+      targetUserId = existingUser.id;
+      await this.prisma.member.update({
+        where: { id },
+        data: { userId: targetUserId },
+      });
+    }
+
+    if (targetUserId) {
+      const userSyncData: Prisma.UserUpdateInput = {
+        ...(dto.fullName !== undefined ? { name: dto.fullName } : {}),
+        ...(dto.email !== undefined && dto.email.trim() ? { email: dto.email.trim().toLowerCase() } : {}),
+        ...(dto.mobile !== undefined && dto.mobile.trim() ? { phone: dto.mobile.trim() } : {}),
+        ...(dto.fatherName !== undefined ? { fatherName: dto.fatherName || null } : {}),
+        ...(dto.motherName !== undefined ? { motherName: dto.motherName || null } : {}),
+        ...(dto.nidNo !== undefined ? { nidNo: dto.nidNo || null } : {}),
+        ...(dto.birthDate !== undefined ? { birthDate: dto.birthDate || null } : {}),
+        ...(dto.gender !== undefined ? { gender: dto.gender || null } : {}),
+        ...(dto.bloodGroup !== undefined ? { bloodGroup: dto.bloodGroup || null } : {}),
+        ...(dto.presentAddress !== undefined ? { presentAddress: dto.presentAddress || null } : {}),
+        ...(dto.permanentAddress !== undefined ? { permanentAddress: dto.permanentAddress || null } : {}),
+        ...(dto.education !== undefined ? { education: dto.education || null } : {}),
+        ...(dto.profession !== undefined ? { profession: dto.profession || null } : {}),
+        ...(dto.institution !== undefined ? { institution: dto.institution || null } : {}),
+        ...(dto.emergencyContact !== undefined ? { emergencyContact: dto.emergencyContact || null } : {}),
+        ...(dto.emergencyMobile !== undefined ? { emergencyMobile: dto.emergencyMobile || null } : {}),
+        ...(dto.volunteerExperience !== undefined ? { volunteerExperience: dto.volunteerExperience || null } : {}),
+        ...(dto.reference !== undefined ? { reference: dto.reference || null } : {}),
+        ...(dto.fbLink !== undefined ? { fbLink: dto.fbLink || null } : {}),
+        ...(normalizedPhoto !== undefined ? { photo: normalizedPhoto } : {}),
+        ...(nextPassword ? { passwordHash: await bcrypt.hash(nextPassword, 10) } : {}),
+      };
+      if (Object.keys(userSyncData).length > 0) {
+        await this.prisma.user.update({
+          where: { id: targetUserId },
+          data: userSyncData,
+        });
+      }
+    }
+
     await this.auditService.log(actor, {
       action: 'MEMBER_UPDATE',
       targetType: 'Member',

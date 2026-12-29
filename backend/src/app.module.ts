@@ -21,6 +21,9 @@ import { NoticesModule } from './modules/notices/notices.module';
 import { MediaCoverageModule } from './modules/media-coverage/media-coverage.module';
 import { GalleryModule } from './modules/gallery/gallery.module';
 import { ApprovalsModule } from './modules/approvals/approvals.module';
+import { AdvisoryCouncilModule } from './modules/advisory-council/advisory-council.module';
+import { GeoModule } from './modules/geo/geo.module';
+import { GovernanceModule } from './modules/governance/governance.module';
 
 @Module({
   imports: [
@@ -45,6 +48,10 @@ import { ApprovalsModule } from './modules/approvals/approvals.module';
     MediaCoverageModule,
     GalleryModule,
     ApprovalsModule,
+    // Must precede AdminModule's generic /admin/:model routes.
+    GeoModule,
+    AdvisoryCouncilModule,
+    GovernanceModule,
     AdminModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

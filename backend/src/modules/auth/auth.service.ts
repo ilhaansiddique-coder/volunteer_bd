@@ -11,6 +11,7 @@ import * as bcrypt from 'bcryptjs';
 import { createHash, randomBytes } from 'crypto';
 import { createTransport } from 'nodemailer';
 import { ConfigService } from '../../config/config.service';
+import { memberPhoneVariants } from '../../common/member-contact';
 import { AuditService } from '../../database/audit.service';
 import { PrismaService } from '../../database/prisma.service';
 import type { AdminTokenPayload } from '../admin/admin.guard';
@@ -153,18 +154,31 @@ export class AuthService {
 
   async signin(input: { identifier: string; password: string }) {
     const identifier = input.identifier.trim();
-    let user = identifier.includes('@')
+    const isEmail = identifier.includes('@');
+    let user = isEmail
       ? await this.prisma.user.findUnique({ where: { email: identifier.toLowerCase() } })
-      : await this.prisma.user.findUnique({ where: { phone: identifier } });
+      : await this.prisma.user.findFirst({
+          where: { phone: { in: memberPhoneVariants(identifier) } },
+        });
 
-    // Fall back to member ID lookup if phone lookup found nothing
-    if (!user && !identifier.includes('@')) {
-      const member = await this.prisma.member.findUnique({
-        where: { memberId: identifier },
-        select: { userId: true },
+    // Fall back to member ID lookup (case-insensitive) if email/phone lookup found nothing
+    if (!user && !isEmail) {
+      const member = await this.prisma.member.findFirst({
+        where: {
+          memberId: { equals: identifier, mode: 'insensitive' },
+        },
+        select: { userId: true, email: true, mobile: true },
       });
       if (member?.userId) {
         user = await this.prisma.user.findUnique({ where: { id: member.userId } });
+      }
+      if (!user && member?.email) {
+        user = await this.prisma.user.findUnique({ where: { email: member.email.toLowerCase() } });
+      }
+      if (!user && member?.mobile) {
+        user = await this.prisma.user.findFirst({
+          where: { phone: { in: memberPhoneVariants(member.mobile) } },
+        });
       }
     }
 
@@ -327,11 +341,21 @@ export class AuthService {
       }
     }
 
+    const normalizedPhone =
+      dto.phone !== undefined ? dto.phone.trim() || null : undefined;
+    if (normalizedPhone && normalizedPhone !== existing.phone) {
+      const takenPhone = await this.prisma.user.findUnique({ where: { phone: normalizedPhone } });
+      if (takenPhone && takenPhone.id !== userId) {
+        throw new ConflictException('An account with this phone number already exists');
+      }
+    }
+
     const clean = (v: string | undefined) => (v === undefined ? undefined : v.trim() || null);
 
     const profileData = {
       ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
       ...(normalizedEmail !== undefined ? { email: normalizedEmail } : {}),
+      ...(normalizedPhone !== undefined ? { phone: normalizedPhone } : {}),
       fatherName: clean(dto.fatherName),
       motherName: clean(dto.motherName),
       nidNo: clean(dto.nidNo),
@@ -361,6 +385,7 @@ export class AuthService {
       data: {
         ...(dto.name !== undefined ? { fullName: dto.name.trim() } : {}),
         ...(normalizedEmail !== undefined ? { email: normalizedEmail } : {}),
+        ...(normalizedPhone !== undefined ? { mobile: normalizedPhone } : {}),
         fatherName: clean(dto.fatherName),
         motherName: clean(dto.motherName),
         nidNo: clean(dto.nidNo),

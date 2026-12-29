@@ -968,3 +968,66 @@ model ApprovalRecord {
 
   @@index([status, issueDate])
 }
+
+// ============================================================================
+// Bangladesh geographic data (divisions / districts / police stations)
+// ============================================================================
+
+model GeoDivision {
+  id        String        @id @default(cuid())
+  nameEn    String        @unique
+  nameBn    String?
+  sortOrder Int           @default(0)
+  districts GeoDistrict[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model GeoDistrict {
+  id         String            @id @default(cuid())
+  divisionId String
+  division   GeoDivision       @relation(fields: [divisionId], references: [id], onDelete: Cascade)
+  nameEn     String
+  nameBn     String?
+  sortOrder  Int               @default(0)
+  stations   GeoPoliceStation[]
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  @@unique([divisionId, nameEn])
+  @@index([divisionId])
+}
+
+model GeoPoliceStation {
+  id         String      @id @default(cuid())
+  districtId String
+  district   GeoDistrict @relation(fields: [districtId], references: [id], onDelete: Cascade)
+  nameEn     String
+  nameBn     String?
+  sortOrder  Int         @default(0)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  @@unique([districtId, nameEn])
+  @@index([districtId])
+}
+
+model AdvisoryMember {
+  id             String   @id @default(cuid())
+  nameEn         String
+  nameBn         String
+  designationEn  String
+  designationBn  String
+  organizationEn String
+  organizationBn String
+  email          String?
+  emailPublic    Boolean  @default(false)
+  photoData      Bytes?
+  photoMime      String?
+  displayOrder   Int      @default(0)
+  status         String   @default("ACTIVE")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([status, displayOrder])
+}

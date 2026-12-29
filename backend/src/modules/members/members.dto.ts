@@ -145,12 +145,12 @@ export class MemberCreateDto {
 
   @IsOptional()
   @IsString()
-  @MaxLength(300)
+  @MaxLength(3000)
   presentAddress?: string;
 
   @IsOptional()
   @IsString()
-  @MaxLength(300)
+  @MaxLength(3000)
   permanentAddress?: string;
 
   @IsOptional()
@@ -290,12 +290,12 @@ export class MemberUpdateDto {
 
   @IsOptional()
   @IsString()
-  @MaxLength(300)
+  @MaxLength(3000)
   presentAddress?: string;
 
   @IsOptional()
   @IsString()
-  @MaxLength(300)
+  @MaxLength(3000)
   permanentAddress?: string;
 
   @IsOptional()
@@ -341,7 +341,13 @@ export class MemberUpdateDto {
   @IsOptional()
   @IsString()
   @MaxLength(4_000_000)
-  photo?: string;
+  photo?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(6)
+  @MaxLength(128)
+  password?: string;
 
   @IsOptional()
   @IsString()
@@ -723,7 +729,7 @@ export class AdminMemberCreateDto {
 
   @IsOptional()
   @IsString()
-  @MaxLength(300)
+  @MaxLength(3000)
   presentAddress?: string;
 
   @IsOptional()
@@ -740,4 +746,36 @@ export class AdminMemberCreateDto {
   @IsString()
   @IsIn(BLOOD_GROUPS)
   bloodGroup?: string;
+}
+
+export class TrusteeAssignmentDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(120)
+  designation!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  designationBn?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  company?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  email?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  phone?: string;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  displayOrder?: number;
 }

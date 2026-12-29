@@ -102,6 +102,11 @@ export class UpdateProfileDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(30)
+  phone?: string;
+
+  @IsOptional()
+  @IsString()
   @MaxLength(120)
   fatherName?: string;
 
@@ -137,12 +142,12 @@ export class UpdateProfileDto {
 
   @IsOptional()
   @IsString()
-  @MaxLength(300)
+  @MaxLength(3000)
   presentAddress?: string;
 
   @IsOptional()
   @IsString()
-  @MaxLength(300)
+  @MaxLength(3000)
   permanentAddress?: string;
 
   @IsOptional()

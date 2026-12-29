@@ -1,0 +1,4343 @@
+{
+ "divisions": [
+  {
+   "nameEn": "Barisal",
+   "nameBn": "বরিশাল",
+   "sortOrder": 0,
+   "districts": [
+    {
+     "nameEn": "Barguna",
+     "nameBn": "বরগুনা",
+     "sortOrder": 0,
+     "stations": [
+      {
+       "nameEn": "Amtali",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Bamna",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Barguna Sadar",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Betagi",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Patharghata",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Taltali",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Naltona",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Burirarchar",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Keorabunia",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Bakkhali",
+       "nameBn": null,
+       "sortOrder": 9
+      }
+     ]
+    },
+    {
+     "nameEn": "Barisal",
+     "nameBn": "বরিশাল",
+     "sortOrder": 1,
+     "stations": [
+      {
+       "nameEn": "Kotwali Barisal",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Barisal Sadar",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Airport Barisal",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Agailjhara",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Babuganj",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Bakerganj",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Banari Para",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Gaurnadi",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Hizla",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Mehendiganj",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Muladi",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Wazirpur",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Char Monai",
+       "nameBn": null,
+       "sortOrder": 12
+      },
+      {
+       "nameEn": "Nalchira",
+       "nameBn": null,
+       "sortOrder": 13
+      },
+      {
+       "nameEn": "Duarghat",
+       "nameBn": null,
+       "sortOrder": 14
+      },
+      {
+       "nameEn": "Tungibaria",
+       "nameBn": null,
+       "sortOrder": 15
+      },
+      {
+       "nameEn": "Charbaria",
+       "nameBn": null,
+       "sortOrder": 16
+      },
+      {
+       "nameEn": "South Barisal",
+       "nameBn": null,
+       "sortOrder": 17
+      },
+      {
+       "nameEn": "Barisal Industrial",
+       "nameBn": null,
+       "sortOrder": 18
+      },
+      {
+       "nameEn": "Raipura Char",
+       "nameBn": null,
+       "sortOrder": 19
+      }
+     ]
+    },
+    {
+     "nameEn": "Bhola",
+     "nameBn": "ভোলা",
+     "sortOrder": 2,
+     "stations": [
+      {
+       "nameEn": "Bhola Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Burhanuddin",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Char Fasson",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Daulatkhan",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Lalmohan",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Manpura",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Tazumuddin",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Ilisha",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Veduria",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Char Khalifa",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Nothullabad",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Bhola Industrial",
+       "nameBn": null,
+       "sortOrder": 11
+      }
+     ]
+    },
+    {
+     "nameEn": "Jhalokati",
+     "nameBn": "ঝালকাঠি",
+     "sortOrder": 3,
+     "stations": [
+      {
+       "nameEn": "Jhalokati Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Kathalia",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Nalchity",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Rajapur",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Gabkhan",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Shashibhushan",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Bisher",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Nathullabad",
+       "nameBn": null,
+       "sortOrder": 7
+      }
+     ]
+    },
+    {
+     "nameEn": "Patuakhali",
+     "nameBn": "পটুয়াখালি",
+     "sortOrder": 4,
+     "stations": [
+      {
+       "nameEn": "Patuakhali Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Bauphal",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Dashmina",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Dumki",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Galachipa",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Kalapara",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Mirzaganj",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Rangabali",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Kuakata",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Lohalia",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Madarbunia",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Char Kajal",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Baufal North",
+       "nameBn": null,
+       "sortOrder": 12
+      },
+      {
+       "nameEn": "Kalaiya",
+       "nameBn": null,
+       "sortOrder": 13
+      },
+      {
+       "nameEn": "Patuakhali River",
+       "nameBn": null,
+       "sortOrder": 14
+      }
+     ]
+    },
+    {
+     "nameEn": "Pirojpur",
+     "nameBn": "পিরোজপুর",
+     "sortOrder": 5,
+     "stations": [
+      {
+       "nameEn": "Pirojpur Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Bhandaria",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Kawkhali",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Mathbaria",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Nazirpur",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Nesarabad",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Zianagar",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Hularhat",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Indurkani",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Swarupkathi",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Tutkhali",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Shalikha Pir",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Mathbaria North",
+       "nameBn": null,
+       "sortOrder": 12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nameEn": "Chittagong",
+   "nameBn": "চট্টগ্রাম",
+   "sortOrder": 1,
+   "districts": [
+    {
+     "nameEn": "Chittagong",
+     "nameBn": "চট্টগ্রাম",
+     "sortOrder": 0,
+     "stations": [
+      {
+       "nameEn": "Kotwali Ctg",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Double Mooring",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Pahartali",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Panchlaish",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Chandgaon",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Bayazid Bostami",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Khulshi",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Halishahar",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Bandar",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Patenga",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "EPZ Ctg",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Bakalia",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Akbar Shah",
+       "nameBn": null,
+       "sortOrder": 12
+      },
+      {
+       "nameEn": "Karnaphuli",
+       "nameBn": null,
+       "sortOrder": 13
+      },
+      {
+       "nameEn": "Chattogram Port",
+       "nameBn": null,
+       "sortOrder": 14
+      },
+      {
+       "nameEn": "South Khulshi",
+       "nameBn": null,
+       "sortOrder": 15
+      },
+      {
+       "nameEn": "Anwara",
+       "nameBn": null,
+       "sortOrder": 16
+      },
+      {
+       "nameEn": "Banshkhali",
+       "nameBn": null,
+       "sortOrder": 17
+      },
+      {
+       "nameEn": "Boalkhali",
+       "nameBn": null,
+       "sortOrder": 18
+      },
+      {
+       "nameEn": "Chandanaish",
+       "nameBn": null,
+       "sortOrder": 19
+      },
+      {
+       "nameEn": "Fatikchhari",
+       "nameBn": null,
+       "sortOrder": 20
+      },
+      {
+       "nameEn": "Hathazari",
+       "nameBn": null,
+       "sortOrder": 21
+      },
+      {
+       "nameEn": "Lohagara",
+       "nameBn": null,
+       "sortOrder": 22
+      },
+      {
+       "nameEn": "Mirsharai",
+       "nameBn": null,
+       "sortOrder": 23
+      },
+      {
+       "nameEn": "Patiya",
+       "nameBn": null,
+       "sortOrder": 24
+      },
+      {
+       "nameEn": "Rangunia",
+       "nameBn": null,
+       "sortOrder": 25
+      },
+      {
+       "nameEn": "Raozan",
+       "nameBn": null,
+       "sortOrder": 26
+      },
+      {
+       "nameEn": "Sandwip",
+       "nameBn": null,
+       "sortOrder": 27
+      },
+      {
+       "nameEn": "Satkania",
+       "nameBn": null,
+       "sortOrder": 28
+      },
+      {
+       "nameEn": "Sitakunda",
+       "nameBn": null,
+       "sortOrder": 29
+      }
+     ]
+    },
+    {
+     "nameEn": "Cox's Bazar",
+     "nameBn": "কক্স বাজার",
+     "sortOrder": 1,
+     "stations": [
+      {
+       "nameEn": "Cox's Bazar Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Chakaria",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Kutubdia",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Maheshkhali",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Pekua",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Ramu",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Teknaf",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Ukhia",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Hnila",
+       "nameBn": null,
+       "sortOrder": 8
+      }
+     ]
+    },
+    {
+     "nameEn": "Comilla",
+     "nameBn": "কুমিল্লা",
+     "sortOrder": 2,
+     "stations": [
+      {
+       "nameEn": "Kotwali Comilla",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Adarsha Sadar",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Barura",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Brahmanpara",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Burichang",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Chandina",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Chauddagram",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Daudkandi",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Debidwar",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Homna",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Laksam",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Lalmai",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Manoharganj",
+       "nameBn": null,
+       "sortOrder": 12
+      },
+      {
+       "nameEn": "Meghna",
+       "nameBn": null,
+       "sortOrder": 13
+      },
+      {
+       "nameEn": "Muradnagar",
+       "nameBn": null,
+       "sortOrder": 14
+      },
+      {
+       "nameEn": "Nangalkot",
+       "nameBn": null,
+       "sortOrder": 15
+      },
+      {
+       "nameEn": "Titas",
+       "nameBn": null,
+       "sortOrder": 16
+      }
+     ]
+    },
+    {
+     "nameEn": "Brahmanbaria",
+     "nameBn": "ব্রাহ্মণবাড়িয়া",
+     "sortOrder": 3,
+     "stations": [
+      {
+       "nameEn": "Brahmanbaria Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Akhaura",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Ashuganj",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Bancharampur",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Bijoynagar",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Kasba",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Nabinagar",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Nasirnagar",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Sarail",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Akhaura Land Port",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Ashuganj Ferry",
+       "nameBn": null,
+       "sortOrder": 10
+      }
+     ]
+    },
+    {
+     "nameEn": "Chandpur",
+     "nameBn": "চাঁদপুর",
+     "sortOrder": 4,
+     "stations": [
+      {
+       "nameEn": "Chandpur Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Faridganj",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Haimchar",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Haziganj",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Kachua",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Matlab Dakshin",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Matlab Uttar",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Shahrasti",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Hajiganj",
+       "nameBn": null,
+       "sortOrder": 8
+      }
+     ]
+    },
+    {
+     "nameEn": "Feni",
+     "nameBn": "ফেনি",
+     "sortOrder": 5,
+     "stations": [
+      {
+       "nameEn": "Feni Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Chhagalnaiya",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Daganbhuiyan",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Fulgazi",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Parshuram",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Sonagazi",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Muhuriganj",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Feni North",
+       "nameBn": null,
+       "sortOrder": 7
+      }
+     ]
+    },
+    {
+     "nameEn": "Lakshmipur",
+     "nameBn": "লক্ষীপুর",
+     "sortOrder": 6,
+     "stations": [
+      {
+       "nameEn": "Lakshmipur Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Kamalnagar",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Ramganj",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Ramgati",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Raipur",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Char Ababil",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Meghna Ghat",
+       "nameBn": null,
+       "sortOrder": 6
+      }
+     ]
+    },
+    {
+     "nameEn": "Noakhali",
+     "nameBn": "নোয়াখালী",
+     "sortOrder": 7,
+     "stations": [
+      {
+       "nameEn": "Noakhali Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Begumganj",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Chatkhil",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Companiganj",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Hatiya",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Kabirhat",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Senbagh",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Sonaimuri",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Subarnachar",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Char Jublee",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Noakhali Model",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Begumganj North",
+       "nameBn": null,
+       "sortOrder": 11
+      }
+     ]
+    },
+    {
+     "nameEn": "Bandarban",
+     "nameBn": "বান্দরবন",
+     "sortOrder": 8,
+     "stations": [
+      {
+       "nameEn": "Bandarban Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Ali Kadam",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Lama",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Naikhongchhari",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Ruma",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Rowangchhari",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Thanchi",
+       "nameBn": null,
+       "sortOrder": 6
+      }
+     ]
+    },
+    {
+     "nameEn": "Khagrachhari",
+     "nameBn": "খাগড়াছড়ি",
+     "sortOrder": 9,
+     "stations": [
+      {
+       "nameEn": "Khagrachhari Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Dighinala",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Matiranga",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Ramgarh",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Manikchhari",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Panchhari",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Lakshmichhari",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Mahalchhari",
+       "nameBn": null,
+       "sortOrder": 7
+      }
+     ]
+    },
+    {
+     "nameEn": "Rangamati",
+     "nameBn": "রাঙ্গামাটি",
+     "sortOrder": 10,
+     "stations": [
+      {
+       "nameEn": "Rangamati Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Kaptai",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Langadu",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Bagaichhari",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Barkal",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Belaichhari",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Rajasthali",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Naniarchar",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Juraichhari",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Kawkhali Rmt",
+       "nameBn": null,
+       "sortOrder": 9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nameEn": "Dhaka",
+   "nameBn": "ঢাকা",
+   "sortOrder": 2,
+   "districts": [
+    {
+     "nameEn": "Dhaka",
+     "nameBn": "ঢাকা",
+     "sortOrder": 0,
+     "stations": [
+      {
+       "nameEn": "Motijheel",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Kotwali Dhaka",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Sutrapur",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Wari",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Lalbagh",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Hazaribagh",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Kamrangirchar",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Demra",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Jatrabari",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Kadamtali",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Shyampur",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Dhanmondi",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Adabor",
+       "nameBn": null,
+       "sortOrder": 12
+      },
+      {
+       "nameEn": "Mohammadpur",
+       "nameBn": null,
+       "sortOrder": 13
+      },
+      {
+       "nameEn": "Sher-e-Bangla Nagar",
+       "nameBn": null,
+       "sortOrder": 14
+      },
+      {
+       "nameEn": "Tejgaon",
+       "nameBn": null,
+       "sortOrder": 15
+      },
+      {
+       "nameEn": "Tejgaon Industrial",
+       "nameBn": null,
+       "sortOrder": 16
+      },
+      {
+       "nameEn": "Kafrul",
+       "nameBn": null,
+       "sortOrder": 17
+      },
+      {
+       "nameEn": "Pallabi",
+       "nameBn": null,
+       "sortOrder": 18
+      },
+      {
+       "nameEn": "Mirpur",
+       "nameBn": null,
+       "sortOrder": 19
+      },
+      {
+       "nameEn": "Shah Ali",
+       "nameBn": null,
+       "sortOrder": 20
+      },
+      {
+       "nameEn": "Turag",
+       "nameBn": null,
+       "sortOrder": 21
+      },
+      {
+       "nameEn": "Uttara",
+       "nameBn": null,
+       "sortOrder": 22
+      },
+      {
+       "nameEn": "Uttara West",
+       "nameBn": null,
+       "sortOrder": 23
+      },
+      {
+       "nameEn": "Airport",
+       "nameBn": null,
+       "sortOrder": 24
+      },
+      {
+       "nameEn": "Dakshinkhan",
+       "nameBn": null,
+       "sortOrder": 25
+      },
+      {
+       "nameEn": "Uttar Khan",
+       "nameBn": null,
+       "sortOrder": 26
+      },
+      {
+       "nameEn": "Badda",
+       "nameBn": null,
+       "sortOrder": 27
+      },
+      {
+       "nameEn": "Rampura",
+       "nameBn": null,
+       "sortOrder": 28
+      },
+      {
+       "nameEn": "Khilgaon",
+       "nameBn": null,
+       "sortOrder": 29
+      },
+      {
+       "nameEn": "Sabujbagh",
+       "nameBn": null,
+       "sortOrder": 30
+      },
+      {
+       "nameEn": "Gulshan",
+       "nameBn": null,
+       "sortOrder": 31
+      },
+      {
+       "nameEn": "Banani",
+       "nameBn": null,
+       "sortOrder": 32
+      },
+      {
+       "nameEn": "Cantonment Dhaka",
+       "nameBn": null,
+       "sortOrder": 33
+      },
+      {
+       "nameEn": "Khilkhet",
+       "nameBn": null,
+       "sortOrder": 34
+      },
+      {
+       "nameEn": "Vatara",
+       "nameBn": null,
+       "sortOrder": 35
+      },
+      {
+       "nameEn": "Bhatara",
+       "nameBn": null,
+       "sortOrder": 36
+      },
+      {
+       "nameEn": "Agargaon",
+       "nameBn": null,
+       "sortOrder": 37
+      },
+      {
+       "nameEn": "Chawkbazar",
+       "nameBn": null,
+       "sortOrder": 38
+      },
+      {
+       "nameEn": "Newmarket",
+       "nameBn": null,
+       "sortOrder": 39
+      },
+      {
+       "nameEn": "Ramna",
+       "nameBn": null,
+       "sortOrder": 40
+      },
+      {
+       "nameEn": "Shahbag",
+       "nameBn": null,
+       "sortOrder": 41
+      },
+      {
+       "nameEn": "Hatirjheel",
+       "nameBn": null,
+       "sortOrder": 42
+      },
+      {
+       "nameEn": "Rupnagar",
+       "nameBn": null,
+       "sortOrder": 43
+      },
+      {
+       "nameEn": "Matijhata",
+       "nameBn": null,
+       "sortOrder": 44
+      },
+      {
+       "nameEn": "Keraniganj Model",
+       "nameBn": null,
+       "sortOrder": 45
+      },
+      {
+       "nameEn": "Nawabganj Dhaka",
+       "nameBn": null,
+       "sortOrder": 46
+      },
+      {
+       "nameEn": "Dhamrai",
+       "nameBn": null,
+       "sortOrder": 47
+      },
+      {
+       "nameEn": "Dohar",
+       "nameBn": null,
+       "sortOrder": 48
+      },
+      {
+       "nameEn": "Savar",
+       "nameBn": null,
+       "sortOrder": 49
+      },
+      {
+       "nameEn": "Demra South",
+       "nameBn": null,
+       "sortOrder": 50
+      },
+      {
+       "nameEn": "Jatrabari South",
+       "nameBn": null,
+       "sortOrder": 51
+      },
+      {
+       "nameEn": "Mugda",
+       "nameBn": null,
+       "sortOrder": 52
+      },
+      {
+       "nameEn": "Rayer Bazar",
+       "nameBn": null,
+       "sortOrder": 53
+      },
+      {
+       "nameEn": "Hazaribagh Model",
+       "nameBn": null,
+       "sortOrder": 54
+      },
+      {
+       "nameEn": "Kotwali South",
+       "nameBn": null,
+       "sortOrder": 55
+      },
+      {
+       "nameEn": "Pallabi South",
+       "nameBn": null,
+       "sortOrder": 56
+      },
+      {
+       "nameEn": "Mirpur East",
+       "nameBn": null,
+       "sortOrder": 57
+      },
+      {
+       "nameEn": "Uttara East",
+       "nameBn": null,
+       "sortOrder": 58
+      },
+      {
+       "nameEn": "Dakshinkhan South",
+       "nameBn": null,
+       "sortOrder": 59
+      }
+     ]
+    },
+    {
+     "nameEn": "Gazipur",
+     "nameBn": "গাজীপুর",
+     "sortOrder": 1,
+     "stations": [
+      {
+       "nameEn": "Gazipur Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Joydebpur",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Kaliakair",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Kaliganj",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Kapasia",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Sreepur",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Tongi",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Basan",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Pubail",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Gazipur Industrial North",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Gazipur North",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Kaliakair North",
+       "nameBn": null,
+       "sortOrder": 11
+      }
+     ]
+    },
+    {
+     "nameEn": "Narayanganj",
+     "nameBn": "নারায়ণগঞ্জ",
+     "sortOrder": 2,
+     "stations": [
+      {
+       "nameEn": "Narayanganj Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Fatullah",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Siddhirganj",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Bandar",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Araihazar",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Rupganj",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Sonargaon",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Adamjee",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Narayanganj Port",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Rupganj North",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Sonargaon South",
+       "nameBn": null,
+       "sortOrder": 10
+      }
+     ]
+    },
+    {
+     "nameEn": "Narsingdi",
+     "nameBn": "নরসিংদী",
+     "sortOrder": 3,
+     "stations": [
+      {
+       "nameEn": "Narsingdi Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Belabo",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Monohardi",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Palash",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Raipura",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Shibpur",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Ghodashail",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Madhabdi",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Raipura South",
+       "nameBn": null,
+       "sortOrder": 8
+      }
+     ]
+    },
+    {
+     "nameEn": "Kishoreganj",
+     "nameBn": "কিশোরগঞ্জ",
+     "sortOrder": 4,
+     "stations": [
+      {
+       "nameEn": "Kishoreganj Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Astagram",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Bajitpur",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Bhairab",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Hossainpur",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Itna",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Karimganj",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Katiadi",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Kuliarchar",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Mithamain",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Nikli",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Pakundia",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Tarail",
+       "nameBn": null,
+       "sortOrder": 12
+      },
+      {
+       "nameEn": "Bhairab Ferry",
+       "nameBn": null,
+       "sortOrder": 13
+      },
+      {
+       "nameEn": "Kuliarchar River",
+       "nameBn": null,
+       "sortOrder": 14
+      },
+      {
+       "nameEn": "Bajitpur South",
+       "nameBn": null,
+       "sortOrder": 15
+      }
+     ]
+    },
+    {
+     "nameEn": "Tangail",
+     "nameBn": "টাঙ্গাইল",
+     "sortOrder": 5,
+     "stations": [
+      {
+       "nameEn": "Tangail Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Basail",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Bhuapur",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Delduar",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Dhanbari",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Ghatail",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Gopalpur",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Kalihati",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Madhupur",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Mirzapur",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Nagarpur",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Sakhipur",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Madhupur Forest",
+       "nameBn": null,
+       "sortOrder": 12
+      },
+      {
+       "nameEn": "Tangail Model",
+       "nameBn": null,
+       "sortOrder": 13
+      },
+      {
+       "nameEn": "Ghatail North",
+       "nameBn": null,
+       "sortOrder": 14
+      }
+     ]
+    },
+    {
+     "nameEn": "Manikganj",
+     "nameBn": "মানিকগঞ্জ",
+     "sortOrder": 6,
+     "stations": [
+      {
+       "nameEn": "Manikganj Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Daulatpur",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Ghior",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Harirampur",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Saturia",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Shibalaya",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Singair",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Paturia Ghat",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Aricha Ghat",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Singair South",
+       "nameBn": null,
+       "sortOrder": 9
+      }
+     ]
+    },
+    {
+     "nameEn": "Munshiganj",
+     "nameBn": "মুন্সিগঞ্জ",
+     "sortOrder": 7,
+     "stations": [
+      {
+       "nameEn": "Munshiganj Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Gazaria",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Louhajang",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Sirajdikhan",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Sreenagar",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Tongibari",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Mawa Ferry",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Lauhajang Ferry",
+       "nameBn": null,
+       "sortOrder": 7
+      }
+     ]
+    },
+    {
+     "nameEn": "Faridpur",
+     "nameBn": "ফরিদপুর",
+     "sortOrder": 8,
+     "stations": [
+      {
+       "nameEn": "Faridpur Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Alfadanga",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Bhanga",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Boalmari",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Char Bhadrasan",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Madhukhali",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Nagarkanda",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Saltha",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Sadarpur",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Faridpur Model",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Bhanga South",
+       "nameBn": null,
+       "sortOrder": 10
+      }
+     ]
+    },
+    {
+     "nameEn": "Gopalganj",
+     "nameBn": "গোপালগঞ্জ",
+     "sortOrder": 9,
+     "stations": [
+      {
+       "nameEn": "Gopalganj Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Kashiani",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Kotalipara",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Muksudpur",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Tungipara",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Gopalganj Model",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Kotalipara Ferry",
+       "nameBn": null,
+       "sortOrder": 6
+      }
+     ]
+    },
+    {
+     "nameEn": "Madaripur",
+     "nameBn": "মাদারীপুর",
+     "sortOrder": 10,
+     "stations": [
+      {
+       "nameEn": "Madaripur Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Kalkini",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Rajoir",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Shibchar",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Sibchar Ferry",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Muksudpur Ferry",
+       "nameBn": null,
+       "sortOrder": 5
+      }
+     ]
+    },
+    {
+     "nameEn": "Rajbari",
+     "nameBn": "রাজবাড়ি",
+     "sortOrder": 11,
+     "stations": [
+      {
+       "nameEn": "Rajbari Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Baliakandi",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Goalandaghat",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Kalukhali",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Pangsha",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Goalanda Ghat",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Rajbari Model",
+       "nameBn": null,
+       "sortOrder": 6
+      }
+     ]
+    },
+    {
+     "nameEn": "Shariatpur",
+     "nameBn": "শরীয়তপুর",
+     "sortOrder": 12,
+     "stations": [
+      {
+       "nameEn": "Shariatpur Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Bhedarganj",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Damudya",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Gosairhat",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Jajira",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Naria",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Shakhipur River",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Jajira Ferry",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Jajira South",
+       "nameBn": null,
+       "sortOrder": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nameEn": "Khulna",
+   "nameBn": "খুলনা",
+   "sortOrder": 3,
+   "districts": [
+    {
+     "nameEn": "Khulna",
+     "nameBn": "খুলনা",
+     "sortOrder": 0,
+     "stations": [
+      {
+       "nameEn": "Khulna Kotwali",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Sonadanga",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Khalishpur",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Daulatpur",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Khan Jahan Ali",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Harintana",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Arongghata",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Khulna Industrial",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Batiaghata",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Dacope",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Dighalia",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Dumuria",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Koyra",
+       "nameBn": null,
+       "sortOrder": 12
+      },
+      {
+       "nameEn": "Paikgachha",
+       "nameBn": null,
+       "sortOrder": 13
+      },
+      {
+       "nameEn": "Phultala",
+       "nameBn": null,
+       "sortOrder": 14
+      },
+      {
+       "nameEn": "Rupsha",
+       "nameBn": null,
+       "sortOrder": 15
+      },
+      {
+       "nameEn": "Mongla Port",
+       "nameBn": null,
+       "sortOrder": 16
+      }
+     ]
+    },
+    {
+     "nameEn": "Bagerhat",
+     "nameBn": "বাঘেরহাট",
+     "sortOrder": 1,
+     "stations": [
+      {
+       "nameEn": "Bagerhat Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Chitalmari",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Fakirhat",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Kachua",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Mollahat",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Mongla",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Morrelganj",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Rampal",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Sarankhola",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Mongla EPZ",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Bagerhat Model",
+       "nameBn": null,
+       "sortOrder": 10
+      }
+     ]
+    },
+    {
+     "nameEn": "Jessore",
+     "nameBn": "যশোর",
+     "sortOrder": 2,
+     "stations": [
+      {
+       "nameEn": "Jessore Kotwali",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Abhaynagar",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Bagherpara",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Chaugachha",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Jhikargachha",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Keshabpur",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Manirampur",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Sharsha",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Benapole Land Port",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Jessore Cantonment",
+       "nameBn": null,
+       "sortOrder": 9
+      }
+     ]
+    },
+    {
+     "nameEn": "Jhenaidah",
+     "nameBn": "ঝিনাইদহ",
+     "sortOrder": 3,
+     "stations": [
+      {
+       "nameEn": "Jhenaidah Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Harinakunda",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Kaliganj",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Kotchandpur",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Maheshpur",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Shailkupa",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Halidhani",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Jhenaidah Model",
+       "nameBn": null,
+       "sortOrder": 7
+      }
+     ]
+    },
+    {
+     "nameEn": "Kushtia",
+     "nameBn": "কুষ্টিয়া",
+     "sortOrder": 4,
+     "stations": [
+      {
+       "nameEn": "Kushtia Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Bheramara",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Daulatpur Kus",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Khoksa",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Kumarkhali",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Mirpur Kus",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Hardinge Bridge",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Lalon Shah Border",
+       "nameBn": null,
+       "sortOrder": 7
+      }
+     ]
+    },
+    {
+     "nameEn": "Chuadanga",
+     "nameBn": "চূয়াডাঙ্গা",
+     "sortOrder": 5,
+     "stations": [
+      {
+       "nameEn": "Chuadanga Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Alamdanga",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Damurhuda",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Jibannagar",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Chuadanga Border",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Darshana ICT",
+       "nameBn": null,
+       "sortOrder": 5
+      }
+     ]
+    },
+    {
+     "nameEn": "Magura",
+     "nameBn": "মাগুরা",
+     "sortOrder": 6,
+     "stations": [
+      {
+       "nameEn": "Magura Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Mohammadpur",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Shalikha",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Sreepur",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Magura Model",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Binarpota",
+       "nameBn": null,
+       "sortOrder": 5
+      }
+     ]
+    },
+    {
+     "nameEn": "Meherpur",
+     "nameBn": "মেহেরপুর",
+     "sortOrder": 7,
+     "stations": [
+      {
+       "nameEn": "Meherpur Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Gangni",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Mujibnagar",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Meherpur Border",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Meherpur Model",
+       "nameBn": null,
+       "sortOrder": 4
+      }
+     ]
+    },
+    {
+     "nameEn": "Narail",
+     "nameBn": "নড়াইল",
+     "sortOrder": 8,
+     "stations": [
+      {
+       "nameEn": "Narail Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Kalia",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Lohagara",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Narail Model",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Narail River",
+       "nameBn": null,
+       "sortOrder": 4
+      }
+     ]
+    },
+    {
+     "nameEn": "Satkhira",
+     "nameBn": "সাতক্ষীরা",
+     "sortOrder": 9,
+     "stations": [
+      {
+       "nameEn": "Satkhira Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Assasuni",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Debhata",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Kalaroa",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Kaliganj Sat",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Shyamnagar",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Tala",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Bhomra Land Port",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Sundarban",
+       "nameBn": null,
+       "sortOrder": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nameEn": "Mymensingh",
+   "nameBn": "ময়মনসিংহ",
+   "sortOrder": 4,
+   "districts": [
+    {
+     "nameEn": "Mymensingh",
+     "nameBn": "ময়মনসিংহ",
+     "sortOrder": 0,
+     "stations": [
+      {
+       "nameEn": "Mymensingh Kotwali",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Mymensingh Sadar",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Bhaluka",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Dhobaura",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Fulbaria",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Gaffargaon",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Gauripur",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Haluaghat",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Ishwarganj",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Muktagachha",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Nandail",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Phulpur",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Trishal",
+       "nameBn": null,
+       "sortOrder": 12
+      },
+      {
+       "nameEn": "Mymensingh Model",
+       "nameBn": null,
+       "sortOrder": 13
+      },
+      {
+       "nameEn": "Bhaluka Industrial",
+       "nameBn": null,
+       "sortOrder": 14
+      },
+      {
+       "nameEn": "Haluaghat Border",
+       "nameBn": null,
+       "sortOrder": 15
+      },
+      {
+       "nameEn": "Trishal University",
+       "nameBn": null,
+       "sortOrder": 16
+      },
+      {
+       "nameEn": "Dhobaura Border",
+       "nameBn": null,
+       "sortOrder": 17
+      },
+      {
+       "nameEn": "Gaffargaon Industrial",
+       "nameBn": null,
+       "sortOrder": 18
+      },
+      {
+       "nameEn": "Mymensingh River",
+       "nameBn": null,
+       "sortOrder": 19
+      },
+      {
+       "nameEn": "Mymensingh North",
+       "nameBn": null,
+       "sortOrder": 20
+      },
+      {
+       "nameEn": "Phulpur North",
+       "nameBn": null,
+       "sortOrder": 21
+      },
+      {
+       "nameEn": "Gaffargaon South",
+       "nameBn": null,
+       "sortOrder": 22
+      },
+      {
+       "nameEn": "Bhaluka South",
+       "nameBn": null,
+       "sortOrder": 23
+      }
+     ]
+    },
+    {
+     "nameEn": "Jamalpur",
+     "nameBn": "জামালপুর",
+     "sortOrder": 1,
+     "stations": [
+      {
+       "nameEn": "Jamalpur Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Baksiganj",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Dewanganj",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Islampur",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Madarganj",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Melandaha",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Sarishabari",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Jamalpur Model",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Dewanganj Ferry",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Islampur River",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Sarishabari Handloom",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Islampur South",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Madarganj South",
+       "nameBn": null,
+       "sortOrder": 12
+      }
+     ]
+    },
+    {
+     "nameEn": "Netrokona",
+     "nameBn": "নেত্রকোণা",
+     "sortOrder": 2,
+     "stations": [
+      {
+       "nameEn": "Netrokona Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Atpara",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Barhatta",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Durgapur",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Kalmakanda",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Kendua",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Khaliajuri",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Madan",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Mohanganj",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Purbadhala",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Netrokona Model",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Durgapur Border",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Kalmakanda Border",
+       "nameBn": null,
+       "sortOrder": 12
+      },
+      {
+       "nameEn": "Kendua South",
+       "nameBn": null,
+       "sortOrder": 13
+      },
+      {
+       "nameEn": "Mohanganj South",
+       "nameBn": null,
+       "sortOrder": 14
+      }
+     ]
+    },
+    {
+     "nameEn": "Sherpur",
+     "nameBn": "শেরপুর",
+     "sortOrder": 3,
+     "stations": [
+      {
+       "nameEn": "Sherpur Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Jhenaigati",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Nakla",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Nalitabari",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Sreebardi",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Sherpur Model",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Nalitabari Border",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Sreebardi Border",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Nakla South",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Sreebardi South",
+       "nameBn": null,
+       "sortOrder": 9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nameEn": "Rajshahi",
+   "nameBn": "রাজশাহী",
+   "sortOrder": 5,
+   "districts": [
+    {
+     "nameEn": "Rajshahi",
+     "nameBn": "রাজশাহি",
+     "sortOrder": 0,
+     "stations": [
+      {
+       "nameEn": "Boalia",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Rajpara",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Motihar",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Shah Makhdum",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Rajshahi Cantonment",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Rajshahi Industrial",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Bagha",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Bagmara",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Charghat",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Durgapur Raj",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Godagari",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Mohanpur",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Paba",
+       "nameBn": null,
+       "sortOrder": 12
+      },
+      {
+       "nameEn": "Putia",
+       "nameBn": null,
+       "sortOrder": 13
+      },
+      {
+       "nameEn": "Godagari Border",
+       "nameBn": null,
+       "sortOrder": 14
+      },
+      {
+       "nameEn": "Rajshahi EPZ",
+       "nameBn": null,
+       "sortOrder": 15
+      }
+     ]
+    },
+    {
+     "nameEn": "Bogura",
+     "nameBn": "বগুড়া",
+     "sortOrder": 1,
+     "stations": [
+      {
+       "nameEn": "Bogura Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Adamdighi",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Dhunat",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Dupchanchia",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Gabtali",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Kahaloo",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Nandigram",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Sariakandi",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Shajahanpur",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Sherpur Bog",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Shibganj Bog",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Sonatola",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Bogura Model",
+       "nameBn": null,
+       "sortOrder": 12
+      },
+      {
+       "nameEn": "Sariakandi River",
+       "nameBn": null,
+       "sortOrder": 13
+      }
+     ]
+    },
+    {
+     "nameEn": "Chapainawabganj",
+     "nameBn": "চাঁপাইনওয়াবগঞ্জ",
+     "sortOrder": 2,
+     "stations": [
+      {
+       "nameEn": "Chapainawabganj Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Bholahat",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Gomastapur",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Nachole",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Shibganj Chap",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Sonamasjid Land Port",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Chapai Model",
+       "nameBn": null,
+       "sortOrder": 6
+      }
+     ]
+    },
+    {
+     "nameEn": "Joypurhat",
+     "nameBn": "জয়পুরহাট",
+     "sortOrder": 3,
+     "stations": [
+      {
+       "nameEn": "Joypurhat Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Akkelpur",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Kalai",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Khetlal",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Panchbibi",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Joypurhat Model",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Akkelpur Industrial",
+       "nameBn": null,
+       "sortOrder": 6
+      }
+     ]
+    },
+    {
+     "nameEn": "Naogaon",
+     "nameBn": "নঁওগা",
+     "sortOrder": 4,
+     "stations": [
+      {
+       "nameEn": "Naogaon Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Atrai",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Badalgachhi",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Dhamoirhat",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Manda",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Mahadebpur",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Niamatpur",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Patnitala",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Porsha",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Raninagar",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Sapahar",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Naogaon Model",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Atrai River",
+       "nameBn": null,
+       "sortOrder": 12
+      }
+     ]
+    },
+    {
+     "nameEn": "Natore",
+     "nameBn": "নাটোর",
+     "sortOrder": 5,
+     "stations": [
+      {
+       "nameEn": "Natore Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Bagatipara",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Baraigram",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Gurudaspur",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Lalpur",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Singra",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Natore Model",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Baraigram Sugar",
+       "nameBn": null,
+       "sortOrder": 7
+      }
+     ]
+    },
+    {
+     "nameEn": "Pabna",
+     "nameBn": "পাবনা",
+     "sortOrder": 6,
+     "stations": [
+      {
+       "nameEn": "Pabna Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Atgharia",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Bera",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Bhangura",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Chatmohar",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Faridpur Pab",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Ishwardi",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Santhia",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Sujanagar",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Ishwardi EPZ",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Pabna Model",
+       "nameBn": null,
+       "sortOrder": 10
+      }
+     ]
+    },
+    {
+     "nameEn": "Sirajganj",
+     "nameBn": "সিরাজগঞ্জ",
+     "sortOrder": 7,
+     "stations": [
+      {
+       "nameEn": "Sirajganj Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Belkuchi",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Chauhali",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Kamarkhand",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Kazipur",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Raiganj",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Shahjadpur",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Tarash",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Ullahpara",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Sirajganj Ferry",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Sirajganj Industrial",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Shahjadpur Handloom",
+       "nameBn": null,
+       "sortOrder": 11
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nameEn": "Rangpur",
+   "nameBn": "রংপুর",
+   "sortOrder": 6,
+   "districts": [
+    {
+     "nameEn": "Rangpur",
+     "nameBn": "রংপুর",
+     "sortOrder": 0,
+     "stations": [
+      {
+       "nameEn": "Rangpur Kotwali",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Rangpur Sadar",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Rangpur Model",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Rangpur Industrial",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Rangpur Cantonment",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Badarganj",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Gangachara",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Kaunia",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Mithapukur",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Pirgachha",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Pirganj Rng",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Taraganj",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Mithapukur South",
+       "nameBn": null,
+       "sortOrder": 12
+      }
+     ]
+    },
+    {
+     "nameEn": "Dinajpur",
+     "nameBn": "দিনাজপুর",
+     "sortOrder": 1,
+     "stations": [
+      {
+       "nameEn": "Dinajpur Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Birampur",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Birganj",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Biral",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Bochaganj",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Chirirbandar",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Fulbari Din",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Ghoraghat",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Hakimpur",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Kaharole",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Khansama",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Nawabganj Din",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Parbatipur",
+       "nameBn": null,
+       "sortOrder": 12
+      },
+      {
+       "nameEn": "Dinajpur Model",
+       "nameBn": null,
+       "sortOrder": 13
+      },
+      {
+       "nameEn": "Fulbari Coal",
+       "nameBn": null,
+       "sortOrder": 14
+      },
+      {
+       "nameEn": "Birganj South",
+       "nameBn": null,
+       "sortOrder": 15
+      }
+     ]
+    },
+    {
+     "nameEn": "Gaibandha",
+     "nameBn": "গাইবান্ধা",
+     "sortOrder": 2,
+     "stations": [
+      {
+       "nameEn": "Gaibandha Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Fulchhari",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Gobindaganj",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Palashbari",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Sadullapur",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Saghata",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Sundarganj",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Gaibandha Model",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Fulchhari Ferry",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Gobindaganj South",
+       "nameBn": null,
+       "sortOrder": 9
+      }
+     ]
+    },
+    {
+     "nameEn": "Kurigram",
+     "nameBn": "কুড়িগ্রাম",
+     "sortOrder": 3,
+     "stations": [
+      {
+       "nameEn": "Kurigram Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Bhurungamari",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Char Rajibpur",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Chilmari",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Nageshwari",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Phulbari Kur",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Rajarhat",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Raumari",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Ulipur",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Kurigram Model",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Bhurungamari Border",
+       "nameBn": null,
+       "sortOrder": 10
+      }
+     ]
+    },
+    {
+     "nameEn": "Lalmonirhat",
+     "nameBn": "লালমনিরহাট",
+     "sortOrder": 4,
+     "stations": [
+      {
+       "nameEn": "Lalmonirhat Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Aditmari",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Hatibandha",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Kaliganj Lal",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Patgram",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Lalmonirhat Model",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Burimari Land Port",
+       "nameBn": null,
+       "sortOrder": 6
+      }
+     ]
+    },
+    {
+     "nameEn": "Nilphamari",
+     "nameBn": "নীলফামারী",
+     "sortOrder": 5,
+     "stations": [
+      {
+       "nameEn": "Nilphamari Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Dimla",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Domar",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Jaldhaka",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Kishoreganj Nil",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Saidpur",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Nilphamari Model",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Saidpur Cantonment",
+       "nameBn": null,
+       "sortOrder": 7
+      }
+     ]
+    },
+    {
+     "nameEn": "Panchagarh",
+     "nameBn": "পঞ্চগড়",
+     "sortOrder": 6,
+     "stations": [
+      {
+       "nameEn": "Panchagarh Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Atwari",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Boda",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Debiganj",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Tetulia",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Banglabandha Land Port",
+       "nameBn": null,
+       "sortOrder": 5
+      }
+     ]
+    },
+    {
+     "nameEn": "Thakurgaon",
+     "nameBn": "ঠাকুরগাঁও",
+     "sortOrder": 7,
+     "stations": [
+      {
+       "nameEn": "Thakurgaon Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Baliadangi",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Haripur",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Pirganj Tha",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Ranisankail",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Thakurgaon Model",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Haripur Border",
+       "nameBn": null,
+       "sortOrder": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nameEn": "Sylhet",
+   "nameBn": "সিলেট",
+   "sortOrder": 7,
+   "districts": [
+    {
+     "nameEn": "Sylhet",
+     "nameBn": "সিলেট",
+     "sortOrder": 0,
+     "stations": [
+      {
+       "nameEn": "Sylhet Kotwali",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "South Surma",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Sylhet Sadar",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Osmani Nagar",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Sylhet Airport",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Shah Paran",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Jalalabad",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Sylhet Industrial",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Balaganj",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Beani Bazar",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Bishwanath",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Companiganj Syl",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Dakshin Surma",
+       "nameBn": null,
+       "sortOrder": 12
+      },
+      {
+       "nameEn": "Fenchuganj",
+       "nameBn": null,
+       "sortOrder": 13
+      },
+      {
+       "nameEn": "Golapganj",
+       "nameBn": null,
+       "sortOrder": 14
+      },
+      {
+       "nameEn": "Gowainghat",
+       "nameBn": null,
+       "sortOrder": 15
+      },
+      {
+       "nameEn": "Jaintiapur",
+       "nameBn": null,
+       "sortOrder": 16
+      },
+      {
+       "nameEn": "Kanaighat",
+       "nameBn": null,
+       "sortOrder": 17
+      },
+      {
+       "nameEn": "Zakiganj",
+       "nameBn": null,
+       "sortOrder": 18
+      },
+      {
+       "nameEn": "Zakiganj Border",
+       "nameBn": null,
+       "sortOrder": 19
+      },
+      {
+       "nameEn": "Kanaighat Border",
+       "nameBn": null,
+       "sortOrder": 20
+      },
+      {
+       "nameEn": "Gowainghat Stone",
+       "nameBn": null,
+       "sortOrder": 21
+      },
+      {
+       "nameEn": "Fenchuganj Gas",
+       "nameBn": null,
+       "sortOrder": 22
+      },
+      {
+       "nameEn": "Sylhet South",
+       "nameBn": null,
+       "sortOrder": 23
+      },
+      {
+       "nameEn": "Osmani Nagar South",
+       "nameBn": null,
+       "sortOrder": 24
+      }
+     ]
+    },
+    {
+     "nameEn": "Habiganj",
+     "nameBn": "হবিগঞ্জ",
+     "sortOrder": 1,
+     "stations": [
+      {
+       "nameEn": "Habiganj Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Ajmiriganj",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Bahubal",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Baniachong",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Chunarughat",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Lakhai",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Madhabpur",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Nabiganj",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Shaistaganj",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Habiganj Model",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Chunarughat Tea",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Ajmiriganj Ferry",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Nabiganj South",
+       "nameBn": null,
+       "sortOrder": 12
+      }
+     ]
+    },
+    {
+     "nameEn": "Moulvibazar",
+     "nameBn": "মৌলভীবাজার",
+     "sortOrder": 2,
+     "stations": [
+      {
+       "nameEn": "Moulvibazar Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Barlekha",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Juri",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Kamalganj",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Kulaura",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Rajnagar",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Sreemangal",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Moulvibazar Model",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Sreemangal Tourism",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Kulaura Railway",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Barlekha Tea",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Kamalganj Tea",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Kulaura South",
+       "nameBn": null,
+       "sortOrder": 12
+      }
+     ]
+    },
+    {
+     "nameEn": "Sunamganj",
+     "nameBn": "সুনামগঞ্জ",
+     "sortOrder": 3,
+     "stations": [
+      {
+       "nameEn": "Sunamganj Sadar",
+       "nameBn": null,
+       "sortOrder": 0
+      },
+      {
+       "nameEn": "Bishwamvarpur",
+       "nameBn": null,
+       "sortOrder": 1
+      },
+      {
+       "nameEn": "Chhatak",
+       "nameBn": null,
+       "sortOrder": 2
+      },
+      {
+       "nameEn": "Derai",
+       "nameBn": null,
+       "sortOrder": 3
+      },
+      {
+       "nameEn": "Dharampasha",
+       "nameBn": null,
+       "sortOrder": 4
+      },
+      {
+       "nameEn": "Dowarabazar",
+       "nameBn": null,
+       "sortOrder": 5
+      },
+      {
+       "nameEn": "Jagannathpur",
+       "nameBn": null,
+       "sortOrder": 6
+      },
+      {
+       "nameEn": "Jamalganj",
+       "nameBn": null,
+       "sortOrder": 7
+      },
+      {
+       "nameEn": "Sulla",
+       "nameBn": null,
+       "sortOrder": 8
+      },
+      {
+       "nameEn": "Tahirpur",
+       "nameBn": null,
+       "sortOrder": 9
+      },
+      {
+       "nameEn": "Sunamganj Model",
+       "nameBn": null,
+       "sortOrder": 10
+      },
+      {
+       "nameEn": "Chhatak Cement",
+       "nameBn": null,
+       "sortOrder": 11
+      },
+      {
+       "nameEn": "Dowarabazar Border",
+       "nameBn": null,
+       "sortOrder": 12
+      },
+      {
+       "nameEn": "Sulla Haor",
+       "nameBn": null,
+       "sortOrder": 13
+      },
+      {
+       "nameEn": "Dharampasha Haor",
+       "nameBn": null,
+       "sortOrder": 14
+      },
+      {
+       "nameEn": "Jagannathpur South",
+       "nameBn": null,
+       "sortOrder": 15
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

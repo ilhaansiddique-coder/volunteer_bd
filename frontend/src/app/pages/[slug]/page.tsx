@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { BlogPostGrid } from "@/components/blog/blog-post-grid";
 import { AboutPageContent } from "@/components/about-page-content";
+import { AdvisoryCouncilBoard } from "@/components/advisory-council-board";
+import { BoardOfTrusteesBoard } from "@/components/board-of-trustees-board";
 import { CareerCirculars } from "@/components/career-circulars";
 import { FeedbackPage } from "@/components/feedback-page";
 import { FinancialReports } from "@/components/financial-reports";
@@ -9,7 +11,10 @@ import { ReportLibrary } from "@/components/report-library";
 import { AlbumGallery } from "@/components/album-gallery";
 import { ApprovalsBoard } from "@/components/approvals-board";
 import { MediaCoverageBoard } from "@/components/media-coverage-board";
+import { MembersDirectory } from "@/components/members-directory";
 import { NoticesBoard } from "@/components/notices-board";
+import { CommitteeBoard } from "@/components/committee-board";
+import { CollectionBoard } from "@/components/collection-board";
 import { TransparencyHeader } from "@/components/transparency-layout";
 import { PageHero } from "@/components/page-hero";
 import { PageLayoutCanvas } from "@/components/page-layout-canvas";
@@ -20,11 +25,6 @@ import { getServerLang } from "@/lib/server-lang";
 type RouteProps = { params: Promise<{ slug: string }> };
 
 export default async function NavigationPageRoute(props: RouteProps) {
-  const { slug } = await props.params;
-  if (slug === "policies-guidelines") {
-    const [content, lang] = await Promise.all([renderNavigationPage(props), getServerLang()]);
-    return <>{content}<FinancialReports lang={lang} embedded /></>;
-  }
   return renderNavigationPage(props);
 }
 
@@ -46,6 +46,15 @@ async function renderNavigationPage({
   if (slug === "internship-opportunities") return <CareerCirculars lang={lang} kind="internship" />;
   if (slug === "volunteer-recruitment") return <CareerCirculars lang={lang} kind="volunteer" />;
   if (slug === "approval-registration") return <ApprovalsBoard lang={lang} />;
+  if (slug === "advisory-council") return <AdvisoryCouncilBoard lang={lang} />;
+  if (slug === "board-of-trustees") return <BoardOfTrusteesBoard lang={lang} />;
+  if (slug === "central-committee") return <CommitteeBoard type="central" lang={lang} />;
+  if (slug === "district-upazila-committees") return <CommitteeBoard type="district-upazila" lang={lang} />;
+  if (slug === "previous-committee") return <CommitteeBoard type="previous" lang={lang} />;
+  if (slug === "publications-brochures" || slug === "publications") return <CollectionBoard type="publications" lang={lang} />;
+  if (slug === "achievements" || slug === "achievements-success-stories") return <CollectionBoard type="achievements" lang={lang} />;
+  if (slug === "policies-guidelines") return <CollectionBoard type="policies" lang={lang} />;
+  if (slug === "members-directory") return <MembersDirectory lang={lang} />;
   const page = await getNavigationPage(slug);
   if (!page) notFound();
   const title = pickField(lang, page.titleEn, page.titleBn);

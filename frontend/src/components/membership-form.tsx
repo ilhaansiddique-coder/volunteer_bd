@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2, Upload } from "lucide-react";
 import { clientApi } from "@/lib/api";
+import { PasswordInput } from "@/components/password-input";
 import { authHeaders } from "@/lib/session";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,25 @@ export interface MemberCategory {
   descEn?: string;
   descBn?: string;
 }
+
+const DECLARATIONS: Record<string, { en: string; bn: string }> = {
+  general: {
+    en: "I declare that the information provided above is true and accurate. I commit to upholding the laws, ideals, and policies of Volunteer Bangladesh Trust and fulfilling my duties as a General Member.",
+    bn: "আমি এই মর্মে অঙ্গীকার করছি যে, উপরে প্রদত্ত সকল তথ্য সত্য ও নির্ভুল। আমি ভলান্টিয়ার বাংলাদেশ ট্রাস্ট-এর আইন, আদর্শ ও নীতিমালা মেনে সাধারণ সদস্য হিসেবে দায়িত্ব পালন করব।",
+  },
+  donor: {
+    en: "I declare that the information provided above is true and accurate, and I commit to upholding the policies, values, and responsibilities of Volunteer Bangladesh Trust as a Donor Member.",
+    bn: "আমি এই মর্মে অঙ্গীকার করছি যে, উপরে প্রদত্ত সকল তথ্য সত্য ও নির্ভুল। আমি ভলান্টিয়ার বাংলাদেশ ট্রাস্ট-এর নীতিমালা ও দাতা সদস্য হিসেবে দায়িত্ব পালন করব।",
+  },
+  lifetime: {
+    en: "I declare that the information provided above is true and accurate, and I commit to upholding the policies, values, and responsibilities of Volunteer Bangladesh Trust as a Lifetime Member.",
+    bn: "আমি এই মর্মে অঙ্গীকার করছি যে, উপরে প্রদত্ত সকল তথ্য সত্য ও নির্ভুল। আমি ভলান্টিয়ার বাংলাদেশ ট্রাস্ট-এর নীতিমালা ও আজীবন সদস্য হিসেবে দায়িত্ব পালন করব।",
+  },
+  volunteer: {
+    en: "I declare that the information provided above is true and accurate, and I commit to upholding the policies, values, and responsibilities of Volunteer Bangladesh Trust as a Volunteer.",
+    bn: "আমি এই মর্মে অঙ্গীকার করছি যে, উপরে প্রদত্ত সকল তথ্য সত্য ও নির্ভুল। আমি ভলান্টিয়ার বাংলাদেশ ট্রাস্ট-এর নীতিমালা ও স্বেচ্ছাসেবক হিসেবে দায়িত্ব পালন করব।",
+  },
+};
 
 function inputClass(extra = "") {
   return cn(
@@ -29,6 +49,8 @@ export function MembershipForm() {
 
   const [categories, setCategories] = useState<MemberCategory[]>([]);
   const [category, setCategory] = useState("");
+  const [photo, setPhoto] = useState("");
+  const [photoName, setPhotoName] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">(
     "idle",
   );
@@ -52,6 +74,43 @@ export function MembershipForm() {
     [categories, category],
   );
 
+  const declaration = DECLARATIONS[category] ?? DECLARATIONS.general;
+
+  const handlePhotoChange = (file?: File) => {
+    if (!file) return;
+    if (!/^image\/(png|jpeg|jpg|webp)$/.test(file.type)) {
+      setState("error");
+      setMessage(
+        bn
+          ? "ছবিটি PNG, JPEG অথবা WebP ফরম্যাটের হতে হবে।"
+          : "Photo must be a PNG, JPEG, or WebP image.",
+      );
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setState("error");
+      setMessage(
+        bn ? "ছবির আকার সর্বোচ্চ ২ এমবি হতে পারবে।" : "Photo must be under 2 MB.",
+      );
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setPhoto(String(reader.result));
+      setPhotoName(file.name);
+      if (state === "error") {
+        setState("idle");
+        setMessage("");
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const opt = (val: FormDataEntryValue | undefined) => {
+    const s = String(val || "").trim();
+    return s || undefined;
+  };
+
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -70,10 +129,23 @@ export function MembershipForm() {
       const payload = {
         category,
         fullName: String(data.fullName || "").trim(),
-        mobile: isEmail ? undefined : contact,
-        email: isEmail ? contact.toLowerCase() : undefined,
+        mobile: isEmail ? opt(data.extraMobile) : contact,
+        email: isEmail ? contact.toLowerCase() : opt(data.extraEmail)?.toLowerCase(),
         password: String(data.password || ""),
         consent: data.consent === "on",
+        fatherName: opt(data.fatherName),
+        motherName: opt(data.motherName),
+        birthDate: opt(data.birthDate),
+        nidNo: opt(data.nidNo),
+        profession: opt(data.profession),
+        education: opt(data.education),
+        institution: opt(data.institution),
+        presentAddress: opt(data.presentAddress),
+        permanentAddress: opt(data.permanentAddress),
+        emergencyContact: opt(data.emergencyContact),
+        emergencyMobile: opt(data.emergencyMobile),
+        volunteerExperience: opt(data.volunteerExperience),
+        ...(photo ? { photo } : {}),
       };
       const res = await clientApi<{
         success: boolean;
@@ -88,6 +160,8 @@ export function MembershipForm() {
       setResult({ memberId: res.memberId, status: res.status });
       setState("done");
       setMessage(res.message);
+      setPhoto("");
+      setPhotoName("");
       form.reset();
     } catch (err) {
       setState("error");
@@ -99,9 +173,9 @@ export function MembershipForm() {
     cn(
       "inline-flex items-center rounded-full px-3 py-1 text-xs font-bold",
       s === "APPROVED" &&
-      "bg-[var(--color-primary-light)] text-[var(--color-primary-dark)]",
+        "bg-[var(--color-primary-light)] text-[var(--color-primary-dark)]",
       s === "REJECTED" &&
-      "bg-[var(--color-crimson-light)] text-[var(--color-crimson)]",
+        "bg-[var(--color-crimson-light)] text-[var(--color-crimson)]",
       s === "PENDING" && "bg-[var(--color-gold-lighter)] text-[#6b4700]",
     );
 
@@ -243,7 +317,8 @@ export function MembershipForm() {
           ? "* চিহ্নিত তথ্য আবশ্যক। অন্য তথ্য ঐচ্ছিক।"
           : "Fields marked * are required. Other details are optional."}
       </p>
-      {/* Personal info */}
+
+      {/* Required account/personal info */}
       <SectionTitle>
         {bn ? "ব্যক্তিগত তথ্য" : "Personal information"}
       </SectionTitle>
@@ -268,9 +343,8 @@ export function MembershipForm() {
           />
         </Field>
         <Field label={bn ? "পাসওয়ার্ড *" : "Set password *"}>
-          <input
+          <PasswordInput
             name="password"
-            type="password"
             autoComplete="new-password"
             minLength={6}
             maxLength={128}
@@ -279,9 +353,8 @@ export function MembershipForm() {
           />
         </Field>
         <Field label={bn ? "পাসওয়ার্ড আবার লিখুন *" : "Retype password *"}>
-          <input
+          <PasswordInput
             name="confirmPassword"
-            type="password"
             autoComplete="new-password"
             minLength={6}
             maxLength={128}
@@ -290,6 +363,80 @@ export function MembershipForm() {
           />
         </Field>
       </div>
+
+      {/* Detailed application fields (optional/collapsible) */}
+      <details className="mt-6 rounded-xl border border-black/10 bg-[var(--color-mist)]/40 p-4">
+        <summary className="cursor-pointer text-sm font-bold text-[var(--color-primary-dark)]">
+          {bn
+            ? "বিস্তারিত তথ্য ও ছবি যুক্ত করুন (ঐচ্ছিক)"
+            : "Add detailed profile, emergency contact & photo (optional)"}
+        </summary>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <Field label={bn ? "পিতার নাম" : "Father's name"}>
+            <input name="fatherName" maxLength={120} className={inputClass()} />
+          </Field>
+          <Field label={bn ? "মাতার নাম" : "Mother's name"}>
+            <input name="motherName" maxLength={120} className={inputClass()} />
+          </Field>
+          <Field label={bn ? "জন্ম তারিখ" : "Date of birth"}>
+            <input name="birthDate" type="date" className={inputClass()} />
+          </Field>
+          <Field label={bn ? "জাতীয় পরিচয়পত্র নম্বর (NID)" : "National ID (NID) number"}>
+            <input name="nidNo" maxLength={40} className={inputClass()} />
+          </Field>
+          <Field label={bn ? "পেশা" : "Occupation / Profession"}>
+            <input name="profession" maxLength={120} className={inputClass()} />
+          </Field>
+          <Field label={bn ? "শিক্ষাগত যোগ্যতা" : "Education"}>
+            <input name="education" maxLength={200} className={inputClass()} />
+          </Field>
+          <Field label={bn ? "প্রতিষ্ঠান" : "Organization / Institution"}>
+            <input name="institution" maxLength={160} className={inputClass()} />
+          </Field>
+          <Field label={bn ? "বিকল্প মোবাইল (যদি থাকে)" : "Additional mobile (if email used above)"}>
+            <input name="extraMobile" maxLength={30} className={inputClass()} />
+          </Field>
+          <Field label={bn ? "বর্তমান ঠিকানা" : "Present address"}>
+            <input name="presentAddress" maxLength={300} className={inputClass()} />
+          </Field>
+          <Field label={bn ? "স্থায়ী ঠিকানা" : "Permanent address"}>
+            <input name="permanentAddress" maxLength={300} className={inputClass()} />
+          </Field>
+          <Field label={bn ? "জরুরি যোগাযোগের নাম" : "Emergency contact name"}>
+            <input name="emergencyContact" maxLength={120} className={inputClass()} />
+          </Field>
+          <Field label={bn ? "জরুরি যোগাযোগের মোবাইল" : "Emergency contact mobile"}>
+            <input name="emergencyMobile" maxLength={30} className={inputClass()} />
+          </Field>
+          <div className="sm:col-span-2">
+            <Field label={bn ? "স্বেচ্ছাসেবী অভিজ্ঞতা (যদি থাকে)" : "Prior volunteer experience (if any)"}>
+              <input name="volunteerExperience" maxLength={200} className={inputClass()} />
+            </Field>
+          </div>
+          <div className="sm:col-span-2">
+            <span className="block text-sm font-semibold text-[var(--color-ink-soft)]">
+              {bn ? "পাসপোর্ট সাইজ ছবি (PNG/JPG/WebP, সর্বোচ্চ ২ এমবি)" : "Passport-size photo (PNG/JPG/WebP, max 2 MB)"}
+            </span>
+            <div className="mt-1.5 flex flex-wrap items-center gap-3">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-black/15 bg-white px-4 py-2 text-xs font-semibold hover:border-[var(--color-primary)]">
+                <Upload size={14} /> {bn ? "ছবি নির্বাচন করুন" : "Upload photo"}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="sr-only"
+                  onChange={(e) => {
+                    handlePhotoChange(e.target.files?.[0]);
+                    e.currentTarget.value = "";
+                  }}
+                />
+              </label>
+              {photoName ? (
+                <span className="text-xs text-[var(--color-ink-soft)]">{photoName}</span>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </details>
 
       {selected && Number(selected.fee) > 0 ? (
         <p className="mt-6 rounded-xl border border-[var(--color-primary-light)] bg-[var(--color-primary-lighter)] p-4 text-sm leading-relaxed text-[var(--color-primary-dark)]">
@@ -305,7 +452,7 @@ export function MembershipForm() {
         </p>
       )}
 
-      {/* Consent */}
+      {/* Per-category declaration */}
       <label className="mt-6 flex items-start gap-3 rounded-xl border border-black/5 bg-[var(--color-mist)] p-4">
         <input
           name="consent"
@@ -314,9 +461,7 @@ export function MembershipForm() {
           className="mt-0.5 h-5 w-5 accent-[var(--color-primary)]"
         />
         <span className="text-sm text-[var(--color-ink-soft)]">
-          {bn
-            ? "আমি এই মর্মে অঙ্গীকার করছি যে, উপরের বর্ণিত সকল তথ্য সত্য ও শুদ্ধ। আমি সংগঠনের আইন-কানুন ও নীতিমালা মেনে চলব।"
-            : "I declare that the information I provided is true and accurate, and I agree to abide by the rules and regulations of the organisation."}{" "}
+          {bn ? declaration.bn : declaration.en}{" "}
           <span className="font-semibold text-[var(--color-crimson)]">*</span>
         </span>
       </label>

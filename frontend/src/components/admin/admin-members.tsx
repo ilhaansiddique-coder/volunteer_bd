@@ -3,6 +3,7 @@ import { StyledSelect } from '@/components/ui/styled-select';
 
 import { useCallback, useEffect, useState } from 'react';
 import {
+  Award,
   CheckCircle2,
   Download,
   Eye,
@@ -15,13 +16,17 @@ import {
   QrCode,
   Search,
   Trash2,
+  Upload,
+  User,
   UserCheck,
   X,
   XCircle,
 } from 'lucide-react';
 import { QrCodeBox } from '@/components/qr-code-box';
+import { PasswordInput } from '@/components/password-input';
 import { adminFetch } from '@/lib/admin-api';
 import { clientApi } from '@/lib/api';
+import { formatStoredAddress } from '@/lib/address';
 import { cn } from '@/lib/utils';
 
 interface MemberRow {
@@ -175,11 +180,118 @@ export function AdminMembers() {
     fullName: '',
     mobile: '',
     email: '',
+    password: '',
     status: 'APPROVED',
     presentAddress: '',
     profession: '',
     adminNote: '',
   });
+  const [editPassword, setEditPassword] = useState('');
+  const [trustees, setTrustees] = useState<
+    Record<
+      string,
+      {
+        memberId: string;
+        designation: string;
+        designationBn?: string;
+        company?: string;
+        email?: string;
+        phone?: string;
+        displayOrder: number;
+      }
+    >
+  >({});
+  const [trusteeTarget, setTrusteeTarget] = useState<MemberRow | null>(null);
+  const [trusteeForm, setTrusteeForm] = useState({
+    designation: 'Trustee',
+    designationBn: '',
+    company: '',
+    email: '',
+    phone: '',
+    displayOrder: 0,
+  });
+  const [trusteeSaving, setTrusteeSaving] = useState(false);
+  const [trusteeError, setTrusteeError] = useState('');
+
+  const loadTrustees = useCallback(() => {
+    adminFetch<
+      Array<{
+        memberId: string;
+        designation: string;
+        designationBn?: string;
+        company?: string;
+        email?: string;
+        phone?: string;
+        displayOrder: number;
+      }>
+    >('/admin/board-of-trustees')
+      .then((items) => {
+        const map: Record<string, (typeof items)[number]> = {};
+        if (Array.isArray(items)) {
+          for (const t of items) map[t.memberId] = t;
+        }
+        setTrustees(map);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    loadTrustees();
+  }, [loadTrustees]);
+
+  const openTrusteeModal = (m: MemberRow) => {
+    const existing = trustees[m.id];
+    setTrusteeTarget(m);
+    setTrusteeError('');
+    setTrusteeForm({
+      designation: existing?.designation || 'Trustee',
+      designationBn: existing?.designationBn || '',
+      company: existing?.company || '',
+      email: existing?.email || '',
+      phone: existing?.phone || '',
+      displayOrder: existing?.displayOrder ?? Object.keys(trustees).length,
+    });
+  };
+
+  const saveTrustee = async () => {
+    if (!trusteeTarget) return;
+    setTrusteeSaving(true);
+    setTrusteeError('');
+    try {
+      await adminFetch(`/admin/members/${trusteeTarget.id}/trustee`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          designation: trusteeForm.designation.trim(),
+          designationBn: trusteeForm.designationBn.trim() || undefined,
+          company: trusteeForm.company.trim() || undefined,
+          displayOrder: Number(trusteeForm.displayOrder) || 0,
+        }),
+      });
+      setTrusteeTarget(null);
+      loadTrustees();
+    } catch (e) {
+      setTrusteeError((e as Error).message);
+    } finally {
+      setTrusteeSaving(false);
+    }
+  };
+
+  const removeTrustee = async () => {
+    if (!trusteeTarget) return;
+    setTrusteeSaving(true);
+    setTrusteeError('');
+    try {
+      await adminFetch(`/admin/members/${trusteeTarget.id}/trustee`, {
+        method: 'DELETE',
+      });
+      setTrusteeTarget(null);
+      loadTrustees();
+    } catch (e) {
+      setTrusteeError((e as Error).message);
+    } finally {
+      setTrusteeSaving(false);
+    }
+  };
 
   useEffect(() => {
     clientApi<Array<{ key: string; labelEn: string }>>('/public/member-categories')
@@ -224,8 +336,12 @@ export function AdminMembers() {
     load();
   }, [load]);
 
+  const [editPhotoDirty, setEditPhotoDirty] = useState(false);
+
   const startEdit = async (id: string) => {
     setEditError('');
+    setEditPhotoDirty(false);
+    setEditPassword('');
     try {
       setEditing(await adminFetch<MemberDetail>(`/admin/members/${id}`));
     } catch (e) {
@@ -233,26 +349,50 @@ export function AdminMembers() {
     }
   };
 
+  const handleEditPhotoFile = (file?: File) => {
+    if (!file || !editing) return;
+    if (!/^image\/(png|jpeg|jpg|webp)$/.test(file.type)) {
+      setEditError('Photo must be a PNG, JPEG, or WebP image.');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setEditError('Photo must be under 2 MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setEditing((prev) => (prev ? { ...prev, photo: String(reader.result) } : prev));
+      setEditPhotoDirty(true);
+      setEditError('');
+    };
+    reader.onerror = () => setEditError('Could not read the selected image.');
+    reader.readAsDataURL(file);
+  };
+
   const saveEdit = async () => {
     if (!editing || !editing.fullName.trim()) return;
     setEditSaving(true);
     setEditError('');
     try {
+      const trimmedEmail = (editing.email || '').trim();
+      const trimmedMobile = (editing.mobile || '').trim();
       await adminFetch(`/admin/members/${editing.id}`, {
         method: 'PUT',
         body: JSON.stringify({
           fullName: editing.fullName.trim(),
           ...(categories.some((c) => c.key === editing.category) ? { category: editing.category } : {}),
           status: editing.status,
+          ...(trimmedEmail ? { email: trimmedEmail } : {}),
+          ...(trimmedMobile ? { mobile: trimmedMobile } : {}),
           profession: editing.profession || '',
           institution: editing.institution || '',
           education: editing.education || '',
-          presentAddress: editing.presentAddress || '',
-          permanentAddress: editing.permanentAddress || '',
           adminNote: editing.adminNote || '',
+          ...(editPhotoDirty ? { photo: editing.photo || null } : {}),
         }),
       });
       setEditing(null);
+      setEditPhotoDirty(false);
       setDetail(null);
       load();
     } catch (e) {
@@ -482,13 +622,18 @@ export function AdminMembers() {
   const exportPdf = () => window.print();
 
   const createMember = async () => {
+    if (newMember.password.trim() && newMember.password.trim().length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
     setSavingNew(true);
     setError('');
     try {
-      await adminFetch('/admin/members', {
+      const res = await adminFetch<{ memberId: string; initialPassword?: string }>('/admin/members', {
         method: 'POST',
         body: JSON.stringify({
           ...newMember,
+          password: newMember.password.trim() || undefined,
           presentAddress: newMember.presentAddress || undefined,
           profession: newMember.profession || undefined,
           adminNote: newMember.adminNote || undefined,
@@ -500,11 +645,17 @@ export function AdminMembers() {
         fullName: '',
         mobile: '',
         email: '',
+        password: '',
         status: 'APPROVED',
         presentAddress: '',
         profession: '',
         adminNote: '',
       });
+      if (res.initialPassword) {
+        window.alert(
+          `Member ${res.memberId} created.\nTemporary login password: ${res.initialPassword}\nPlease share this with the member.`,
+        );
+      }
       load();
     } catch (e) {
       setError((e as Error).message);
@@ -679,22 +830,42 @@ export function AdminMembers() {
                     <td className="px-4 py-3">{categoryLabel(m)}</td>
                     <td className="px-4 py-3 text-[var(--color-ink-soft)]">{m.mobile || '—'}</td>
                     <td className="px-4 py-3">
-                      <span
-                        className={cn(
-                          'inline-block rounded-full px-2.5 py-0.5 text-xs font-bold',
-                          m.status === 'APPROVED' && 'bg-[var(--color-primary-light)] text-[var(--color-primary-dark)]',
-                          m.status === 'REJECTED' && 'bg-[var(--color-crimson-light)] text-[var(--color-crimson)]',
-                          m.status === 'PENDING' && 'bg-[var(--color-gold-lighter)] text-[var(--color-gold-deep)]',
-                        )}
-                      >
-                        {m.status}
-                      </span>
+                      <div className="flex flex-col items-start gap-1">
+                        <span
+                          className={cn(
+                            'inline-block rounded-full px-2.5 py-0.5 text-xs font-bold',
+                            m.status === 'APPROVED' && 'bg-[var(--color-primary-light)] text-[var(--color-primary-dark)]',
+                            m.status === 'REJECTED' && 'bg-[var(--color-crimson-light)] text-[var(--color-crimson)]',
+                            m.status === 'PENDING' && 'bg-[var(--color-gold-lighter)] text-[var(--color-gold-deep)]',
+                          )}
+                        >
+                          {m.status}
+                        </span>
+                        {trustees[m.id] ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f2fc] px-2 py-0.5 text-[10px] font-bold text-[#0a5cc8]">
+                            <Award size={10} /> {trustees[m.id].designation}
+                          </span>
+                        ) : null}
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-xs text-[var(--color-ink-muted)]">
                       {new Date(m.createdAt).toLocaleDateString()}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1.5">
+                        <button
+                          onClick={() => openTrusteeModal(m)}
+                          className={cn(
+                            'rounded-lg p-2 transition',
+                            trustees[m.id]
+                              ? 'bg-[#0a5cc8] text-white hover:bg-[#0849a1]'
+                              : 'bg-[#e8f2fc] text-[#0a5cc8] hover:bg-[#0a5cc8] hover:text-white',
+                          )}
+                          title={trustees[m.id] ? 'Manage Board of Trustee' : 'Make Board of Trustee'}
+                          aria-label={trustees[m.id] ? 'Manage Board of Trustee' : 'Make Board of Trustee'}
+                        >
+                          <Award size={15} />
+                        </button>
                         <button
                           onClick={() =>
                             adminFetch<MemberDetail>(`/admin/members/${m.id}`).then(setDetail).catch((e) => setError((e as Error).message))
@@ -936,8 +1107,8 @@ export function AdminMembers() {
               <DetailRow label="Profession" value={detail.profession || '—'} />
               <DetailRow label="Institution" value={detail.institution || '—'} />
               <DetailRow label="Education" value={detail.education || '—'} />
-              <DetailRow label="Present address" value={detail.presentAddress || '—'} />
-              <DetailRow label="Permanent address" value={detail.permanentAddress || '—'} />
+              <DetailRow label="Present address" value={formatStoredAddress(detail.presentAddress) || '—'} />
+              <DetailRow label="Permanent address" value={formatStoredAddress(detail.permanentAddress) || '—'} />
               <DetailRow label="Emergency contact" value={`${detail.emergencyContactName || ''} ${detail.emergencyContactNumber ? `(${detail.emergencyContactNumber})` : ''}`.trim() || '—'} />
               <DetailRow label="Facebook" value={detail.fbLink || '—'} />
               <DetailRow label="Volunteer experience" value={detail.volunteerExperience || '—'} />
@@ -1215,6 +1386,53 @@ export function AdminMembers() {
                 <p className="text-sm text-[var(--color-ink-muted)]">{editing.memberId}</p></div>
               <button type="button" onClick={() => setEditing(null)} aria-label="Close"><X size={20} /></button>
             </div>
+            <div className="mt-5 flex flex-wrap items-center gap-4 rounded-xl border border-black/10 bg-[var(--color-mist)]/50 p-4">
+              {editing.photo && /^data:image\/(png|jpeg|jpg|webp);base64,|^https?:\/\/|^\//i.test(editing.photo) ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={editing.photo}
+                  alt={editing.fullName}
+                  className="h-20 w-20 rounded-full border-2 border-white object-cover shadow-sm"
+                />
+              ) : (
+                <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-white bg-[#e8f2fc] text-[#0a5cc8] shadow-sm">
+                  <User size={30} strokeWidth={1.75} />
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-[var(--color-ink)]">Profile photo</p>
+                <p className="mt-0.5 text-xs text-[var(--color-ink-muted)]">
+                  Synced with the member&apos;s profile, directory, and Board of Trustees (PNG/JPG/WebP, max 2 MB).
+                </p>
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-primary)]">
+                    <Upload size={13} />
+                    {editing.photo ? 'Change photo' : 'Upload photo'}
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="sr-only"
+                      onChange={(e) => {
+                        handleEditPhotoFile(e.target.files?.[0]);
+                        e.currentTarget.value = '';
+                      }}
+                    />
+                  </label>
+                  {editing.photo ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditing((prev) => (prev ? { ...prev, photo: null } : prev));
+                        setEditPhotoDirty(true);
+                      }}
+                      className="rounded-lg bg-[var(--color-crimson-light)] px-3 py-1.5 text-xs font-semibold text-[var(--color-crimson)] hover:bg-[var(--color-crimson)] hover:text-white"
+                    >
+                      Remove
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            </div>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <label className="text-sm font-semibold">Full name
                 <input required maxLength={120} value={editing.fullName} onChange={(e) => setEditing({ ...editing, fullName: e.target.value })}
@@ -1233,10 +1451,17 @@ export function AdminMembers() {
                   {FILTERS.filter((f) => f.key).map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
                 </StyledSelect>
               </label>
+              <label className="text-sm font-semibold">Email
+                <input type="email" maxLength={160} value={editing.email || ''} onChange={(e) => setEditing({ ...editing, email: e.target.value })}
+                  className="mt-1 w-full rounded-xl border px-3 py-2 font-normal" />
+              </label>
+              <label className="text-sm font-semibold">Phone
+                <input maxLength={30} value={editing.mobile || ''} onChange={(e) => setEditing({ ...editing, mobile: e.target.value })}
+                  className="mt-1 w-full rounded-xl border px-3 py-2 font-normal" />
+              </label>
               {([
                 ['profession', 'Profession', 120], ['institution', 'Institution', 160],
-                ['education', 'Education', 200], ['presentAddress', 'Present address', 300],
-                ['permanentAddress', 'Permanent address', 300], ['adminNote', 'Admin note', 500],
+                ['education', 'Education', 200], ['adminNote', 'Admin note', 500],
               ] as const).map(([key, label, max]) => (
                 <label key={key} className="text-sm font-semibold">{label}
                   <input maxLength={max} value={editing[key] || ''} onChange={(e) => setEditing({ ...editing, [key]: e.target.value })}
@@ -1250,6 +1475,159 @@ export function AdminMembers() {
               <button disabled={editSaving} className="rounded-xl bg-[var(--color-primary)] px-4 py-2 font-semibold text-white disabled:opacity-60">
                 {editSaving ? 'Saving…' : 'Save changes'}
               </button>
+            </div>
+          </form>
+        </div>
+      )}
+      {trusteeTarget && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-sm">
+          <form
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="trustee-modal-title"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void saveTrustee();
+            }}
+            className="mt-10 w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 id="trustee-modal-title" className="flex items-center gap-2 text-xl font-bold text-[#0f2544]">
+                  <Award size={20} className="text-[#0a5cc8]" />
+                  {trustees[trusteeTarget.id] ? 'Manage Board of Trustee' : 'Make Board of Trustee'}
+                </h2>
+                <p className="mt-0.5 text-sm text-[var(--color-ink-muted)]">
+                  {trusteeTarget.fullName} ({trusteeTarget.memberId})
+                </p>
+              </div>
+              <button type="button" onClick={() => setTrusteeTarget(null)} aria-label="Close">
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="mt-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-ink-muted)]">
+                Quick role select
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {(['Chairman', 'Secretary', 'Treasurer', 'Trustee'] as const).map((role) => (
+                  <button
+                    key={role}
+                    type="button"
+                    onClick={() => setTrusteeForm((f) => ({ ...f, designation: role }))}
+                    className={cn(
+                      'rounded-full border px-3 py-1 text-xs font-semibold transition',
+                      trusteeForm.designation === role
+                        ? 'border-[#0a5cc8] bg-[#0a5cc8] text-white'
+                        : 'border-black/10 bg-[var(--color-mist)] text-[var(--color-ink-soft)] hover:border-[#0a5cc8]/40',
+                    )}
+                  >
+                    {role}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <label className="text-sm font-semibold">
+                Designation (English) *
+                <input
+                  required
+                  maxLength={120}
+                  value={trusteeForm.designation}
+                  onChange={(e) => setTrusteeForm((f) => ({ ...f, designation: e.target.value }))}
+                  placeholder="e.g. Chairman"
+                  className="mt-1 w-full rounded-xl border px-3 py-2 font-normal"
+                />
+              </label>
+              <label className="text-sm font-semibold">
+                পদবি (বাংলা)
+                <input
+                  maxLength={120}
+                  value={trusteeForm.designationBn}
+                  onChange={(e) => setTrusteeForm((f) => ({ ...f, designationBn: e.target.value }))}
+                  placeholder="ঐচ্ছিক"
+                  className="mt-1 w-full rounded-xl border px-3 py-2 font-normal"
+                />
+              </label>
+              <label className="text-sm font-semibold sm:col-span-2">
+                Company / Organization
+                <input
+                  maxLength={200}
+                  value={trusteeForm.company}
+                  onChange={(e) => setTrusteeForm((f) => ({ ...f, company: e.target.value }))}
+                  placeholder="Leave blank to use member's institution"
+                  className="mt-1 w-full rounded-xl border px-3 py-2 font-normal"
+                />
+              </label>
+              <label className="text-sm font-semibold">
+                Email
+                <input
+                  type="email"
+                  readOnly
+                  disabled
+                  value={trusteeTarget.email || '—'}
+                  className="mt-1 w-full cursor-not-allowed rounded-xl border bg-gray-100 px-3 py-2 font-normal text-gray-600"
+                />
+              </label>
+              <label className="text-sm font-semibold">
+                Phone
+                <input
+                  type="text"
+                  readOnly
+                  disabled
+                  value={trusteeTarget.mobile || '—'}
+                  className="mt-1 w-full cursor-not-allowed rounded-xl border bg-gray-100 px-3 py-2 font-normal text-gray-600"
+                />
+              </label>
+              <label className="text-sm font-semibold">
+                Display Order
+                <input
+                  type="number"
+                  min={0}
+                  max={999}
+                  value={trusteeForm.displayOrder}
+                  onChange={(e) => setTrusteeForm((f) => ({ ...f, displayOrder: Number(e.target.value) || 0 }))}
+                  className="mt-1 w-full rounded-xl border px-3 py-2 font-normal"
+                />
+              </label>
+            </div>
+
+            {trusteeError ? (
+              <p role="alert" className="mt-3 text-sm text-red-700">{trusteeError}</p>
+            ) : null}
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
+              {trustees[trusteeTarget.id] ? (
+                <button
+                  type="button"
+                  disabled={trusteeSaving}
+                  onClick={() => void removeTrustee()}
+                  className="rounded-xl bg-[var(--color-crimson-light)] px-4 py-2 text-sm font-semibold text-[var(--color-crimson)] hover:bg-[var(--color-crimson)] hover:text-white disabled:opacity-60"
+                >
+                  Remove from Board
+                </button>
+              ) : (
+                <span />
+              )}
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={trusteeSaving}
+                  onClick={() => setTrusteeTarget(null)}
+                  className="rounded-xl border px-4 py-2 text-sm font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={trusteeSaving}
+                  className="rounded-xl bg-[#0a5cc8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0849a1] disabled:opacity-60"
+                >
+                  {trusteeSaving ? 'Saving…' : trustees[trusteeTarget.id] ? 'Update Trustee' : 'Save as Trustee'}
+                </button>
+              </div>
             </div>
           </form>
         </div>
@@ -1304,6 +1682,18 @@ export function AdminMembers() {
                   onChange={(e) => setNewMember((m) => ({ ...m, email: e.target.value }))}
                   className="mt-1.5 w-full rounded-xl border border-black/10 px-3 py-2.5 text-sm font-normal outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]"
                   required
+                />
+              </label>
+              <label className="block text-sm font-semibold">
+                Login Password (min 6 chars — leave blank to auto-generate)
+                <PasswordInput
+                  minLength={6}
+                  maxLength={128}
+                  autoComplete="new-password"
+                  value={newMember.password}
+                  onChange={(e) => setNewMember((m) => ({ ...m, password: e.target.value }))}
+                  placeholder="Set password for member login"
+                  className="mt-1.5 w-full rounded-xl border border-black/10 px-3 py-2.5 text-sm font-normal outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]"
                 />
               </label>
               <label className="block text-sm font-semibold">

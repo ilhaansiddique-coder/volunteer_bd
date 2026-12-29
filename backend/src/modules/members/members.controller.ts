@@ -32,6 +32,7 @@ import {
   RegistrationCreateDto,
   RegistrationStatusDto,
   RegistrationUpdateDto,
+  TrusteeAssignmentDto,
 } from './members.dto';
 import { MembersService } from './members.service';
 
@@ -43,6 +44,22 @@ export class MembersController {
   @Get('public/member-categories')
   categories() {
     return this.membersService.getPublicCategories();
+  }
+
+  @Get('public/board-of-trustees')
+  boardOfTrustees() {
+    return this.membersService.getPublicBoardOfTrustees();
+  }
+
+  @Get('public/members/directory')
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  directory(
+    @Query('category') category?: string,
+    @Query('search') search?: string,
+    @Query('page', new ParseIntPipe({ optional: true })) page = 1,
+    @Query('pageSize', new ParseIntPipe({ optional: true })) pageSize = 24,
+  ) {
+    return this.membersService.getPublicDirectory({ category, search, page, pageSize });
   }
 
   @Post('public/members')
@@ -207,6 +224,13 @@ export class MembersController {
     return this.membersService.adminList({ status, category, validity, search, page, pageSize });
   }
 
+  @Get('admin/members/picker')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  picker(@Query('search') search?: string) {
+    return this.membersService.adminMemberPicker(search);
+  }
+
   @Post('admin/members')
   @ApiBearerAuth()
   @UseGuards(AdminGuard)
@@ -264,6 +288,34 @@ export class MembersController {
   @UseGuards(AdminGuard)
   remove(@Param('id') id: string, @Req() req: { admin: AdminTokenPayload }) {
     return this.membersService.adminRemove(id, req.admin);
+  }
+
+  @Get('admin/board-of-trustees')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  adminBoardOfTrustees() {
+    return this.membersService.adminGetBoardOfTrustees();
+  }
+
+  @Put('admin/members/:id/trustee')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  setMemberTrustee(
+    @Param('id') id: string,
+    @Body() dto: TrusteeAssignmentDto,
+    @Req() req: { admin: AdminTokenPayload },
+  ) {
+    return this.membersService.adminSetMemberTrustee(id, dto, req.admin);
+  }
+
+  @Delete('admin/members/:id/trustee')
+  @ApiBearerAuth()
+  @UseGuards(AdminGuard)
+  removeMemberTrustee(
+    @Param('id') id: string,
+    @Req() req: { admin: AdminTokenPayload },
+  ) {
+    return this.membersService.adminRemoveMemberTrustee(id, req.admin);
   }
 
   @Get('admin/registrations/stats')
